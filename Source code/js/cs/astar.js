@@ -9,6 +9,8 @@
 //
 // Thử nghiệm (c) của Ch.4: so số ô đã duyệt của A* với Dijkstra trên lưới 20², 50², 100²,
 // tường 0 %, 20 %, 30 %, 10 cặp điểm ngẫu nhiên (seed cố định); độ dài đường phải bằng nhau.
+// Quy ước (Bảng 4.4): đi 4 hướng, chi phí 1; xét ô kề theo thứ tự lên, phải, xuống, trái;
+// A* gặp hai ô cùng f thì chọn ô có g lớn hơn; cặp không có đường thì bỏ, sinh cặp mới.
 //
 // Helper có sẵn: core/playback.js, core/drag.js (vẽ tường khi kéo chuột).
 // Xem bài mẫu: mở trang với ?dev#template.

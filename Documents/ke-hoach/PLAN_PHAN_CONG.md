@@ -46,8 +46,8 @@ Cập nhật 13/11: theo file Chương 2 của nhóm (`../bao-cao/Ch2. Cac cong 
 | Thành viên | Code | Báo cáo (theo `DAN_Y_BAO_CAO.md`) | Khác |
 |---|---|---|---|
 | **A – Leader** | Đã xong: khung app, lớp WebGL thuần, **Loop & Blinn + thử nghiệm (f)**, bài Pipeline, benchmark, xuất PNG. Còn: BFS/DFS/Dijkstra, **đo (f), (a), (d) trên máy thật** | Ch.1; file Ch2: 2.1, 2.2, 2.3.1, 2.3.3, 2.4–2.6 + gộp bảng; **3.1–3.3, 3.7**; 4.1, 4.3, Ch.4 phần (f), (a), (d); Ch.5; ghép Doc | Personal Information, Drive, nộp bài, chốt tên nhóm |
-| **B** | Sắp xếp (thuật toán + phát lại), A* + Dijkstra trên lưới; **công cụ đo thử nghiệm (c)**; (g) chọn đối tượng nếu kịp | File Ch2: Bảng 2.2 dòng VisuAlgo, algorithm-visualizer, 2.3.4 phần Tin học; **3.4 phần thuật toán; 3.6 cập nhật động và tương tác**; Ch.4 phần (c), (g) | **Slide**; tìm 1–2 luận văn |
-| **C** | Ném xiên (kéo v₀, bia), con lắc/lò xo + integrator (**thử nghiệm b**), giao thoa sóng + bản CPU (**thử nghiệm e**) | File Ch2: Bảng 2.2 dòng PhET, Falstad, 2.3.4 phần Vật lý; **3.4 phần vật lý; 3.5 tính theo từng điểm ảnh trên GPU**; Ch.4 phần (b), (e) | **Video demo**; tải PDF vào Reference |
+| **B** | Sắp xếp (thuật toán + phát lại), A* + Dijkstra trên lưới; **công cụ đo thử nghiệm (c)**; (g) chọn đối tượng nếu kịp | File Ch2: Bảng 2.4 dòng VisuAlgo, algorithm-visualizer, 2.3.4 phần Tin học; **3.4 phần thuật toán; 3.6 cập nhật động và tương tác**; Ch.4 phần (c), (g) | **Slide**; tìm 1–2 luận văn |
+| **C** | Ném xiên (kéo v₀, bia), con lắc/lò xo + integrator (**thử nghiệm b**), giao thoa sóng + bản CPU (**thử nghiệm e**) | File Ch2: Bảng 2.4 dòng PhET, Falstad, 2.3.4 phần Vật lý; **3.4 phần vật lý; 3.5 tính theo từng điểm ảnh trên GPU**; Ch.4 phần (b), (e) | **Video demo**; tải PDF vào Reference |
 | Cả nhóm | Review chéo code | Góp ý báo cáo | BTLopNha |
 
 ## 4. Phân công theo tuần
@@ -100,7 +100,7 @@ Hạn của mỗi tuần: **Chủ nhật 20:00**, đẩy code lên nhánh riêng
 
 **Phụ (Ch.1, mục 2.3.4):** Wieman 2008, Banda & Nzabahimana 2021, Wang 2025, Hundhausen 2002, Naps 2002, Shaffer 2010. OpenStax mục 4.3 là nghiệm tham chiếu ném xiên.
 
-**Cách ghi tài liệu:** mỗi tài liệu một phiếu tóm tắt gồm tên, tác giả, năm, DOI/link, nội dung chính, dùng cho mục nào, điền được cột nào của Bảng 2.1–2.3 (file Ch2). Bản PDF lưu vào thư mục `Reference/` ở gốc repo.
+**Cách ghi tài liệu:** mỗi tài liệu một phiếu tóm tắt gồm tên, tác giả, năm, DOI/link, nội dung chính, dùng cho mục nào, điền được cột nào của Bảng 2.3–2.5 (file Ch2). Bản PDF lưu vào thư mục `Reference/` ở gốc repo.
 
 ## 6. Rủi ro
 - **Trễ tiến độ:** cắt theo thứ tự (g) chọn đối tượng → con lắc kéo thả → "đoán bước tiếp" → điện trường. **Không cắt** Loop & Blinn, thử nghiệm (f), (a), ném xiên. (b), (c) đã nằm trong file Ch2 mục 2.6 nên phải có, nhưng được làm gọn (ít kịch bản hơn).

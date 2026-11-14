@@ -13,6 +13,11 @@
 //
 // Kéo nguồn sóng: dùng core/drag.js rồi cập nhật uniform tương ứng.
 //
+// Báo cáo (Ch.3 mục 3.5) mô tả bản vẽ trên lớp WebGL thuần (createGLLayer, một hình chữ
+// nhật phủ khung vẽ, gl_FragCoord) chứ không qua Filter của PixiJS: nên chuyển sang cách đó
+// để số đo (e) không lẫn chi phí của thư viện.
+// Đo (e) theo Bảng 4.4: GPU gọi gl.finish() trước khi đọc performance.now(); hai ảnh coi là
+// giống khi mỗi kênh màu chênh không quá 2/255.
 // Thử nghiệm Ch.4 (e): viết thêm bản tính cùng công thức bằng JavaScript, vẽ bằng
 // Canvas 2D (ImageData), rồi đo thời gian mỗi khung hình của hai bản ở nhiều độ phân giải.
 import { Filter, GlProgram, Graphics, defaultFilterVert } from '../pixi.js';

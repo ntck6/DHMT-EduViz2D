@@ -1,15 +1,19 @@
 // Thử nghiệm (f) – thử nghiệm chính của Ch.4: tái hiện Loop & Blinn (2005) trên WebGL.
 //
-// Cùng một quỹ đạo ném xiên (parabol) vẽ bằng 3 cách, ở 4 mức phóng to quanh đỉnh:
+// Cùng một quỹ đạo ném xiên (parabol) vẽ bằng 4 cách, ở 4 mức phóng to quanh đỉnh:
 //   - Loop & Blinn: 1 tứ giác, fragment shader tính u² − v (js/webgl/loop-blinn.js)
-//   - Chia 120 đoạn thẳng và 30 đoạn thẳng (cách thông thường, js/webgl/polyline.js)
+//   - Chia 120 đoạn thẳng và 30 đoạn thẳng một lần cho cả quỹ đạo (cách thông thường,
+//     js/webgl/polyline.js)
+//   - Chia lại theo mức phóng to: số đoạn tính từ tọa độ trên màn hình sao cho dây cung
+//     lệch không quá 0,5 px (segmentsForTolerance). Đây là mốc so sánh công bằng nhất:
+//     cho thấy cách chia đoạn thẳng cũng đạt độ chính xác, đổi lại số đỉnh tăng theo mức phóng to.
 // Mỗi lần vẽ đọc điểm ảnh bằng readPixels rồi đo sai số hình học so với parabol thật
 // (benchmark/curve-measure.js), độ phủ, số đỉnh gửi lên GPU và thời gian vẽ.
 //
 // Tham số trên địa chỉ (tùy chọn): ?reps=200&auto
 import { getWebGL2, resizeToDisplay } from '../js/webgl/gl-utils.js';
 import { ortho2D } from '../js/webgl/matrix.js';
-import { parabolaToBezier } from '../js/webgl/curve-math.js';
+import { parabolaToBezier, segmentsForTolerance } from '../js/webgl/curve-math.js';
 import { createCurveRenderer } from '../js/webgl/loop-blinn.js';
 import { createPolylineRenderer } from '../js/webgl/polyline.js';
 import { fitView, zoomView } from '../js/core/view.js';
@@ -23,6 +27,7 @@ const HEIGHT = 540;
 const STROKE_WIDTH = 2;
 const ZOOMS = [1, 4, 16, 64];
 const PREVIEW_ZOOM = 16;
+const ADAPTIVE_TOLERANCE = 0.5; // px, sai số dây cung cho phép của cách chia lại
 const SCENE = { v0: 20, thetaDeg: 45, g: 9.8 };
 
 const params = new URLSearchParams(location.search);
@@ -47,6 +52,7 @@ const METHODS = [
   { key: 'loop-blinn', label: 'Loop & Blinn', segments: 0 },
   { key: 'polyline-120', label: '120 đoạn thẳng', segments: 120 },
   { key: 'polyline-30', label: '30 đoạn thẳng', segments: 30 },
+  { key: 'polyline-adaptive', label: 'Chia lại theo phóng to (≤ 0,5 px)', segments: 'adaptive' },
 ];
 
 // Tạo hình học và vẽ một lần. Trả về số đỉnh.
@@ -56,8 +62,11 @@ function drawOnce(method, view) {
     curve.draw(parabolaToBezier(solution).map(view.toScreen), style);
     return curve.vertexCount;
   }
-  const points = Array.from({ length: method.segments + 1 }, (_, i) =>
-    view.toScreen(solution.position((solution.flightTime * i) / method.segments)));
+  const segments = method.segments === 'adaptive'
+    ? segmentsForTolerance(...parabolaToBezier(solution).map(view.toScreen), ADAPTIVE_TOLERANCE)
+    : method.segments;
+  const points = Array.from({ length: segments + 1 }, (_, i) =>
+    view.toScreen(solution.position((solution.flightTime * i) / segments)));
   polyline.draw(points, style);
   return polyline.vertexCount;
 }

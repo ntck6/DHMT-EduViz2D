@@ -30,7 +30,7 @@ Báo cáo khảo sát cách sử dụng HTML5 và WebGL cho các tác vụ đồ
 
 ## Mục lục, danh mục bảng, danh mục hình
 
-Tạo tự động trong Word (References → Table of Contents; Insert Table of Figures) sau khi gắn chú thích cho bảng và hình. Bảng đánh số theo chương: 1.1–1.4, 2.1–2.4, 3.1–3.5, 4.1–4.11; hình: 1.1, 3.1–3.11, 4.1–4.11.
+Tạo tự động trong Word (References → Table of Contents; Insert Table of Figures) sau khi gắn chú thích cho bảng và hình. Bảng đánh số theo chương: 1.1–1.4, 2.1–2.9, 3.1–3.5, 4.1–4.11; hình: 1.1, 3.1–3.11, 4.1–4.11.
 
 ## Danh mục từ viết tắt
 
@@ -38,12 +38,16 @@ Tạo tự động trong Word (References → Table of Contents; Insert Table of
 |---|---|---|
 | API | Application Programming Interface | Giao diện lập trình |
 | CPU | Central Processing Unit | Bộ xử lý trung tâm |
+| CSS | Cascading Style Sheets | Ngôn ngữ định dạng trang web |
 | CUDA | Compute Unified Device Architecture | Nền tảng tính toán trên GPU của NVIDIA |
 | DOM | Document Object Model | Mô hình đối tượng của trang web |
 | DPR | Device Pixel Ratio (`devicePixelRatio`) | Số điểm ảnh thật trên một điểm ảnh CSS |
 | FPS | Frames Per Second | Số khung hình mỗi giây |
 | GLSL | OpenGL Shading Language | Ngôn ngữ viết shader |
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
+| HTML | HyperText Markup Language | Ngôn ngữ đánh dấu của trang web (HTML5 là phiên bản 5) |
+| PNG | Portable Network Graphics | Định dạng ảnh nén không mất dữ liệu |
+| RGBA | Red, Green, Blue, Alpha | Ba kênh màu và kênh độ trong suốt của điểm ảnh |
 | RK4 | Runge–Kutta bậc 4 | Phương pháp tích phân số |
 | SVG | Scalable Vector Graphics | Đồ họa vector trên web |
 | VAO | Vertex Array Object | Đối tượng ghi cách đọc dữ liệu đỉnh |

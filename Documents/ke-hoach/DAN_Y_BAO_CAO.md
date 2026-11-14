@@ -25,13 +25,13 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 |---|---|---|---|
 | 0 | `Ch0. Phan dau bao cao.md` | Bìa, tóm tắt, từ khóa, danh mục từ viết tắt | A |
 | 1 | `Ch1. Gioi thieu.md` | 1.1 Bối cảnh; 1.2 Động lực; 1.3 Phát biểu bài toán (Bảng 1.1–1.3, Hình 1.1); 1.4 Đóng góp (Bảng 1.4); 1.5 Bố cục | A |
-| 2 | `Ch2. Cac cong trinh nghien cuu lien quan.md` | 2.1 Cách khảo sát; 2.2 Tiến trình phát triển; 2.3 Ba nhóm công trình (Bảng 2.1–2.3); 2.4 Phân tích theo công đoạn; 2.5 Khuyết điểm; 2.6 Mục tiêu (Bảng 2.4) | A; B (Tin học); C (Vật lý) |
+| 2 | `Ch2. Cac cong trinh nghien cuu lien quan.md` | 2.1 Cách khảo sát; 2.2 Tiến trình phát triển; 2.3 Ba nhóm công trình (Bảng 2.3–2.5); 2.4 Phân tích theo công đoạn; 2.5 Khuyết điểm; 2.6 Mục tiêu (Bảng 2.8, 2.9); 9 bảng, đánh số 2.1–2.9 | A; B (Tin học); C (Vật lý) |
 | 3 | `Ch3. Phuong phap.md` | 3.1 Sơ đồ; 3.2 Giải pháp nền; 3.3 Loop và Blinn; 3.4 Tính toán; 3.5 Tính theo điểm ảnh; 3.6 Tương tác; 3.7 Tiến trình; 3.8 Kiến thức ↔ code (Bảng 3.1–3.5, Hình 3.1–3.11) | A (3.1–3.3, 3.7, 3.8); B (3.4 thuật toán, 3.6); C (3.4 vật lý, 3.5) |
 | 4 | `Ch4. Cai dat va thu nghiem.md` | 4.1 Môi trường và cài đặt; 4.2 Bài minh họa; 4.3 Bộ thử nghiệm; 4.4 Kết quả 7 thử nghiệm; 4.5 Bàn luận (Bảng 4.1–4.11, Hình 4.1–4.11) | A tổng hợp; (f), (a), (d) – A; (b), (e) – C; (c), (g) – B |
 | 5 | `Ch5. Ket luan va huong phat trien.md` | 5.1 Kết quả; 5.2 Hạn chế; 5.3 Hướng phát triển | A |
 | 6 | `Tai lieu tham khao.md` | Danh mục chung [1]–[28], DOI đã đối chiếu | A |
 
-**Quy ước dùng chung giữa các file:** khung C1–C5 và ẩn số (Bảng 1.2); nhãn thử nghiệm (a)–(g) (Bảng 2.4 cuối mục 2.6 và Bảng 4.4); số trích dẫn [1]–[28]; bảng và hình đánh số theo chương. Sửa một quy ước thì sửa ở mọi file.
+**Quy ước dùng chung giữa các file:** khung C1–C5 và ẩn số (Bảng 1.2); nhãn thử nghiệm (a)–(g) (Bảng 2.9 cuối mục 2.6 và Bảng 4.4); số trích dẫn [1]–[28]; bảng và hình đánh số theo chương. Sửa một quy ước thì sửa ở mọi file.
 
 **Ký hiệu chỗ chưa xong:** *[Hình …]* chỗ chèn ảnh; **[số chạy thử]** số tạm, thay trước khi nộp; **[cần số đo]**, [x], [y] chưa có số; [cần kiểm chứng] khẳng định chưa có nguồn. Báo cáo nộp không còn ký hiệu nào.
 
@@ -44,7 +44,7 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 | Ch.3 | **Đã viết dạng văn** đủ 8 mục, giả mã, shader, đối chiếu bài báo | 11 hình; code của 3.4 (integrator, A*) và 3.5 (sóng) để khớp với phần đã viết | A, B, C |
 | Ch.4 | **Đã viết dạng văn**: cài đặt, bài minh họa, bộ thử nghiệm, khung 11 bảng, bàn luận cho cả 7 thử nghiệm | Số đo thật cho mọi bảng; công cụ đo (b), (c), (e), (g); kiểm chứng nhận xét về PixiJS ở (a) bằng profiler | Cả nhóm |
 | Ch.5 | **Đã viết dạng văn** | Điền số [x] từ Ch.4 | A |
-| Tài liệu | 28 mục, DOI đã đối chiếu; có 1 luận văn ThS [27] | Đọc toàn văn luận văn [27]; tải PDF còn lại vào `Reference/` | B, C |
+| Tài liệu | 28 mục, DOI đã đối chiếu; có 1 luận văn ThS [23] | Đọc toàn văn luận văn [23]; tải PDF còn lại vào `Reference/` | B, C |
 
 ## 4. Đối chiếu nhanh với FORMAT_PRESENTATION
 | Yêu cầu của thầy | Ở đâu |
@@ -55,7 +55,7 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 | 1.4 Đóng góp | Ch1, 1.4, Bảng 1.4 (mỗi đóng góp có chỗ chứng minh) |
 | Ch.2 Chọn lọc công trình liên quan | Ch2, 2.3: 17 công trình, 3 nhóm + nghiên cứu giáo dục |
 | Ch.2 Quá trình phát triển | Ch2, 2.2: 5 giai đoạn + bảng tóm tắt |
-| Ch.2 Bảng so sánh theo tiêu chí tự chọn | Ch2, Bảng 2.1–2.3 (mẫu của thầy, cột C1–C5) |
+| Ch.2 Bảng so sánh theo tiêu chí tự chọn | Ch2, Bảng 2.3–2.5 (mẫu của thầy, cột C1–C5) |
 | Ch.2 Trả lời "người ta đã làm gì, mình muốn làm gì" | Ch2, 2.4–2.6 và đoạn kết chương |
 | Ch.3 Chọn một giải pháp tiên tiến | Ch3, 3.3 Loop và Blinn 2005, trên nền 3.2 |
 | Ch.3 Sơ đồ chung → nguyên lý → phương pháp → giải thuật → minh họa | Ch3: 3.1 sơ đồ; 3.2 và 3.3 đều có đủ 4 mục con nguyên lý, phương pháp, giải thuật, minh họa; 3.7 tiến trình |
@@ -68,7 +68,7 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 |---|---|
 | 1. Framework chung, không gắn phương pháp | Ch1, Bảng 1.2: C3 để mở ("xấp xỉ hay tính trực tiếp?", "N lệnh vẽ hay 1 lệnh?") |
 | 2. Ẩn số | Ch1, Bảng 1.2 cột "Ẩn số cần tìm"; Bảng 1.3; Ch2, 2.1 |
-| 3. Related works cùng tiêu chí | Ch2, Bảng 2.1–2.3 theo mẫu của thầy (Nguyên lý, Pipeline C1–C5, Hiệu suất: Data / Độ đo / Kết quả, Đóng góp, Giới hạn) |
+| 3. Related works cùng tiêu chí | Ch2, Bảng 2.3–2.5 theo mẫu của thầy (Nguyên lý, Pipeline C1–C5, Hiệu suất: Data / Độ đo / Kết quả, Đóng góp, Giới hạn) |
 | 4. Giai đoạn huấn luyện | Không áp dụng; ghi rõ trong Ch4, 4.3 và nêu "đáp án đúng" thay thế |
 | 5. Tiến trình hoạt động | Ch3, 3.7 (một khung hình đi qua C1–C5) |
 | 6. Độ đo độ chính xác và độ phức tạp | Ch4, 4.4, lấy từ tiêu chí ở Bảng 1.1 |

@@ -79,6 +79,17 @@ export function distanceToQuadratic(p, p0, p1, p2, samples = 64) {
   return { distance: Math.min(dist(t), bestDist), t };
 }
 
+// Số đoạn thẳng N (chia đều theo tham số t) để mọi dây cung lệch khỏi đường cong không quá
+// tolerance. Với Bézier bậc 2, B''(t) = 2 (P0 − 2 P1 + P2) là hằng, nên trên một đoạn tham
+// số dài h = 1/N, dây cung lệch nhiều nhất ở giữa đoạn, đúng bằng |B''| h² / 8
+// = |P0 − 2 P1 + P2| / (4 N²). Giải bất phương trình đó theo N.
+// Dùng làm mốc so sánh công bằng cho Loop & Blinn: chia lại theo mức phóng to (thử nghiệm f).
+export function segmentsForTolerance(p0, p1, p2, tolerance) {
+  const sx = p0.x - 2 * p1.x + p2.x;
+  const sy = p0.y - 2 * p1.y + p2.y;
+  return Math.max(1, Math.ceil(Math.sqrt(Math.hypot(sx, sy) / (4 * tolerance))));
+}
+
 // Hộp bao (theo trục) của 3 điểm điều khiển; đường cong luôn nằm trong tam giác P0 P1 P2.
 export function controlBounds(points, margin = 0) {
   const xs = points.map((p) => p.x);

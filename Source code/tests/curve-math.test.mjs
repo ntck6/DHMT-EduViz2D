@@ -56,3 +56,24 @@ test('distanceToQuadratic: điểm trên đường cong cho 0, điểm ngay trê
   // Ngoài đầu mút: khoảng cách tới P0.
   near(distanceToQuadratic({ x: -3, y: -4 }, P0, P1, P2).distance, 5, 1e-6);
 });
+
+test('segmentsForTolerance: dây cung lệch không quá sai số cho phép, ít đoạn hơn thì vượt', async () => {
+  const { segmentsForTolerance } = await import('../js/webgl/curve-math.js');
+  // Lệch lớn nhất của các dây cung khi chia đều N đoạn, đo bằng khoảng cách từ trung điểm
+  // dây cung tới đường cong (lấy mẫu dày).
+  const maxChordError = (n) => {
+    let worst = 0;
+    for (let i = 0; i < n; i++) {
+      const a = quadPoint(P0, P1, P2, i / n);
+      const b = quadPoint(P0, P1, P2, (i + 1) / n);
+      const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      worst = Math.max(worst, distanceToQuadratic(mid, P0, P1, P2).distance);
+    }
+    return worst;
+  };
+  for (const tolerance of [0.5, 2]) {
+    const n = segmentsForTolerance(P0, P1, P2, tolerance);
+    assert.ok(maxChordError(n) <= tolerance + 1e-9, `N = ${n} vẫn lệch quá ${tolerance}`);
+    assert.ok(maxChordError(n - 1) > tolerance, `N − 1 = ${n - 1} đã đủ, công thức chưa chặt`);
+  }
+});

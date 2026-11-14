@@ -1,23 +1,23 @@
 # Chương 4. Cài đặt và thử nghiệm
 
 > Bản viết dạng văn của Chương 4. Trích dẫn [n] theo `Tai lieu tham khao.md`.
-> **Quy ước:** số liệu ghi **[số chạy thử]** lấy từ lần chạy thử trước khi đo chính thức, phải thay bằng số đo trên máy thật trước khi nộp; ô **[cần số đo]** chưa có công cụ hoặc chưa đo. Nhãn thử nghiệm (a)–(g) trùng với bảng cuối mục 2.6.
+> **Quy ước:** số liệu ghi **[số chạy thử]** lấy từ lần chạy thử trước khi đo chính thức, phải thay bằng số đo trên máy thật trước khi nộp; ô **[cần số đo]** chưa có công cụ hoặc chưa đo. Nhãn thử nghiệm (a)–(g) trùng với Bảng 2.9 cuối mục 2.6.
 > Người viết: A tổng hợp; (f), (a), (d) – A; (b), (e) – C; (c), (g) – B.
 
 ## 4.1. Môi trường và cài đặt
 
 ### 4.1.1. Mã nguồn có sẵn và tự viết
 
-Ứng dụng EduViz2D được viết bằng HTML5, CSS và JavaScript thuần (ES modules), không qua bước biên dịch, chạy được ngoại tuyến bằng một máy chủ tĩnh như Live Server. Phần vẽ gồm hai lớp chồng lên nhau: thư viện PixiJS 8.22.0 [14] vẽ hệ trục, chữ và các đối tượng thông thường; lớp WebGL 2 do nhóm tự viết thực hiện các kỹ thuật được trình bày ở Chương 3. Bảng 4.1 tách rõ phần tận dụng mã có sẵn và phần nhóm tự viết.
+Ứng dụng EduViz2D được viết bằng HTML5, CSS và JavaScript thuần (ES modules), không qua bước biên dịch, chạy được ngoại tuyến bằng một máy chủ tĩnh như Live Server. Phần vẽ gồm hai lớp chồng lên nhau: thư viện PixiJS 8.22.0 [20] vẽ hệ trục, chữ và các đối tượng thông thường; lớp WebGL 2 do nhóm tự viết thực hiện các kỹ thuật được trình bày ở Chương 3. Bảng 4.1 tách rõ phần tận dụng mã có sẵn và phần nhóm tự viết.
 
 **Bảng 4.1 – Mã nguồn có sẵn và tự viết**
 | Phần | Có sẵn (dùng lại) | Nhóm tự viết | Dùng cho |
 |---|---|---|---|
 | Vẽ đối tượng, chữ, sự kiện | PixiJS 8.22.0: đồ thị cảnh, gộp lệnh vẽ, BitmapText, hệ sự kiện | Khung ứng dụng `js/core/`: bảng điều khiển, phát lại, khung nhìn, xuất ảnh | Các bài minh họa; đối chứng ở (a) |
-| Pipeline WebGL 2 | API WebGL 2 của trình duyệt [13] | `js/webgl/`: context, shader, bộ đệm, ma trận, chia tam giác, instancing, GPU picking | Giải pháp nền (3.2); (a), (d), (g) |
-| Loop và Blinn | Thuật toán trong bài báo [1] (không có mã mẫu) | `loop-blinn.js`, `curve-math.js`; mốc so sánh `polyline.js` | Phương pháp cải tiến (3.3); (f) |
+| Pipeline WebGL 2 | API WebGL 2 của trình duyệt [3] | `js/webgl/`: context, shader, bộ đệm, ma trận, chia tam giác, instancing, GPU picking | Giải pháp nền (3.2); (a), (d), (g) |
+| Loop và Blinn | Thuật toán trong bài báo [6] (không có mã mẫu) | `loop-blinn.js`, `curve-math.js`; mốc so sánh `polyline.js` | Phương pháp cải tiến (3.3); (f) |
 | Trang đo | Không có, nhóm tự viết toàn bộ | `benchmark/`: Canvas 2D, PixiJS, WebGL thuần; đo sai số đường cong | (a), (f) |
-| Mô phỏng, thuật toán | Công thức trong giáo trình [25], giả mã chuẩn | Ba phương pháp tích phân, Dijkstra, A*, sắp xếp bằng generator | (b), (c) |
+| Mô phỏng, thuật toán | Công thức trong giáo trình [28], giả mã chuẩn | Ba phương pháp tích phân, Dijkstra, A*, sắp xếp bằng generator | (b), (c) |
 | Kiểm thử | Node.js, lệnh `node --test` | 35 kiểm thử trong 8 tệp: công thức đường cong, ma trận, chia tam giác, đo sai số đường cong, mô hình ném xiên, khung nhìn và phóng to, chọn cột và ô lưới bằng tính toán, cảnh của trang đo | Bảo đảm đúng trước khi đo |
 
 ### 4.1.2. Môi trường đo
@@ -54,7 +54,7 @@ Bảng 4.3 liệt kê các bài trong ứng dụng và tác vụ đồ họa mà
 
 **Sắp xếp.** Mỗi phần tử của mảng là một hình chữ nhật; toàn bộ N hình được vẽ bằng một lệnh `drawArraysInstanced` (Mục 3.2.3). Khi người học kéo một cột, chỉ số cột được tính trực tiếp từ tọa độ chuột (Bảng 3.4). Sau mỗi thao tác, thuộc tính của cả N cột được ghi lại và nạp lên GPU bằng một lệnh `bufferSubData` vào bộ đệm có sẵn; với 65.536 cột, lượng dữ liệu này khoảng 2 MB. Trong lúc thuật toán chạy, thao tác kéo-thả bị khóa để dữ liệu không bị đổi giữa chừng. *[Hình 4.2]*
 
-**BFS / DFS / Dijkstra.** Các đỉnh của đồ thị được chọn bằng GPU picking, nên chọn đúng cả khi đỉnh nhỏ hay nằm sát nhau; nhãn đỉnh vẽ bằng BitmapText để tránh chi phí vẽ chữ mà Horak và cộng sự ghi nhận [6]. *[Hình 4.3]*
+**BFS / DFS / Dijkstra.** Các đỉnh của đồ thị được chọn bằng GPU picking, nên chọn đúng cả khi đỉnh nhỏ hay nằm sát nhau; nhãn đỉnh vẽ bằng BitmapText để tránh chi phí vẽ chữ mà Horak và cộng sự ghi nhận [14]. *[Hình 4.3]*
 
 **A\*.** Lưới ô vuông cập nhật màu theo từng bước duyệt; A* và Dijkstra chạy trên cùng bản đồ để người học so sánh số ô đã duyệt. *[Hình 4.4]*
 
@@ -71,12 +71,12 @@ Bài toán vẽ 2D trên web không có tập dữ liệu chuẩn như các bài
 **Bảng 4.4 – Bộ thử nghiệm**
 | Thử nghiệm | Vai trò | Mục đích | Bộ kịch bản (số mẫu) | Tiêu chí, thách thức | Đáp án / mốc so sánh |
 |---|---|---|---|---|---|
-| **(f) Loop và Blinn** | **Chính** – kiểm chứng phương pháp cải tiến | Đường cong có giữ đúng và mịn khi phóng to như bài báo khẳng định không; tốn bao nhiêu | 1 quỹ đạo (20 m/s, 45°) × 3 cách vẽ (Loop và Blinn, 120 đoạn, 30 đoạn) × 4 mức phóng to (1×, 4×, 16×, 64×) = 12 cấu hình, mỗi cấu hình vẽ 200 lần; nét 2 điểm ảnh; khung 960 × 540, pixel ratio 1 | Phóng to lớn là trường hợp khó cho cách chia đoạn thẳng | Đường cong thật (phương trình); chia đoạn thẳng là mốc |
-| (a) Hiệu năng render | Giải pháp nền | Pipeline WebGL chịu được bao nhiêu đối tượng | N hình vuông 4 × 4 điểm ảnh chuyển động, cùng một cảnh có hạt giống ngẫu nhiên cố định; 5 mức N (1.000; 5.000; 10.000; 50.000; 100.000) × 5 cách chạy (Canvas 2D, PixiJS, WebGL thuần không có chữ; Canvas 2D, PixiJS có chữ) = 25 cấu hình; khi có chữ, 1.000 hình đầu tiên mang nhãn số (N = 1.000 thì mọi hình đều có nhãn); WebGL thuần không vẽ chữ nên không có cấu hình có chữ; khởi động 1 s, đo 3 s | Trục N theo thang log để thấy điểm gãy (như Horak và cộng sự [6]); chữ là trường hợp khó | Canvas 2D, PixiJS |
+| **(f) Loop và Blinn** | **Chính** – kiểm chứng phương pháp cải tiến | Đường cong có giữ đúng và mịn khi phóng to như bài báo khẳng định không; tốn bao nhiêu | 1 quỹ đạo (20 m/s, 45°) × 4 cách vẽ (Loop và Blinn; 120 đoạn và 30 đoạn chia một lần cho cả quỹ đạo; chia lại ở mỗi mức phóng to sao cho dây cung lệch không quá 0,5 điểm ảnh) × 4 mức phóng to (1×, 4×, 16×, 64×) = 16 cấu hình, mỗi cấu hình vẽ 200 lần; nét 2 điểm ảnh; khung 960 × 540, pixel ratio 1 | Phóng to lớn là trường hợp khó cho cách chia đoạn thẳng; cách chia lại theo mức phóng to là mốc khó nhất cho Loop và Blinn, vì đạt sai số nhỏ bằng cách tăng số đỉnh | Đường cong thật (phương trình); ba cách chia đoạn thẳng là mốc |
+| (a) Hiệu năng render | Giải pháp nền | Pipeline WebGL chịu được bao nhiêu đối tượng | N hình vuông 4 × 4 điểm ảnh chuyển động, cùng một cảnh có hạt giống ngẫu nhiên cố định; 5 mức N (1.000; 5.000; 10.000; 50.000; 100.000) × 5 cách chạy (Canvas 2D, PixiJS, WebGL thuần không có chữ; Canvas 2D, PixiJS có chữ) = 25 cấu hình; khi có chữ, 1.000 hình đầu tiên mang nhãn số (N = 1.000 thì mọi hình đều có nhãn); WebGL thuần không vẽ chữ nên không có cấu hình có chữ; khởi động 1 s, đo 3 s | Trục N theo thang log để thấy điểm gãy (như Horak và cộng sự [14]); chữ là trường hợp khó | Canvas 2D, PixiJS |
 | (d) Instancing | Giải pháp nền | 1 lệnh vẽ so với N lệnh vẽ | Ngôi sao 14 đỉnh, 1; 10; 100; 1.000; 10.000 bản sao | Nhiều bản sao làm lộ chi phí mỗi lệnh vẽ | Vòng lặp `drawElements` |
-| (e) Tính theo điểm ảnh | Giải pháp nền | GPU nhanh hơn CPU bao nhiêu khi tính màu từng điểm ảnh | Giao thoa sóng ở 4 độ phân giải (480 × 270 đến 1920 × 1080) | Số điểm ảnh tăng theo bình phương kích thước | Bản CPU (Canvas 2D `ImageData`); hai bản phải cho cùng ảnh |
-| (b) Tích phân số | C2 – dữ liệu cho phần vẽ | Euler, Verlet, RK4 sai bao nhiêu so với nghiệm đúng | Lò xo không ma sát, 3 phương pháp × 3 bước Δt (1/30, 1/60, 1/120 s) × 10 chu kỳ | Bước lớn, thời gian dài làm sai số tích lũy | Nghiệm x(t) = A cos(ωt); năng lượng E không đổi |
-| (c) Dijkstra / A* | C2 – dữ liệu cho phần vẽ | A* duyệt ít ô hơn Dijkstra bao nhiêu; đường đi có cùng độ dài không | Lưới 20², 50², 100² × mật độ tường 0 %, 20 %, 30 % × 10 cặp điểm ngẫu nhiên (hạt giống cố định) = 90 lần chạy | Tường dày, đích bị che làm heuristic kém hiệu quả | Độ dài đường của Dijkstra |
+| (e) Tính theo điểm ảnh | Giải pháp nền | GPU nhanh hơn CPU bao nhiêu khi tính màu từng điểm ảnh | Giao thoa sóng ở 4 độ phân giải (480 × 270 đến 1920 × 1080), cùng vị trí hai nguồn và bước sóng; mỗi độ phân giải đo trung bình 100 khung hình. Thời gian GPU: gọi `gl.finish()` sau lệnh vẽ rồi mới đọc `performance.now()`; thời gian CPU: vòng lặp tính màu cộng `putImageData` | Số điểm ảnh tăng theo bình phương kích thước; GPU tính số thực 32 bit, JavaScript 64 bit nên hai ảnh không trùng từng bit | Bản CPU (Canvas 2D `ImageData`); hai ảnh coi là giống khi chênh lệch lớn nhất ở mỗi kênh màu không quá 2 (thang 0–255) |
+| (b) Tích phân số | C2 – dữ liệu cho phần vẽ | Euler, Verlet, RK4 sai bao nhiêu so với nghiệm đúng | Lò xo không ma sát m = 1 kg, k = 4π² N/m (chu kỳ T₀ = 1 s, ω = 2π rad/s), x(0) = A = 1 m, v(0) = 0; 3 phương pháp × 3 bước Δt (1/30, 1/60, 1/120 s) × 10 chu kỳ (300, 600, 1.200 bước) | Bước lớn, thời gian dài làm sai số tích lũy: ω·Δt đi từ 0,21 (Δt = 1/30 s) xuống 0,05; với Euler hiện, năng lượng nhân thêm đúng (1 + ω²Δt²) sau mỗi bước | Nghiệm x(t) = A cos(ωt); năng lượng E không đổi |
+| (c) Dijkstra / A* | C2 – dữ liệu cho phần vẽ | A* duyệt ít ô hơn Dijkstra bao nhiêu; đường đi có cùng độ dài không | Lưới 20², 50², 100², đi 4 hướng, mỗi bước chi phí 1 × mật độ tường 0 %, 20 %, 30 % × 10 cặp điểm ngẫu nhiên (hạt giống cố định) = 90 lần chạy. Cặp không có đường đi thì bỏ và sinh cặp mới, ghi lại số cặp bị bỏ. Hai thuật toán xét ô kề theo cùng thứ tự (lên, phải, xuống, trái); khi hai ô có cùng f, A* chọn ô có g lớn hơn | Tường dày, đích bị che làm heuristic kém hiệu quả; trên lưới trống có rất nhiều đường ngắn nhất bằng nhau, nên số ô A* duyệt phụ thuộc cách chọn khi bằng điểm | Độ dài đường của Dijkstra |
 | (g) Chọn đối tượng *(tùy chọn)* | C5 | Hit-test và GPU picking mất bao lâu, có chọn đúng không | 100; 1.000; 10.000 đối tượng × 1.000 vị trí chuột ngẫu nhiên | Đối tượng nhỏ, chồng nhau, hình lõm | Vị trí đối tượng đã biết |
 
 ## 4.4. Kết quả
@@ -89,20 +89,24 @@ Với thử nghiệm (f), ảnh được đọc lại bằng `readPixels`. **Sai
 
 ### 4.4.1. Thử nghiệm (f): Loop và Blinn so với chia đoạn thẳng
 
-**Bảng 4.5 – Kết quả thử nghiệm (f)** *[số chạy thử: Edge không giao diện, GPU NVIDIA RTX 3050 Laptop; thay bằng số đo trên máy thật, có cửa sổ hiện, đủ 12 cấu hình]*
-| Cách vẽ | Phóng to | Số đỉnh | Sai số lớn nhất (điểm ảnh) | Độ phủ (%) |
-|---|---|---|---|---|
-| Loop và Blinn | 1× | 4 | 0,000 | 99,9 |
-| Loop và Blinn | 64× | 4 | 0,003 | 100,0 |
-| 120 đoạn thẳng | 1× | 720 | 0,000 | 100,0 |
-| 120 đoạn thẳng | 64× | 720 | 0,647 | 83,3 |
-| 30 đoạn thẳng | 16× | 180 | 3,070 | 18,6 |
-| 30 đoạn thẳng | 64× | 180 | 11,290 | 7,1 |
+**Bảng 4.5 – Kết quả thử nghiệm (f)** *[số chạy thử: GPU NVIDIA RTX 3050 Laptop, 20 lần vẽ mỗi cấu hình; thay bằng số đo trên máy thật, đủ 16 cấu hình, 200 lần vẽ]*
+| Cách vẽ | Phóng to | Số đỉnh | Sai số lớn nhất (điểm ảnh) | Độ phủ (%) | Thời gian vẽ (ms) |
+|---|---|---|---|---|---|
+| Loop và Blinn | 1× | 4 | 0,000 | 99,9 | [cần số đo] |
+| Loop và Blinn | 64× | 4 | 0,003 | 100,0 | [cần số đo] |
+| 120 đoạn thẳng | 1× | 720 | 0,000 | 100,0 | [cần số đo] |
+| 120 đoạn thẳng | 64× | 720 | 0,647 | 83,3 | [cần số đo] |
+| 30 đoạn thẳng | 16× | 180 | 3,070 | 18,6 | [cần số đo] |
+| 30 đoạn thẳng | 64× | 180 | 11,290 | 7,1 | [cần số đo] |
+| Chia lại theo mức phóng to | 1× | 114 | 0,461 | 96,0 | [cần số đo] |
+| Chia lại theo mức phóng to | 4× | 228 | 0,443 | 96,0 | [cần số đo] |
+| Chia lại theo mức phóng to | 16× | 456 | 0,372 | 95,2 | [cần số đo] |
+| Chia lại theo mức phóng to | 64× | 912 | 0,362 | 92,9 | [cần số đo] |
 
-Thời gian vẽ có trong tệp CSV nhưng ở lần chạy thử dao động mạnh (khoảng 0,01–0,24 ms mỗi lần vẽ), nên chưa đưa vào bảng; cần đo lại nhiều lần trên máy thật.
+Thời gian vẽ gồm tạo hình học trên CPU, vẽ và chờ GPU xong (`gl.finish`). Ở lần chạy thử với 20 lần vẽ, số đo dao động mạnh (khoảng 0,005–0,17 ms mỗi lần vẽ) nên chưa đưa vào bảng; cần đo 200 lần vẽ trên máy thật. Cột này cho biết cái giá của Loop và Blinn: fragment shader chạy trên mọi điểm ảnh của hộp bao, kể cả các điểm ảnh bị loại.
 
-*[Hình 4.8 – Sai số lớn nhất theo mức phóng to (trục hoành thang log), 3 đường cho 3 cách vẽ.]*
-*[Hình 4.9 – Ba ảnh cắt ở 16× từ trang thử nghiệm.]*
+*[Hình 4.8 – Sai số lớn nhất (trái) và số đỉnh (phải) theo mức phóng to (trục hoành thang log), 4 đường cho 4 cách vẽ.]*
+*[Hình 4.9 – Bốn ảnh cắt ở 16× từ trang thử nghiệm.]*
 
 ### 4.4.2. Thử nghiệm (a): hiệu năng render
 
@@ -169,9 +173,11 @@ Thời gian vẽ có trong tệp CSV nhưng ở lần chạy thử dao động m
 
 > Các đoạn dưới đây viết theo số chạy thử hoặc để chỗ trống [x]; phải viết lại theo số đo thật.
 
-**Thử nghiệm (f).** Ở mức phóng to 1×, cả ba cách vẽ đều gần như không có sai số, vì mỗi đoạn thẳng ngắn hơn một điểm ảnh. Khi phóng to 64× quanh đỉnh, đường gấp khúc 120 đoạn lệch tới 0,65 điểm ảnh và chỉ phủ 83 % đường cong thật; đường 30 đoạn đã lệch 3 điểm ảnh từ mức 16× và tới 11 điểm ảnh ở 64×. Loop và Blinn giữ sai số dưới 0,01 điểm ảnh ở mọi mức phóng to mà chỉ dùng 4 đỉnh, so với 720 đỉnh của cách 120 đoạn. Nguyên nhân nằm ở thời điểm xấp xỉ: đường gấp khúc được tạo trên CPU **trước** khi phóng to, còn Loop và Blinn tính lại u² − v tại **từng điểm ảnh** sau khi phóng to (Mục 3.3.1). Kết quả khớp với tính chất "độc lập độ phân giải" mà Loop và Blinn khẳng định [1]. Vì bài báo không công bố bảng số đo, báo cáo chỉ kiểm chứng được tính chất đó, không so sánh con số với bài báo.
+**Thử nghiệm (f).** Ở mức phóng to 1×, Loop và Blinn và cách 120 đoạn gần như không có sai số; cách 30 đoạn lệch khoảng 0,12 điểm ảnh, vì mỗi đoạn dài cỡ vài chục điểm ảnh. Khi phóng to 64× quanh đỉnh, đường gấp khúc 120 đoạn lệch tới 0,65 điểm ảnh và chỉ phủ 83 % đường cong thật; đường 30 đoạn đã lệch 3 điểm ảnh từ mức 16× và tới 11 điểm ảnh ở 64×. Loop và Blinn giữ sai số dưới 0,01 điểm ảnh ở mọi mức phóng to mà chỉ dùng 4 đỉnh, so với 720 đỉnh của cách 120 đoạn. Nguyên nhân nằm ở thời điểm xấp xỉ: đường gấp khúc được tạo trên CPU **trước** khi phóng to, còn Loop và Blinn tính lại u² − v tại **từng điểm ảnh** sau khi phóng to (Mục 3.3.1). Kết quả khớp với tính chất "độc lập độ phân giải" mà Loop và Blinn khẳng định [6]. Vì bài báo không công bố bảng số đo, báo cáo chỉ kiểm chứng được tính chất đó, không so sánh con số với bài báo.
 
-**Thử nghiệm (a).** Ở 20.000 hình, Canvas 2D cần khoảng 11 ms thời gian CPU mỗi khung hình vì JavaScript phải gọi `fillRect` 20.000 lần, nên chỉ đạt 27 FPS. WebGL thuần chỉ cần 0,39 ms vì toàn bộ vị trí được nạp vào một bộ đệm và vẽ bằng một lệnh `drawArraysInstanced`; PixiJS cũng gộp về một lệnh vẽ nhưng tốn 1,24 ms, nhiều hơn WebGL thuần; phần chênh lệch nhiều khả năng là chi phí của lớp thư viện khi cập nhật vị trí từng hạt trong `ParticleContainer` [cần kiểm chứng bằng công cụ profiler của trình duyệt]. Hướng kết quả giống Horak và cộng sự [6], nơi WebGL nhanh hơn Canvas và SVG; hai thử nghiệm khác phần cứng và loại cảnh nên không so sánh trực tiếp con số. [Bổ sung khi có đủ 25 cấu hình: điểm gãy của từng cách vẽ, và ảnh hưởng của 1.000 nhãn chữ lên Canvas 2D và PixiJS.]
+Cách chia đoạn thẳng không thua vì bản chất, mà vì chia một lần: nếu chia lại ở mỗi mức phóng to, đường gấp khúc cũng giữ sai số dưới 0,5 điểm ảnh. Cái giá là số đỉnh: theo công thức ở `segmentsForTolerance`, số đoạn cần tỉ lệ với căn bậc hai độ lớn của đường cong trên màn hình, nên tăng gấp đôi mỗi khi phóng to 4 lần (114 đỉnh ở 1×, 912 đỉnh ở 64×), và CPU phải tạo lại toàn bộ hình học mỗi lần đổi mức phóng to. Loop và Blinn giữ 4 đỉnh ở mọi mức, đổi lại fragment shader phải chạy trên cả hộp bao; [bổ sung khi có cột thời gian của Bảng 4.5: cách nào nhanh hơn ở từng mức phóng to].
+
+**Thử nghiệm (a).** Ở 20.000 hình, Canvas 2D cần khoảng 11 ms thời gian CPU mỗi khung hình vì JavaScript phải gọi `fillRect` 20.000 lần, nên chỉ đạt 27 FPS. WebGL thuần chỉ cần 0,39 ms vì toàn bộ vị trí được nạp vào một bộ đệm và vẽ bằng một lệnh `drawArraysInstanced`; PixiJS cũng gộp về một lệnh vẽ nhưng tốn 1,24 ms, nhiều hơn WebGL thuần; phần chênh lệch nhiều khả năng là chi phí của lớp thư viện khi cập nhật vị trí từng hạt trong `ParticleContainer` [cần kiểm chứng bằng công cụ profiler của trình duyệt]. Hướng kết quả giống Horak và cộng sự [14], nơi WebGL nhanh hơn Canvas và SVG; hai thử nghiệm khác phần cứng và loại cảnh nên không so sánh trực tiếp con số. [Bổ sung khi có đủ 25 cấu hình: điểm gãy của từng cách vẽ, và ảnh hưởng của 1.000 nhãn chữ lên Canvas 2D và PixiJS.]
 
 **Thử nghiệm (d).** Với 10.000 bản sao, vòng lặp gọi 10.000 lệnh vẽ tốn khoảng 1,83 ms thời gian CPU, trong khi instancing chỉ gọi một lệnh và tốn 0,10 ms. Số tam giác GPU phải vẽ ở hai cách là như nhau, nên chênh lệch đến từ chi phí cố định của mỗi lệnh vẽ ở phía CPU (Mục 3.2.1). [Bổ sung khi có đủ 5 mức: thời gian của vòng lặp tăng gần tuyến tính theo số bản sao, còn instancing gần như không đổi.]
 

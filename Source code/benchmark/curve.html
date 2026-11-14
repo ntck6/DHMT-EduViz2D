@@ -33,7 +33,7 @@
   <main class="bench">
     <section>
       <h2>Thiết lập</h2>
-      <p>Quỹ đạo ném xiên v₀ = 20 m/s, θ = 45°, g = 9,8 m/s² (một parabol = một đường cong Bézier bậc 2), nét rộng 2 px, phóng to 1×, 4×, 16×, 64× quanh đỉnh. Đáp án đúng: phương trình parabol.</p>
+      <p>Quỹ đạo ném xiên v₀ = 20 m/s, θ = 45°, g = 9,8 m/s² (một parabol = một đường cong Bézier bậc 2), nét rộng 2 px, phóng to 1×, 4×, 16×, 64× quanh đỉnh. Đáp án đúng: phương trình parabol. Bốn cách vẽ: Loop & Blinn; 120 và 30 đoạn thẳng chia một lần; chia lại ở mỗi mức phóng to sao cho dây cung lệch ≤ 0,5 px.</p>
       <p>Sai số = khoảng cách từ tâm điểm ảnh được tô tới parabol thật trừ nửa bề rộng nét (px). Độ phủ = % điểm trên parabol thật có điểm ảnh được tô. Thời gian = tạo hình học + vẽ + chờ GPU xong (<code>gl.finish</code>).</p>
       <button id="start" type="button">Chạy thử nghiệm</button>
       <button id="download" type="button" disabled>Tải CSV</button>
@@ -52,6 +52,7 @@
         <figure><canvas id="preview-loop-blinn" width="240" height="240"></canvas><figcaption>Loop & Blinn</figcaption></figure>
         <figure><canvas id="preview-polyline-120" width="240" height="240"></canvas><figcaption>120 đoạn thẳng</figcaption></figure>
         <figure><canvas id="preview-polyline-30" width="240" height="240"></canvas><figcaption>30 đoạn thẳng</figcaption></figure>
+        <figure><canvas id="preview-polyline-adaptive" width="240" height="240"></canvas><figcaption>Chia lại theo phóng to</figcaption></figure>
       </div>
     </section>
 

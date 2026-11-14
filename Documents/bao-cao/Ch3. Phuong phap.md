@@ -3,7 +3,7 @@
 > Bản viết dạng văn của Chương 3. Trích dẫn [n] theo `Tai lieu tham khao.md`. Đường dẫn code tính từ thư mục `Source code/`.
 > Người viết: A (3.1–3.3, 3.7), C (3.4 phần vật lý, 3.5), B (3.4 phần thuật toán, 3.6). Ô ghi *[Hình …]* là chỗ chèn ảnh chụp.
 
-Theo kết luận của Chương 2 (mục 2.6), chương này trình bày hai lớp giải pháp. **Giải pháp nền** (Mục 3.2) là pipeline WebGL 2 kết hợp kỹ thuật instancing, dùng để vẽ mọi cảnh trong ứng dụng. **Phương pháp cải tiến** (Mục 3.3) là phương pháp vẽ đường cong độc lập độ phân giải của Loop và Blinn (2005) [1], một phương pháp tiên tiến đã công bố, thay cho bước vẽ đường cong của giải pháp nền. Các mục sau đó đi theo các công đoạn còn lại: tính toán (3.4), tính theo từng điểm ảnh trên GPU (3.5), cập nhật động và tương tác (3.6), và tiến trình xử lý một khung hình (3.7).
+Theo kết luận của Chương 2 (mục 2.6), chương này trình bày hai lớp giải pháp. **Giải pháp nền** (Mục 3.2) là pipeline WebGL 2 kết hợp kỹ thuật instancing, dùng để vẽ mọi cảnh trong ứng dụng. **Phương pháp cải tiến** (Mục 3.3) là phương pháp vẽ đường cong độc lập độ phân giải của Loop và Blinn (2005) [6], một phương pháp tiên tiến đã công bố, thay cho bước vẽ đường cong của giải pháp nền. Các mục sau đó đi theo các công đoạn còn lại: tính toán (3.4), tính theo từng điểm ảnh trên GPU (3.5), cập nhật động và tương tác (3.6), và tiến trình xử lý một khung hình (3.7).
 
 ## 3.1. Sơ đồ chung của hệ thống
 
@@ -13,7 +13,7 @@ Hình 3.1 trình bày sơ đồ chung của hệ thống theo 5 công đoạn �
 
 ## 3.2. Giải pháp nền: pipeline WebGL 2 kết hợp instancing
 
-Giải pháp nền dựa trên đặc tả WebGL 2.0 [13], không phải một bài báo riêng. Mỗi bước có nguồn riêng: chia đa giác thành tam giác dựa trên định lý của Meisters (1975) [23], instancing theo Carucci (2005) [24].
+Giải pháp nền dựa trên đặc tả WebGL 2.0 [3], không phải một bài báo riêng. Mỗi bước có nguồn riêng: chia đa giác thành tam giác dựa trên định lý của Meisters (1975) [26], instancing theo Carucci (2005) [27].
 
 ### 3.2.1. Nguyên lý
 
@@ -39,7 +39,7 @@ Khi cần vẽ N đối tượng giống nhau về hình dạng (N cột của b
 | Shader | Vertex shader nhân ma trận; fragment shader tô màu | `js/tech/pipeline.js` | 3.4 |
 | Instancing | `vertexAttribDivisor`; `drawArraysInstanced` (hình không có bộ đệm chỉ số), `drawElementsInstanced` (hình có bộ đệm chỉ số) | `js/webgl/instanced-rects.js` (hình chữ nhật: bài Sắp xếp, trang đo); `js/tech/pipeline.js` (ngôi sao: bài Pipeline) | 3.5 |
 
-**a) Chia đa giác thành tam giác.** Meisters (1975) chứng minh mọi đa giác đơn có ít nhất 4 đỉnh đều có ít nhất hai "tai" không chồng nhau, trong đó tai là một đỉnh mà tam giác tạo bởi nó và hai đỉnh kề nằm trọn trong đa giác [23]. Cắt bỏ một tai được một đa giác ít hơn một đỉnh, vẫn là đa giác đơn, nên lặp lại sẽ chia xong đa giác thành n − 2 tam giác.
+**a) Chia đa giác thành tam giác.** Meisters (1975) chứng minh mọi đa giác đơn có ít nhất 4 đỉnh đều có ít nhất hai "tai" không chồng nhau, trong đó tai là một đỉnh mà tam giác tạo bởi nó và hai đỉnh kề nằm trọn trong đa giác [26]. Cắt bỏ một tai được một đa giác ít hơn một đỉnh, vẫn là đa giác đơn, nên lặp lại sẽ chia xong đa giác thành n − 2 tam giác.
 
 ```
 Giải thuật CắtTai(đa giác P có n đỉnh):
@@ -87,11 +87,11 @@ Bài *Pipeline WebGL từng bước* trong ứng dụng cho người học đi q
 
 ## 3.3. Phương pháp cải tiến: vẽ đường cong độc lập độ phân giải (Loop và Blinn, 2005)
 
-Phương pháp của Loop và Blinn [1] thay **một bước** của giải pháp nền: bước "chia đường cong thành N đoạn thẳng" ở C3–C4 được thay bằng "tính phương trình ẩn của đường cong tại từng điểm ảnh". Cải tiến này là của bài báo; nhóm đọc hiểu, cài đặt lại phần đường cong Bézier bậc 2 trên WebGL và kiểm chứng bằng số đo (thử nghiệm f, Chương 4).
+Phương pháp của Loop và Blinn [6] thay **một bước** của giải pháp nền: bước "chia đường cong thành N đoạn thẳng" ở C3–C4 được thay bằng "tính phương trình ẩn của đường cong tại từng điểm ảnh". Cải tiến này là của bài báo; nhóm đọc hiểu, cài đặt lại phần đường cong Bézier bậc 2 trên WebGL và kiểm chứng bằng số đo (thử nghiệm f, Chương 4).
 
 ### 3.3.1. Nguyên lý
 
-Cách thông thường chia đường cong thành N đoạn thẳng, mỗi đoạn là một hình chữ nhật mảnh gồm 2 tam giác. Đường cong bị xấp xỉ **trước** khi gửi lên GPU, nên khi phóng to các đoạn thẳng hiện ra thành cạnh gãy; muốn mịn hơn phải tăng N, tức tăng số đỉnh. Loop và Blinn nêu đúng nhược điểm này ở phần mở đầu bài báo: khi phóng to sẽ thấy các mặt phẳng của phép xấp xỉ tuyến tính từng đoạn [1, §1].
+Cách thông thường chia đường cong thành N đoạn thẳng, mỗi đoạn là một hình chữ nhật mảnh gồm 2 tam giác. Đường cong bị xấp xỉ **trước** khi gửi lên GPU, nên khi phóng to các đoạn thẳng hiện ra thành cạnh gãy; muốn mịn hơn phải tăng N, tức tăng số đỉnh. Loop và Blinn nêu đúng nhược điểm này ở phần mở đầu bài báo: khi phóng to sẽ thấy các mặt phẳng của phép xấp xỉ tuyến tính từng đoạn [6, §1].
 
 Loop và Blinn **không xấp xỉ**. Đường cong được biểu diễn bằng một phương trình ẩn f(u, v) = 0, và GPU kiểm tra **từng điểm ảnh** xem điểm ảnh nằm phía nào của đường cong và cách đường cong bao xa. Vì phép kiểm tra được làm lại ở độ phân giải thực của màn hình sau mỗi lần phóng to, đường cong luôn mịn: đây là tính chất "độc lập độ phân giải".
 
@@ -101,7 +101,7 @@ Loop và Blinn **không xấp xỉ**. Đường cong được biểu diễn bằ
 
 B(t) = (1 − t)² P0 + 2t(1 − t) P1 + t² P2,   0 ≤ t ≤ 1.
 
-**Gán tọa độ (u, v).** Loop và Blinn gán cho ba điểm điều khiển các tọa độ P0 → (0, 0), P1 → (½, 0), P2 → (1, 1) [1, §3]. Vì (u, v) là một hàm affine của (x, y), thay B(t) vào cho thấy trên đường cong u = t và v = t², tức mọi điểm trên đường cong thỏa
+**Gán tọa độ (u, v).** Loop và Blinn gán cho ba điểm điều khiển các tọa độ P0 → (0, 0), P1 → (½, 0), P2 → (1, 1) [6, §3]. Vì (u, v) là một hàm affine của (x, y), thay B(t) vào cho thấy trên đường cong u = t và v = t², tức mọi điểm trên đường cong thỏa
 
 **f(u, v) = u² − v = 0.**
 
@@ -109,7 +109,7 @@ Phía dây cung P0P2 của đường cong có f < 0 (ví dụ trung điểm dây
 
 **Áp dụng cho quỹ đạo ném xiên.** Bỏ qua lực cản, quỹ đạo là một parabol nên trùng khít một đường cong Bézier bậc 2. Với P0 là điểm ném và P2 là điểm rơi sau thời gian bay T, đạo hàm của B tại đầu mút cho B′(0) = 2(P1 − P0) = T · v(0), suy ra P1 = P0 + v(0) · T/2. Với quỹ đạo xuất phát từ gốc tọa độ có tầm xa R và độ cao cực đại H, ba điểm là P0 = (0, 0), P1 = (R/2, 2H), P2 = (R, 0). Nhóm có kiểm thử tự động xác nhận đường cong này trùng với quỹ đạo tính từ công thức chuyển động (`tests/curve-math.test.mjs`).
 
-**Khoảng cách và khử răng cưa.** Để vẽ một nét có bề rộng w với mép mịn, cần biết khoảng cách d từ tâm điểm ảnh tới đường cong. Loop và Blinn dùng xấp xỉ bậc nhất [1, §5]:
+**Khoảng cách và khử răng cưa.** Để vẽ một nét có bề rộng w với mép mịn, cần biết khoảng cách d từ tâm điểm ảnh tới đường cong. Loop và Blinn dùng xấp xỉ bậc nhất [6, §5]:
 
 d ≈ f / ‖∇f‖,
 
@@ -119,7 +119,7 @@ trong đó gradient ∇f lấy theo tọa độ điểm ảnh. Theo quy tắc d�
 
 tức điểm ảnh được tô đầy khi |d| ≤ w/2 − ½, không được tô khi |d| ≥ w/2 + ½, và mờ dần tuyến tính ở giữa. Dải mờ rộng 1 điểm ảnh nằm giữa mép nét, nên tổng độ phủ dọc theo pháp tuyến vẫn bằng đúng bề rộng w.
 
-**Vẽ nét thay vì tô vùng.** Bài báo nêu rằng chỉ cần sửa nhẹ shader là vẽ được biên của đường cong với độ dày tùy ý [1, §7]; quỹ đạo trong ứng dụng là một nét vẽ nên dùng đúng cách này.
+**Vẽ nét thay vì tô vùng.** Bài báo nêu rằng chỉ cần sửa nhẹ shader là vẽ được biên của đường cong với độ dày tùy ý [6, §7]; quỹ đạo trong ứng dụng là một nét vẽ nên dùng đúng cách này.
 
 *[Hình 3.6 – Tam giác P0 P1 P2 của một quỹ đạo, ghi (u, v) ở ba đỉnh; vùng f < 0 và f > 0 tô hai màu khác nhau.]*
 
@@ -151,17 +151,17 @@ outColor = vec4(uColor.rgb * uColor.a * a, uColor.a * a);      // màu đã nhâ
 
 ### 3.3.4. Minh họa
 
-Bài Ném xiên vẽ quỹ đạo bằng Loop và Blinn trên một lớp WebGL riêng, có ô chọn để đổi sang cách chia 120 đoạn thẳng và thanh phóng to từ 1× đến 64× quanh đỉnh quỹ đạo. Trang thử nghiệm `benchmark/curve.html` vẽ cùng một quỹ đạo bằng Loop và Blinn, 120 đoạn và 30 đoạn ở 4 mức phóng to để đo ở Chương 4.
+Bài Ném xiên vẽ quỹ đạo bằng Loop và Blinn trên một lớp WebGL riêng, có ô chọn để đổi sang cách chia 120 đoạn thẳng và thanh phóng to từ 1× đến 64× quanh đỉnh quỹ đạo. Trang thử nghiệm `benchmark/curve.html` vẽ cùng một quỹ đạo bằng Loop và Blinn, 120 đoạn và 30 đoạn chia một lần, và một đường gấp khúc được chia lại ở mỗi mức phóng to, ở 4 mức phóng to để đo ở Chương 4.
 
 *[Hình 3.7 – Bài Ném xiên ở mức phóng to 16× quanh đỉnh: trái là Loop và Blinn, phải là 120 đoạn thẳng.]*
-*[Hình 3.8 – Ba ảnh cắt từ trang thử nghiệm ở 16×: Loop và Blinn, 120 đoạn, 30 đoạn.]*
+*[Hình 3.8 – Bốn ảnh cắt từ trang thử nghiệm ở 16×: Loop và Blinn, 120 đoạn, 30 đoạn, chia lại theo mức phóng to.]*
 
 ### 3.3.5. Đối chiếu với bài báo
 
 Nhóm đã đọc toàn văn bài báo và đối chiếu từng điểm của bản cài đặt (Bảng 3.3).
 
 **Bảng 3.3 – Đối chiếu bản cài đặt với bài báo**
-| Nội dung | Bài báo [1] | Bản cài đặt | Kết luận |
+| Nội dung | Bài báo [6] | Bản cài đặt | Kết luận |
 |---|---|---|---|
 | Gán (u, v) | (0, 0), (½, 0), (1, 1) – §3, Hình 1 | Như bài báo, có kiểm thử | Giống |
 | Phương trình ẩn | f = u² − v, f < 0 là phía trong (phía dây cung P0P2) – §3 | Như bài báo | Giống |
@@ -177,7 +177,7 @@ Nhóm đã đọc toàn văn bài báo và đối chiếu từng điểm của b
 
 Công đoạn C2 cung cấp dữ liệu cho phần vẽ. Mục này chỉ nêu những công thức và giải thuật sinh ra dữ liệu đó, cùng sai số và độ phức tạp của chúng.
 
-**Ném xiên.** Bỏ qua lực cản, với vận tốc ban đầu v₀ và góc ném θ [25]:
+**Ném xiên.** Bỏ qua lực cản, với vận tốc ban đầu v₀ và góc ném θ [28]:
 x(t) = v₀cosθ · t,  y(t) = v₀sinθ · t − ½gt²;  thời gian bay T = 2v₀sinθ/g, tầm xa R = v₀²sin2θ/g, độ cao cực đại H = (v₀sinθ)²/(2g).
 Ví dụ v₀ = 20 m/s, θ = 45°, g = 9,8 m/s² cho T ≈ 2,886 s, R ≈ 40,816 m, H ≈ 10,204 m. Quỹ đạo có nghiệm giải tích nên được đổi thẳng thành ba điểm điều khiển P0 = (0, 0), P1 = (R/2, 2H), P2 = (R, 0) (Mục 3.3.2).
 
@@ -229,7 +229,7 @@ Vị trí hai nguồn, bước sóng và thời gian được JavaScript gửi x
 
 ## 3.7. Tiến trình hoạt động
 
-Mục này theo dõi một khung hình cụ thể của bài Ném xiên qua 5 công đoạn. Người học ném với v₀ = 20 m/s, θ = 45°; khung vẽ rộng 746 × 574 điểm ảnh, `devicePixelRatio` = 1 *[thay bằng kích thước khi chụp hình]*.
+Mục này theo dõi một khung hình cụ thể của bài Ném xiên qua 5 công đoạn. Người học ném với v₀ = 20 m/s, θ = 45°; khung vẽ rộng 746 × 574 điểm ảnh, `devicePixelRatio` = 1 **[cần số đo: thay bằng kích thước của khung vẽ khi chụp Hình 3.7]**.
 
 - **C1 – Dữ liệu:** người học chọn v₀ và θ bằng thanh trượt; nét vẽ rộng 2,5 điểm ảnh, màu xanh.
 - **C2 – Tính toán:** từ nghiệm giải tích, T ≈ 2,886 s, R ≈ 40,82 m, H ≈ 10,20 m, suy ra P0 = (0; 0), P1 = (20,41; 20,41), P2 = (40,82; 0) m.

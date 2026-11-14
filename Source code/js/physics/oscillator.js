@@ -9,7 +9,8 @@
 //   physics/oscillator.js    File này: vẽ lò xo/con lắc, cho chạy 3 integrator cạnh nhau.
 //
 // Số liệu sai số và năng lượng là thử nghiệm (b) của Ch.4 (bộ kịch bản ở Documents/bao-cao/Ch4. Cai dat va thu nghiem.md, Bảng 4.4:
-// lò xo không ma sát, 3 phương pháp × Δt = 1/30, 1/60, 1/120 s, 10 chu kỳ).
+// lò xo không ma sát m = 1 kg, k = 4π² N/m (T₀ = 1 s), x(0) = 1 m, v(0) = 0;
+// 3 phương pháp × Δt = 1/30, 1/60, 1/120 s, 10 chu kỳ).
 // Mẫu tách mô hình khỏi phần vẽ: physics/projectile-model.js + tests/projectile-model.test.mjs.
 //
 // Helper có sẵn: core/playback.js, core/view.js + core/draw.js (hệ trục), controls.select.
