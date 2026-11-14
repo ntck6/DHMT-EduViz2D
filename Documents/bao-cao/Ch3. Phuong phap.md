@@ -37,7 +37,7 @@ Khi cần vẽ N đối tượng giống nhau về hình dạng (N cột của b
 | Chia đa giác thành tam giác | Cắt tai (ear clipping), O(n²) | `js/webgl/triangulate.js` | 3.2 |
 | Ma trận biến đổi 2D | Tọa độ thuần nhất 3 × 3, ma trận chiếu sang clip space | `js/webgl/matrix.js` | 3.3 |
 | Shader | Vertex shader nhân ma trận; fragment shader tô màu | `js/tech/pipeline.js` | 3.4 |
-| Instancing | `vertexAttribDivisor`, `drawArraysInstanced` | `js/webgl/instanced-rects.js` | 3.5 |
+| Instancing | `vertexAttribDivisor`; `drawArraysInstanced` (hình không có bộ đệm chỉ số), `drawElementsInstanced` (hình có bộ đệm chỉ số) | `js/webgl/instanced-rects.js` (hình chữ nhật: bài Sắp xếp, trang đo); `js/tech/pipeline.js` (ngôi sao: bài Pipeline) | 3.5 |
 
 **a) Chia đa giác thành tam giác.** Meisters (1975) chứng minh mọi đa giác đơn có ít nhất 4 đỉnh đều có ít nhất hai "tai" không chồng nhau, trong đó tai là một đỉnh mà tam giác tạo bởi nó và hai đỉnh kề nằm trọn trong đa giác [23]. Cắt bỏ một tai được một đa giác ít hơn một đỉnh, vẫn là đa giác đơn, nên lặp lại sẽ chia xong đa giác thành n − 2 tam giác.
 
@@ -74,6 +74,8 @@ So với cách thông thường:
 ```
 Hai cách cho cùng số tam giác GPU phải vẽ (2N); khác nhau ở số lệnh vẽ CPU phải gửi: 1 so với N.
 
+Bài Pipeline áp dụng cùng cách làm cho ngôi sao 14 đỉnh (Mục 3.2.4). Hình mẫu lúc này có bộ đệm chỉ số chứa 12 tam giác do giải thuật cắt tai tạo ra, nên lệnh vẽ tương ứng là `drawElementsInstanced`; vòng lặp so sánh gọi N lần `drawElements`.
+
 ### 3.2.4. Minh họa
 
 Bài *Pipeline WebGL từng bước* trong ứng dụng cho người học đi qua lần lượt các bước trên với một ngôi sao lõm 14 đỉnh: xem các đỉnh, xem 12 tam giác do giải thuật cắt tai tạo ra, xoay và phóng to bằng ma trận, tô màu bằng fragment shader, và vẽ 1 đến 10.000 bản sao bằng instancing kèm số lệnh vẽ và thời gian CPU.
@@ -103,7 +105,7 @@ B(t) = (1 − t)² P0 + 2t(1 − t) P1 + t² P2,   0 ≤ t ≤ 1.
 
 **f(u, v) = u² − v = 0.**
 
-Phía lồi của đường cong có f < 0, phía còn lại có f > 0. GPU nội suy (u, v) tuyến tính cho từng điểm ảnh, nên fragment shader chỉ cần tính một biểu thức u² − v.
+Phía dây cung P0P2 của đường cong có f < 0 (ví dụ trung điểm dây cung (½, ½) cho f = −¼), phía điểm điều khiển P1 có f > 0 (tại P1, f = ¼). GPU nội suy (u, v) tuyến tính cho từng điểm ảnh, nên fragment shader chỉ cần tính một biểu thức u² − v.
 
 **Áp dụng cho quỹ đạo ném xiên.** Bỏ qua lực cản, quỹ đạo là một parabol nên trùng khít một đường cong Bézier bậc 2. Với P0 là điểm ném và P2 là điểm rơi sau thời gian bay T, đạo hàm của B tại đầu mút cho B′(0) = 2(P1 − P0) = T · v(0), suy ra P1 = P0 + v(0) · T/2. Với quỹ đạo xuất phát từ gốc tọa độ có tầm xa R và độ cao cực đại H, ba điểm là P0 = (0, 0), P1 = (R/2, 2H), P2 = (R, 0). Nhóm có kiểm thử tự động xác nhận đường cong này trùng với quỹ đạo tính từ công thức chuyển động (`tests/curve-math.test.mjs`).
 
@@ -115,7 +117,7 @@ trong đó gradient ∇f lấy theo tọa độ điểm ảnh. Theo quy tắc d�
 
 α = clamp(w/2 + 0,5 − |d|, 0, 1),
 
-tức điểm ảnh được tô đầy khi nằm trong nét, và mờ dần trong 1 điểm ảnh ở mép.
+tức điểm ảnh được tô đầy khi |d| ≤ w/2 − ½, không được tô khi |d| ≥ w/2 + ½, và mờ dần tuyến tính ở giữa. Dải mờ rộng 1 điểm ảnh nằm giữa mép nét, nên tổng độ phủ dọc theo pháp tuyến vẫn bằng đúng bề rộng w.
 
 **Vẽ nét thay vì tô vùng.** Bài báo nêu rằng chỉ cần sửa nhẹ shader là vẽ được biên của đường cong với độ dày tùy ý [1, §7]; quỹ đạo trong ứng dụng là một nét vẽ nên dùng đúng cách này.
 
@@ -162,11 +164,11 @@ Nhóm đã đọc toàn văn bài báo và đối chiếu từng điểm của b
 | Nội dung | Bài báo [1] | Bản cài đặt | Kết luận |
 |---|---|---|---|
 | Gán (u, v) | (0, 0), (½, 0), (1, 1) – §3, Hình 1 | Như bài báo, có kiểm thử | Giống |
-| Phương trình ẩn | f = u² − v, f < 0 là phía trong – §3 | Như bài báo | Giống |
+| Phương trình ẩn | f = u² − v, f < 0 là phía trong (phía dây cung P0P2) – §3 | Như bài báo | Giống |
 | Khoảng cách | d = f/‖∇f‖, ∇f bằng lệnh gradient hoặc quy tắc dây chuyền – §5 | ∇f = 2u∇u − ∇v bằng `dFdx`, `dFdy` | Giống |
 | Khử răng cưa | Bảng tra 1 chiều hoặc hàm trộn đơn giản – §5 | Dốc tuyến tính rộng 1 điểm ảnh | Giống (một lựa chọn bài báo cho phép) |
 | Vẽ nét | Có nêu – §7 | Nét rộng w | Giống |
-| Hình bao | Tam giác điều khiển P0 P1 P2 | Hộp chữ nhật bao 3 điểm cộng lề | **Khác:** nét vẽ tràn ra ngoài tam giác ở phía lồi nên tam giác không đủ chứa; đổi lại GPU xử lý thêm một số điểm ảnh bị loại |
+| Hình bao | Tam giác điều khiển P0 P1 P2 | Hộp chữ nhật bao 3 điểm cộng lề | **Khác:** gần hai đầu mút, đường cong sát cạnh P0P1 và P1P2, nên nửa nét phía điểm P1 tràn ra ngoài tam giác; tam giác không đủ chứa nét; đổi lại GPU xử lý thêm một số điểm ảnh bị loại |
 | Cắt hai đầu mút | Không có (bài báo ghép nhiều tam giác thành hình kín) | Giữ phần 0 ≤ u ≤ 1 | **Nhóm thêm**, vì u² − v = 0 mô tả cả parabol vô hạn |
 | Đường cong hữu tỉ, bậc 3, phối cảnh, tam giác hóa phông chữ | §3.1, §4, §5.1, §6 | Không làm | Ngoài phạm vi; bậc 3 là hướng phát triển |
 | Số đo hiệu năng | Không có bảng số | Thử nghiệm (f) | Chỉ kiểm chứng được tính chất, không so sánh con số |
@@ -232,7 +234,7 @@ Mục này theo dõi một khung hình cụ thể của bài Ném xiên qua 5 c�
 - **C1 – Dữ liệu:** người học chọn v₀ và θ bằng thanh trượt; nét vẽ rộng 2,5 điểm ảnh, màu xanh.
 - **C2 – Tính toán:** từ nghiệm giải tích, T ≈ 2,886 s, R ≈ 40,82 m, H ≈ 10,20 m, suy ra P0 = (0; 0), P1 = (20,41; 20,41), P2 = (40,82; 0) m.
 - **C3 – Ánh xạ hình học:** không chia đường cong. Ma trận khung nhìn đổi mét sang điểm ảnh; CPU tính (u, v) cho 4 góc của hộp bao và nạp 4 đỉnh, mỗi đỉnh 4 số thực, vào vertex buffer. Khi phóng to 16× quanh đỉnh, chỉ ma trận khung nhìn đổi và 4 đỉnh được tính lại.
-- **C4 – Render:** ma trận chiếu đưa 4 đỉnh về clip space; GPU nội suy (u, v) cho mọi điểm ảnh trong tứ giác; fragment shader tính u² − v và tô các điểm ảnh cách đường cong dưới 1,25 điểm ảnh, mép mờ thêm 1 điểm ảnh. Lớp WebGL nằm dưới, thư viện PixiJS vẽ hệ trục và chữ đè lên; nút "Xuất PNG" ghép hai lớp thành một ảnh.
+- **C4 – Render:** ma trận chiếu đưa 4 đỉnh về clip space; GPU nội suy (u, v) cho mọi điểm ảnh trong tứ giác; fragment shader tính u² − v và khoảng cách d; với nét rộng 2,5 điểm ảnh, điểm ảnh có |d| ≤ 0,75 được tô đầy, từ 0,75 đến 1,75 thì mờ dần, xa hơn thì bị loại. Lớp WebGL nằm dưới, thư viện PixiJS vẽ hệ trục và chữ đè lên; nút "Xuất PNG" ghép hai lớp thành một ảnh.
 - **C5 – Tương tác:** khi người học kéo thanh phóng to, sự kiện `input` gọi vẽ lại; quỹ đạo chỉ tốn 1 lệnh vẽ mỗi khung hình.
 
 ## 3.8. Kiến thức HTML5 và WebGL trong mã nguồn

@@ -6,7 +6,7 @@
 
 Báo cáo đã khảo sát cách sử dụng HTML5 và WebGL cho các tác vụ đồ họa 2D tĩnh và động, áp dụng trong ứng dụng trực quan hóa kiến thức Tin học và Vật lý.
 
-**Người ta đã làm gì.** Chương 2 so sánh 15 công trình theo cùng một khung 5 công đoạn. Các ứng dụng giáo dục như PhET và VisuAlgo đã giải tốt bài toán trực quan hóa đúng và dễ hiểu, nhưng phần lớn vẽ bằng SVG hoặc phần tử trang và không công bố số liệu hiệu năng. Các kỹ thuật vẽ 2D tiên tiến trên GPU (Kilgard và Bolz, Ganacim và cộng sự, Li và cộng sự) cần những tính năng chưa có trong WebGL. Phương pháp của Loop và Blinn chỉ cần fragment shader nên chạy được trên trình duyệt, nhưng bài báo không công bố số đo.
+**Người ta đã làm gì.** Chương 2 so sánh 15 công trình theo cùng một khung 5 công đoạn. Các ứng dụng giáo dục như PhET và VisuAlgo đã giải tốt bài toán trực quan hóa đúng và dễ hiểu, nhưng phần lớn vẽ bằng SVG hoặc phần tử trang và không công bố số liệu hiệu năng. Các kỹ thuật vẽ 2D tiên tiến trên GPU (Kilgard và Bolz, Ganacim và cộng sự, Li và cộng sự) có bản cài không chạy trên WebGL: hai kỹ thuật sau cần tính toán đa dụng mà WebGL 2 không có, kỹ thuật đầu cài lại được nhưng vượt nhu cầu của ứng dụng. Phương pháp của Loop và Blinn chỉ cần fragment shader nên chạy được trên trình duyệt, nhưng bài báo không công bố số đo.
 
 **Báo cáo đã làm được gì.**
 1. **Phương pháp cải tiến.** Trình bày và cài đặt lại phương pháp vẽ đường cong độc lập độ phân giải của Loop và Blinn (2005) [1] trên WebGL cho đường cong Bézier bậc 2, áp dụng vẽ quỹ đạo ném xiên; đối chiếu từng bước với bài báo (Bảng 3.3). Ở mức phóng to 64×, phương pháp giữ sai số dưới [x] điểm ảnh với 4 đỉnh, trong khi đường gấp khúc 120 đoạn lệch [y] điểm ảnh với 720 đỉnh (thử nghiệm f).

@@ -5,7 +5,7 @@
 // Ý tưởng (xem js/webgl/curve-math.js); § là mục trong bài báo:
 //   - §3: gán (u, v) = (0, 0), (½, 0), (1, 1) cho P0, P1, P2. GPU nội suy (u, v) cho
 //     từng điểm ảnh; fragment shader tính f = u² − v (f = 0 đúng trên đường cong,
-//     f < 0 ở phía lồi). Vì tính lại ở từng điểm ảnh nên phóng to bao nhiêu đường
+//     f < 0 ở phía dây cung P0P2, f > 0 ở phía P1). Vì tính lại ở từng điểm ảnh nên phóng to bao nhiêu đường
 //     cong vẫn mịn ("độc lập độ phân giải").
 //   - §5: khoảng cách gần đúng tới đường cong d ≈ f / |∇f|, ∇f theo tọa độ điểm ảnh
 //     lấy bằng quy tắc dây chuyền từ dFdx/dFdy. Độ phủ = clamp(w/2 + 0.5 − |d|, 0, 1),
@@ -13,7 +13,7 @@
 //   - §7: sửa shader để vẽ nét (biên) có độ dày thay vì tô vùng – đúng như ở đây.
 // Hai điểm KHÁC bài báo (ghi trong báo cáo, mục 3.3.5):
 //   - Hình bao là hộp chữ nhật quanh 3 điểm + lề, không phải tam giác P0 P1 P2, vì
-//     nét vẽ tràn ra ngoài tam giác ở phía lồi.
+//     gần hai đầu mút nửa nét phía P1 tràn ra ngoài tam giác.
 //   - Cắt hai đầu mút bằng 0 ≤ u ≤ 1 (nhóm thêm), vì u² − v = 0 mô tả cả parabol vô hạn.
 //
 //   const curve = createCurveRenderer(gl);

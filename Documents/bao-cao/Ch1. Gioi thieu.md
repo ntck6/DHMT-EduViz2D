@@ -62,7 +62,7 @@ Trong các ẩn số ở Bảng 1.2, câu hỏi "xấp xỉ đường cong bằn
 |---|---|
 | Input | 3 điểm điều khiển P0, P1, P2 (tọa độ thế giới); ma trận chiếu sang điểm ảnh; bề rộng nét w; màu |
 | Output | Độ phủ α(X, Y) ∈ [0, 1] cho từng điểm ảnh (X, Y) của khung vẽ |
-| Tiêu chí | α ≈ 1 khi khoảng cách từ tâm điểm ảnh tới đường cong không quá w/2, giảm về 0 trong 1 điểm ảnh tiếp theo; sai số không tăng khi phóng to; ít đỉnh gửi lên GPU |
+| Tiêu chí | α chuyển từ 1 về 0 trong một dải rộng 1 điểm ảnh nằm giữa mép nét, tức α = 1 khi khoảng cách từ tâm điểm ảnh tới đường cong không quá w/2 − ½ và α = 0 khi vượt quá w/2 + ½; sai số không tăng khi phóng to; ít đỉnh gửi lên GPU |
 | Ẩn số | Biểu diễn đường cong sao cho GPU kiểm tra được từng điểm ảnh; cách ước lượng khoảng cách tới đường cong; hình bao cần vẽ |
 
 ## 1.4. Đóng góp
