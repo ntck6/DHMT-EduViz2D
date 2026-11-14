@@ -46,6 +46,7 @@ Sự phát triển được chia thành 5 giai đoạn. Điểm xuyên suốt l�
 - **WebGL 2.0** [13] (dựa trên OpenGL ES 3.0) có mặt trên Chrome và Firefox từ 2017; Safari bật mặc định từ **Safari 15 (2021)** [21], nên đến khoảng 2022 có thể coi là **được hỗ trợ trên mọi trình duyệt chính**. Các tính năng quan trọng cho 2D: **instancing** (`drawArraysInstanced` – vẽ nhiều bản sao một hình bằng một lệnh), VAO có sẵn, transform feedback, texture dạng số thực, GLSL ES 3.00.
 - Xuất hiện các mô phỏng 2D thời gian thực chạy **toàn bộ trên GPU**: Falstad Ripple Tank tính và vẽ sóng bằng shader WebGL [8]; mô phỏng chất lỏng WebGL-Fluid-Simulation của P. Dobryakov (mã nguồn trên GitHub); hệ hạt tính trong texture hoặc transform feedback.
 - Với giáo dục: bài toán chuyển từ "chạy được trên web" sang **"chạy mượt với dữ liệu lớn và tương tác trực tiếp"**.
+- Ở phía bài báo, hướng "vẽ hình 2D trực tiếp trong shader" mà Loop & Blinn và Green mở ra tiếp tục được phát triển, chủ yếu cho chữ: **Chlumský và cs. (2018)** [28], phát triển từ luận văn thạc sĩ của tác giả đầu [27], dùng trường khoảng cách nhiều kênh để giữ góc nhọn mà Green làm tròn; **Lengyel (2017)** [26] tính độ phủ của glyph trực tiếp từ các đường cong Bézier bậc 2 tại từng điểm ảnh, không cần texture vẽ sẵn, và chỉ ra rằng cách tam giác hóa của Loop & Blinn tạo ra tam giác rất nhỏ khi chữ nhỏ, làm giảm hiệu suất GPU [26, §1]. Cả hai chỉ cần GPU đời OpenGL 3.x, ngang với WebGL 2.
 - **Hạn chế:** tính toán đa dụng qua fragment shader là "mẹo" (phải mã hóa dữ liệu vào texture), khó viết và khó gỡ lỗi; ít ứng dụng giáo dục áp dụng.
 
 ### Giai đoạn 4 – 2023 đến nay: WebGPU và hợp nhất hạ tầng
@@ -60,7 +61,7 @@ Sự phát triển được chia thành 5 giai đoạn. Điểm xuyên suốt l�
 | 0 (≤2010) | Plugin Java/Flash | CPU | Mô phỏng tương tác đầu tiên | Cần plugin, không di động |
 | 1 (2004–2011) | Canvas 2D, SVG / WebGL 1 | CPU | Chuẩn mở trong trình duyệt; vẽ đường cong bằng shader (bài báo) | Chi phí tăng theo số đối tượng; WebGL quá cấp thấp |
 | 2 (2011–2016) | Canvas, SVG + thư viện WebGL 2D | CPU | Thư viện (PixiJS…), shader trên từng điểm ảnh; path rendering trên GPU (bài báo) | Tính toán vẫn ở CPU; bản cài của các kỹ thuật GPU tiên tiến không chạy trên WebGL |
-| 3 (2017–2022) | WebGL 2 (instancing, shader) | CPU + GPU (qua texture) | Nhiều bản sao trong 1 lệnh vẽ; mô phỏng trên GPU | Tính toán đa dụng khó viết |
+| 3 (2017–2022) | WebGL 2 (instancing, shader) | CPU + GPU (qua texture) | Nhiều bản sao trong 1 lệnh vẽ; mô phỏng trên GPU; chữ vẽ trực tiếp từ đường cong hoặc trường khoảng cách nhiều kênh (bài báo) | Tính toán đa dụng khó viết |
 | 4 (2023–nay) | WebGPU + WebGL | GPU (compute shader) | Compute pipeline | Tương thích, ít tài liệu |
 
 ## 2.3. Các giải pháp liên quan, trình bày theo cùng dàn bài C1–C5
@@ -118,9 +119,11 @@ Nhóm này cải tiến trực tiếp C3 và C4: thay vì chia hình thành nhi�
 | Kilgard & Bolz 2012 [3] | Vẽ path trên GPU qua 2 bước "stencil, then cover" | Path chuẩn SVG, PostScript, Flash | Path lưu sẵn trên GPU | **Bước stencil: đánh dấu vùng trong path, không chia tam giác trên CPU** | **Bước cover: tô vùng đã đánh dấu; khử răng cưa bằng nhiều mẫu mỗi điểm ảnh** | Vẽ lại không cần CPU xử lý path; ghép được với cảnh 3D | Cảnh SVG đa dạng, cửa sổ 100² → 1100²; trang web, game Flash | Tỉ lệ tốc độ so với Cairo, Skia, Direct2D, Qt; thời gian vẽ (ms) | Nhiều lần nhanh hơn; cảnh cắt phức tạp 8,69 ms so với Cairo 909 ms (1000 × 1000) | Path rendering đầy đủ trên GPU | Bản cài dùng phần mở rộng riêng của NVIDIA, không có trong WebGL; nguyên lý cài lại được bằng bộ đệm stencil của WebGL nhưng phải tự viết phần xử lý path |
 | Ganacim et al. 2014 [4] | Cấu trúc tăng tốc "shortcut tree", lấy mẫu song song toàn bộ ảnh | Nội dung SVG, PDF: path tô, nét, gradient, texture | **Xây shortcut tree song song trên GPU** | Không tạo tam giác; lấy mẫu trực tiếp trên cây | **Lấy mẫu song song, chia sẻ mẫu giữa các điểm ảnh (tới 512 mẫu mỗi điểm ảnh); mọi lớp trong 1 lượt** | Xây cây nhanh nên hợp nội dung động | 13 ảnh vector (Tiger, trang bài báo, bản đồ…), rộng 1024 px, GPU GTX Titan | Thời gian vẽ, tiền xử lý (ms), bộ nhớ, chất lượng khử răng cưa | Nhanh hơn Kilgard & Bolz khi nội dung đủ phức tạp | Vẽ vector song song chất lượng cao | Viết bằng CUDA, không chạy trong WebGL |
 | Li, Hou, Zhou 2016 [5] | Đưa phương pháp quét dòng (scanline) lên GPU | Path vector | Biến đổi path mỗi khung hình | **Chỉ điểm ảnh ở biên xử lý riêng; phần trong xử lý theo đoạn ngang** | **Giảm số lần tính winding number; khử răng cưa chất lượng cao** | Hợp dữ liệu động | Nội dung tĩnh và động, độ phân giải Ultra HD | Tốc độ vẽ so với các phương pháp tốt nhất lúc đó | Nhanh hơn ổn định 2,5 lần (tới hơn 30 lần ở trường hợp cực đoan); nhanh hơn 10 lần với nội dung động (theo tóm tắt bài) | Path rendering hiệu quả trên GPU | Cần tính toán đa dụng trên GPU, không có trong WebGL |
+| Lengyel 2017 [26] | Tính trực tiếp từ đường bao Bézier bậc 2 xem điểm ảnh nằm trong hay ngoài glyph, bằng số vòng quấn (winding number) | Phông TrueType: đường bao gồm các Bézier bậc 2 | **Tiền xử lý trên CPU: lưu điểm điều khiển và danh sách đường cong theo từng dải ngang, dọc vào 2 texture** | **Mỗi glyph chỉ 2 tam giác phủ hộp bao, không phụ thuộc số điểm điều khiển** | **Pixel shader bắn tia ngang và dọc, tìm giao với các đường cong trong dải, cộng thành độ phủ; cách phân loại nghiệm tránh lỗi làm tròn số của các bản trước** | Đúng ở mọi phép biến đổi affine và phối cảnh; hợp chữ trên mặt phẳng chuyển động trong cảnh 3D | Vùng 2 megapixel, 50 dòng chữ cỡ 32 điểm ảnh, 4 phông; GPU GeForce GTX 1060 | Thời gian vẽ (ms); dung lượng dữ liệu sau tiền xử lý | Arial 1,1 ms, chậm khoảng 40 lần so với lấy mẫu ảnh vẽ sẵn (26 µs); phông phức tạp nhất 13,3 ms; nhanh gấp 4 lần cách gần nhất trước đó (Dobbie 2016) | Chữ sắc nét ở mọi độ phóng mà không cần texture vẽ sẵn, chỉ cần GPU đời OpenGL 3.x | Tốn tính toán hơn nhiều so với lấy mẫu texture; dữ liệu lớn gấp 2 đến vài lần tệp phông; thiết kế cho vùng kín (glyph) |
+| Chlumský, Sloup, Šimeček 2018 [28] (từ luận văn thạc sĩ [27]) | Kết hợp nhiều trường khoảng cách có dấu, lưu trong các kênh của một texture màu | Chữ và hình 2D dạng vector | **Tiền xử lý: từ đường bao vector, dựng trường khoảng cách nhiều kênh** | Hình chữ nhật dán texture, như Green 2007 | **Shader kết hợp các kênh rồi so ngưỡng; tương thích với trường khoảng cách đơn kênh cũ** | Hình tĩnh; vẽ lại mỗi khung hình với chi phí thấp | Glyph phông chữ, hình vector | Sai số ảnh kết quả | Sai số giảm tới vài bậc độ lớn; texture nhiều kênh 16 × 16 giữ góc chữ "A" tốt hơn texture đơn kênh 32 × 32 | Giữ góc nhọn mà cách vẽ vẫn đơn giản như Green 2007 | Vẫn lấy mẫu từ texture nên độ phân giải có giới hạn; cần đường bao vector để tiền xử lý |
 | **Đồ án EduViz2D** | Pipeline WebGL 2 + instancing (nền); Loop & Blinn cho đường cong (cải tiến) | Cảnh giáo dục: mảng, đồ thị, lưới, trạng thái vật lý, quỹ đạo | Euler / Verlet / RK4; Dijkstra / A*; ghi bước để phát lại | **Mỗi cột/node là 1 bản sao; quỹ đạo là 1 tứ giác 4 đỉnh mang (u, v)** | **`drawArraysInstanced`; fragment shader Loop & Blinn; shader sóng tính từng điểm ảnh** | `requestAnimationFrame`; phát lại, tua; chọn đối tượng bằng hit-test, GPU picking | Bộ kịch bản mục 4.3 | Thời gian khung hình, số lệnh vẽ, sai số hình học, sai số tích phân, số ô duyệt | Trình bày ở Ch.4 (Bảng 4.5–4.11) | Cài lại và đo kiểm chứng trên cùng kịch bản giáo dục | Loop & Blinn mới làm bậc 2; chưa dùng WebGPU |
 
-*Nhận xét:* các kỹ thuật GPU đều đóng góp ở C3 và C4. Ganacim và Li cần CUDA hoặc tính toán đa dụng trên GPU, WebGL 2 không có. Kilgard & Bolz cài lại được về nguyên lý, nhưng là một hệ vẽ path tổng quát, khối lượng vượt nhu cầu của ứng dụng. Loop & Blinn chỉ cần fragment shader nên cài được trên WebGL; bài báo chỉ đánh giá bằng hình, không công bố số đo, nên đồ án bổ sung phép đo sai số hình học (thử nghiệm f).
+*Nhận xét:* các kỹ thuật GPU đều đóng góp ở C3 và C4. Ganacim và Li cần CUDA hoặc tính toán đa dụng trên GPU, WebGL 2 không có. Kilgard & Bolz cài lại được về nguyên lý, nhưng là một hệ vẽ path tổng quát, khối lượng vượt nhu cầu của ứng dụng. Loop & Blinn chỉ cần fragment shader nên cài được trên WebGL; bài báo chỉ đánh giá bằng hình, không công bố số đo, nên đồ án bổ sung phép đo sai số hình học (thử nghiệm f). Hai công trình sau năm 2016 (Lengyel; Chlumský và cs.) cho thấy hướng vẽ hình 2D trực tiếp trong shader vẫn được tiếp tục phát triển và đưa vào sản phẩm thật (engine game), nhưng đều nhắm vào chữ, tức vùng kín ghép từ nhiều đường cong.
 
 ### 2.3.4. Các nghiên cứu nền tảng về hiệu quả giáo dục
 
@@ -153,7 +156,7 @@ Nhóm này cải tiến trực tiếp C3 và C4: thay vì chia hình thành nhi�
 
 ### C5 – Tương tác và điều khiển thời gian
 - **Đã có:** thanh trượt, kéo-thả, play/pause/step (VisuAlgo, PhET).
-- **Còn thiếu:** cơ chế **ghi lại chuỗi bước rồi phát lại** (tua, chậm/nhanh) dùng chung cho nhiều thuật toán, tách biệt phần tính toán khỏi phần hiển thị; chọn đúng đối tượng khi có hàng nghìn phần tử vẽ bằng WebGL.
+- **Còn thiếu:** VisuAlgo đã ghi lại và phát lại từng bước cho thuật toán, PhET có play/pause/step cho mô phỏng, nhưng hai cơ chế nằm ở hai hệ thống riêng; chưa có **một cơ chế điều khiển thời gian dùng chung cho cả thuật toán lẫn mô phỏng vật lý**. Ngoài ra, các công cụ này chọn đối tượng nhờ phần tử SVG hoặc phần tử trang; khi vẽ hàng nghìn phần tử bằng WebGL, ứng dụng phải tự xác định đối tượng bị chọn.
 
 ## 2.5. Tổng hợp khuyết điểm còn tồn đọng
 
@@ -185,6 +188,8 @@ Như yêu cầu của môn học, đồ án **đọc hiểu và cài đặt lạ
 | Khớp với cảnh cần vẽ trong ứng dụng | Vẽ path tổng quát, rộng hơn nhu cầu | Chỉ cho chữ, hình đơn sắc | Quỹ đạo ném xiên là một parabol, tức đúng một Bézier bậc 2 |
 | Cài lại vừa sức, đo được | Ganacim, Li: không cài được trên WebGL 2. Kilgard & Bolz: cài được nhưng phải tự xây toàn bộ khâu xử lý path, vượt phạm vi đồ án | Có | Có: phần bậc 2; bậc 3 để làm hướng phát triển |
 
+**Vì sao không chọn công trình mới hơn.** Lengyel (2017) [26] và Chlumský và cộng sự (2018) [28] đều chạy được trên phần cứng ngang WebGL 2, nhưng được thiết kế cho chữ. Lengyel tính độ phủ của một vùng kín ghép từ nhiều đường cong và phải dựng texture dải cho từng glyph; Chlumský lấy mẫu từ texture nên độ phân giải vẫn có giới hạn. Cảnh cần vẽ của ứng dụng là một nét cong hở gồm đúng một đoạn Bézier bậc 2, nên phương pháp gốc của Loop và Blinn là lời giải trực tiếp nhất; hạn chế về tam giác nhỏ mà Lengyel nêu [26, §1] không xảy ra với một quỹ đạo lớn duy nhất. Hai công trình này được dùng để đặt phương pháp đã chọn vào tiến trình phát triển và làm hướng phát triển cho phần vẽ chữ (Chương 5).
+
 Báo cáo **không tự nhận** nhanh hơn hay đẹp hơn các bài kỹ thuật (nhóm không cài lại thuật toán của họ), cũng không tự nhận giúp học tốt hơn PhET (nhóm không đo hiệu quả học tập).
 
 WebGPU được xem là **hướng phát triển** (Ch.5) do mức hỗ trợ còn phụ thuộc nền tảng.
@@ -204,7 +209,7 @@ WebGPU được xem là **hướng phát triển** (Ch.5) do mức hỗ trợ c�
 
 ## Tài liệu tham khảo
 
-Danh mục đầy đủ [1]–[25] của cả báo cáo ở `Tai lieu tham khao.md`.
+Danh mục đầy đủ [1]–[28] của cả báo cáo ở `Tai lieu tham khao.md`.
 
 ---
 
@@ -212,5 +217,9 @@ Danh mục đầy đủ [1]–[25] của cả báo cáo ở `Tai lieu tham khao.
 - **Li et al. 2016:** số liệu hiện lấy từ tóm tắt chính thức trên ACM; nếu tải được toàn văn thì ghi thêm GPU và bộ dữ liệu thử nghiệm.
 - **PhET:** số 236 hình SVG là nhóm đếm ngày 09/11/2026 trên bài Projectile Motion; chụp màn hình lưu vào `Data/screenshots/` làm bằng chứng.
 - **VisuAlgo (D3, SVG) và algorithm-visualizer (bảng HTML, SVG):** là nhóm quan sát trang và mã nguồn; chụp màn hình công cụ kiểm tra phần tử (DevTools) lưu vào `Data/screenshots/`.
+
+- **Luận văn Chlumský 2015 [27]:** hiện chỉ trích qua danh mục của Lengyel 2017 [26]; đường link DSpace của ĐH Kỹ thuật Séc không tải được lúc kiểm tra. Cần tải và đọc phần tóm tắt, kết quả trước khi nộp; không tải được thì giữ trích dẫn qua bài CGF 2018 [28].
+
+**Đã kiểm chứng sau 14/11/2026:** Lengyel 2017 (đọc §1, phần cuối §4, §5–6 và danh mục tài liệu; §2–3 về cách tính nghiệm chưa đọc); Chlumský và cs. 2018 (tóm tắt, §1–2, DOI 10.1111/cgf.13265). PDF của cả hai ở `Reference/`.
 
 **Đã kiểm chứng ngày 14/11/2026:** 10 DOI qua Crossref (tên bài, tập, số, trang); poster Horak 2018 (đọc toàn văn); Green 2007 (đọc toàn văn mục 2.4–2.7); mã nguồn Falstad Ripple Tank; tóm tắt Li 2016; WebGPU (web.dev 25/11/2025); VisuAlgo khởi đầu 2011 (NUS); PixiJS v8.1.0; Safari 15.

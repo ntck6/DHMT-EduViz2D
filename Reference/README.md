@@ -5,5 +5,8 @@ Theo `Documents/yeu-cau/REGULATION.md` mục 1.4: bản PDF của các tài li�
 | File | Tài liệu | Link |
 |---|---|---|
 | `Loop-Blinn-2005.pdf` | Loop & Blinn 2005, ACM TOG 24(3) | https://doi.org/10.1145/1073204.1073303 |
+| `Lengyel-2017.pdf` | [26] Lengyel 2017, JCGT 6(2) (giấy phép CC BY-ND 3.0) | http://jcgt.org/published/0006/02/02/ |
+| `Chlumsky-Sloup-Simecek-2018.pdf` | [28] Chlumský, Sloup, Šimeček 2018, Computer Graphics Forum 37(1); bản tác giả đăng ở trang ĐH Kỹ thuật Séc | https://doi.org/10.1111/cgf.13265 |
+| (chưa tải được) | [27] Chlumský 2015, luận văn thạc sĩ | https://dspace.cvut.cz/bitstream/handle/10467/62770/F8-DP-2015-Chlumsky-Viktor-thesis.pdf |
 
 Còn phải tải: các bài [2]–[21] trong danh mục cuối file Ch2 (bài nào chỉ có link thì ghi link vào bảng này). Đặt tên file theo tác giả và năm, ví dụ `Kilgard-Bolz-2012.pdf`. Người phụ trách: C (tuần 10), ai đọc bài nào thì tải luôn bài đó.

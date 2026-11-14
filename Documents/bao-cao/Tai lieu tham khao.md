@@ -1,8 +1,8 @@
 # Tài liệu tham khảo
 
 > Danh mục chung của cả báo cáo, dùng cho mọi chương. Mọi DOI đã đối chiếu với Crossref ngày 14/11/2026. Bản PDF lưu ở thư mục `Reference/` khi tải được.
-> [1]–[21] dùng chủ yếu ở Chương 2; [22]–[25] dùng ở Chương 1 và 3.
-> **Còn thiếu (TUTORIAL 2.3):** 1–2 luận văn Thạc sĩ / Tiến sĩ về vẽ đồ họa trên web hoặc WebGL (B tìm); khi có thì đánh số tiếp [26] và trích ở Chương 2.
+> [1]–[21] dùng chủ yếu ở Chương 2; [22]–[25] dùng ở Chương 1 và 3; [26]–[28] (công trình sau 2016) dùng ở Chương 2 và 5.
+> **Luận văn (TUTORIAL 2.3):** đã có 1 luận văn thạc sĩ [27]; nhóm chưa đọc toàn văn (xem cuối file Chương 2). Nên tìm thêm 1 luận văn về WebGL hoặc mô phỏng giáo dục trên web.
 
 [1] C. Loop, J. Blinn. *Resolution independent curve rendering using programmable graphics hardware*. ACM TOG 24(3): 1000–1009, 2005. DOI 10.1145/1073204.1073303.  
 [2] C. Green. *Improved alpha-tested magnification for vector textures and special effects*. SIGGRAPH 2007 Courses, tr. 9–18. DOI 10.1145/1281500.1281665.  
@@ -29,3 +29,6 @@
 [23] G. H. Meisters. *Polygons have ears*. The American Mathematical Monthly 82(6): 648–651, 1975. DOI 10.1080/00029890.1975.11993898.  
 [24] F. Carucci. *Inside geometry instancing*. Trong M. Pharr (chủ biên), GPU Gems 2, chương 3, tr. 47–67. Addison-Wesley, 2005. developer.nvidia.com/gpugems/GPUGems2/gpugems2_chapter03.html.  
 [25] OpenStax. *University Physics, Volume 1*, mục 4.3 (Projectile Motion). openstax.org.  
+[26] E. Lengyel. *GPU-centered font rendering directly from glyph outlines*. Journal of Computer Graphics Techniques 6(2): 31–47, 2017. http://jcgt.org/published/0006/02/02/.  
+[27] V. Chlumský. *Shape decomposition for multi-channel distance fields*. Luận văn thạc sĩ, Czech Technical University in Prague, 2015. https://dspace.cvut.cz/bitstream/handle/10467/62770/F8-DP-2015-Chlumsky-Viktor-thesis.pdf.  
+[28] V. Chlumský, J. Sloup, I. Šimeček. *Improved corners with multi-channel signed distance fields*. Computer Graphics Forum 37(1): 273–287, 2018. DOI 10.1111/cgf.13265.  

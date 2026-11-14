@@ -72,7 +72,7 @@ Báo cáo không đề xuất thuật toán vẽ mới, mà đọc hiểu, cài 
 **Bảng 1.4 – Đóng góp và nơi chứng minh**
 | # | Đóng góp | Bằng chứng |
 |---|---|---|
-| 1 | Khảo sát và so sánh 15 công trình liên quan (5 công nghệ vẽ 2D trên web, 4 ứng dụng giáo dục, 5 kỹ thuật vẽ 2D trên GPU, 1 nghiên cứu đo hiệu năng) theo cùng khung 5 công đoạn | Chương 2, Bảng 2.1–2.3 |
+| 1 | Khảo sát và so sánh 17 công trình liên quan (5 công nghệ vẽ 2D trên web, 4 ứng dụng giáo dục, 7 kỹ thuật vẽ 2D trên GPU, 1 nghiên cứu đo hiệu năng) theo cùng khung 5 công đoạn | Chương 2, Bảng 2.1–2.3 |
 | 2 | Xây dựng ứng dụng minh họa EduViz2D cho hai môn Tin học và Vật lý, có chế độ tĩnh và động, trên **pipeline WebGL 2 kết hợp instancing** (giải pháp nền) | Mục 3.2, 4.2 |
 | 3 | Trình bày và cài đặt lại **phương pháp vẽ đường cong độc lập độ phân giải của Loop và Blinn (2005)** trên WebGL cho đường cong Bézier bậc 2, áp dụng vẽ quỹ đạo ném xiên (phương pháp cải tiến) | Mục 3.3 |
 | 4 | Kiểm chứng phương pháp bằng số đo sai số hình học, độ phủ và số đỉnh ở nhiều mức phóng to, so với cách chia đường cong thành đoạn thẳng | Mục 4.4, thử nghiệm (f) |

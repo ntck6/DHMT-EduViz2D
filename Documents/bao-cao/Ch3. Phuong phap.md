@@ -34,7 +34,7 @@ Khi cần vẽ N đối tượng giống nhau về hình dạng (N cột của b
 **Bảng 3.1 – Bốn thành phần của giải pháp nền**
 | Thành phần | Nội dung | Code | Hình |
 |---|---|---|---|
-| Chia đa giác thành tam giác | Cắt tai (ear clipping), O(n²) | `js/webgl/triangulate.js` | 3.2 |
+| Chia đa giác thành tam giác | Cắt tai (ear clipping), O(n³) ở bản cài đơn giản | `js/webgl/triangulate.js` | 3.2 |
 | Ma trận biến đổi 2D | Tọa độ thuần nhất 3 × 3, ma trận chiếu sang clip space | `js/webgl/matrix.js` | 3.3 |
 | Shader | Vertex shader nhân ma trận; fragment shader tô màu | `js/tech/pipeline.js` | 3.4 |
 | Instancing | `vertexAttribDivisor`; `drawArraysInstanced` (hình không có bộ đệm chỉ số), `drawElementsInstanced` (hình có bộ đệm chỉ số) | `js/webgl/instanced-rects.js` (hình chữ nhật: bài Sắp xếp, trang đo); `js/tech/pipeline.js` (ngôi sao: bài Pipeline) | 3.5 |
@@ -50,7 +50,7 @@ Giải thuật CắtTai(đa giác P có n đỉnh):
         thêm tam giác (i−1, i, i+1) vào kết_quả; xóa đỉnh i khỏi P; thoát vòng
   thêm 3 đỉnh cuối vào kết_quả
 ```
-Mỗi lượt tìm tai duyệt tối đa n đỉnh và kiểm tra n đỉnh khác, nên độ phức tạp là O(n²), đủ nhanh cho các hình vài trăm đỉnh trong ứng dụng.
+Mỗi lượt tìm một tai thử tối đa n đỉnh, mỗi đỉnh kiểm tra n đỉnh khác, tức O(n²); cần n − 3 lượt, nên bản cài theo giả mã trên có độ phức tạp O(n³) trong trường hợp xấu nhất. Có thể giảm về O(n²) bằng cách giữ sẵn danh sách các tai và sau mỗi lần cắt chỉ kiểm tra lại hai đỉnh kề. Hình lớn nhất trong ứng dụng là ngôi sao 14 đỉnh nên nhóm giữ bản đơn giản.
 
 **b) Ma trận biến đổi 2D.** Mỗi điểm (x, y) được viết dưới dạng tọa độ thuần nhất (x, y, 1), để phép dời, xoay, co giãn đều là phép nhân ma trận 3 × 3 và ghép được với nhau bằng tích ma trận. Ma trận chiếu đổi tọa độ điểm ảnh (gốc ở góc trên trái, trục y hướng xuống) sang clip space (gốc ở giữa, mỗi trục từ −1 đến 1, trục y hướng lên):
 
@@ -210,7 +210,7 @@ Vị trí hai nguồn, bước sóng và thời gian được JavaScript gửi x
 
 ## 3.6. Cập nhật động và tương tác (công đoạn C5)
 
-**Vòng cập nhật.** Chế độ động được dựng trên `requestAnimationFrame`: trình duyệt gọi hàm vẽ trước mỗi lần làm tươi màn hình và cho biết thời gian đã trôi qua Δt. Mỗi khung hình chỉ dữ liệu thay đổi được gửi lại lên GPU bằng `bufferSubData` thay vì tạo bộ đệm mới, và lớp tĩnh như hệ trục được giữ nguyên.
+**Vòng cập nhật.** Chế độ động được dựng trên `requestAnimationFrame`: trình duyệt gọi hàm vẽ trước mỗi lần làm tươi màn hình và cho biết thời gian đã trôi qua Δt. Bộ đệm trên GPU được tạo một lần; khi dữ liệu đổi, ứng dụng nạp lại nội dung bằng `bufferSubData` vào bộ đệm có sẵn thay vì tạo bộ đệm mới (riêng mốc so sánh `polyline.js` tạo lại bộ đệm mỗi lần vẽ cho đơn giản). Hệ trục và nhãn do PixiJS vẽ chỉ được vẽ lại khi khung nhìn hoặc tham số đổi, không vẽ lại mỗi khung hình.
 
 **Phát lại các bước.** Với các bài thuật toán, toàn bộ các bước được ghi trước (Mục 3.4); vòng cập nhật chỉ chọn bước cần hiển thị theo nút Play/Pause, thanh tua và thanh tốc độ. Bàn phím cũng điều khiển được: phím cách để chạy/dừng, mũi tên phải để đi một bước, R để đặt lại.
 
@@ -238,6 +238,30 @@ Mục này theo dõi một khung hình cụ thể của bài Ném xiên qua 5 c�
 - **C5 – Tương tác:** khi người học kéo thanh phóng to, sự kiện `input` gọi vẽ lại; quỹ đạo chỉ tốn 1 lệnh vẽ mỗi khung hình.
 
 ## 3.8. Kiến thức HTML5 và WebGL trong mã nguồn
+
+Các mục trước tập trung vào pipeline WebGL. Để hình vẽ ra đúng trên trang web, ứng dụng còn phải xử lý bốn vấn đề nằm ở phía HTML5: kích thước thật của khung vẽ, cách trộn màu có độ trong suốt, cách chồng nhiều khung vẽ lên nhau, và cách đọc lại hình đã vẽ. Mục 3.8.1–3.8.4 trình bày từng vấn đề; Bảng 3.5 ở Mục 3.8.5 liệt kê vị trí cài đặt.
+
+### 3.8.1. Hai kích thước của thẻ `<canvas>`
+
+Một thẻ `<canvas>` có hai kích thước độc lập: kích thước hiển thị trên trang, tính bằng điểm ảnh CSS, và số điểm ảnh thật của bộ đệm vẽ, đặt qua thuộc tính `width`, `height`. Trên màn hình mật độ cao, mỗi điểm ảnh CSS ứng với `devicePixelRatio` điểm ảnh thật (thường là 1,25; 1,5 hoặc 2). Nếu bộ đệm chỉ có kích thước bằng kích thước CSS, trình duyệt phải phóng ảnh lên và hình bị nhòe, làm mất đúng tính chất sắc nét mà phương pháp Loop và Blinn mang lại.
+
+Vì vậy ứng dụng đặt kích thước hiển thị là W × H điểm ảnh CSS và kích thước bộ đệm là (W · dpr) × (H · dpr), rồi gọi `gl.viewport` theo kích thước bộ đệm (`resizeToDisplay` trong `js/webgl/gl-utils.js`). Lớp PixiJS làm điều tương tự qua tham số `resolution` và `autoDensity`. Mọi chỗ đổi tọa độ chuột sang tọa độ của GPU cũng phải nhân với dpr, ví dụ khi đọc điểm ảnh ở GPU picking (`js/webgl/picking.js`) hay khi truyền vị trí nguồn sóng cho fragment shader (Mục 3.5). Khung vẽ đổi kích thước không chỉ khi cửa sổ đổi mà còn khi bố cục trang thay đổi, nên ứng dụng theo dõi trực tiếp phần tử chứa khung vẽ bằng `ResizeObserver`.
+
+### 3.8.2. Màu đã nhân alpha
+
+Trình duyệt ghép khung vẽ WebGL vào trang theo quy ước *màu đã nhân alpha* (premultiplied alpha): một điểm ảnh lưu (r·a, g·a, b·a, a) thay vì (r, g, b, a). Mọi fragment shader của nhóm vì vậy trả về `vec4(màu.rgb * a, a)`, và phép trộn được đặt là `blendFunc(ONE, ONE_MINUS_SRC_ALPHA)`, tức màu mới = màu nguồn + màu đích · (1 − a nguồn). Với quy ước này, các điểm ảnh ở mép mờ của đường cong (Mục 3.3.2) trộn đúng với nền và với nhau. Nếu shader trả màu chưa nhân alpha trong khi trình duyệt hiểu là đã nhân, mép nét sẽ sáng hoặc tối hơn bình thường thành một viền lạ.
+
+### 3.8.3. Chồng hai khung vẽ
+
+Mỗi bài dùng hai khung vẽ chồng lên nhau trong cùng một vùng (`js/core/gl-layer.js`). Khung WebGL thuần do nhóm viết nằm dưới; khung PixiJS có nền trong suốt (`backgroundAlpha: 0`) nằm trên, vẽ hệ trục, chữ và các tay nắm kéo-thả. CSS đặt cả hai khung ở `position: absolute; inset: 0` trong một phần tử cha, và thứ tự trong DOM quyết định khung nào nằm trên. Cách này cho phép phần nặng được vẽ bằng shader tự viết, trong khi phần giao diện vẫn dùng thư viện, mà không phải đưa hai bên vào cùng một context WebGL.
+
+Mỗi khung có context WebGL riêng, và trình duyệt chỉ cho mở một số context có hạn cùng lúc. Vì vậy khi người học chuyển bài, ứng dụng gọi phần mở rộng `WEBGL_lose_context` để giải phóng ngay context của bài cũ thay vì chờ bộ dọn rác.
+
+### 3.8.4. Đọc lại hình đã vẽ và xuất ảnh
+
+Theo mặc định, sau khi khung hình được đưa lên màn hình, trình duyệt được phép xóa bộ đệm vẽ của WebGL. Muốn đọc lại hình (để xuất PNG, hay để đo sai số ở thử nghiệm f) thì phải tạo context với `preserveDrawingBuffer: true`, đổi lại trình duyệt có thể phải chép bộ đệm thay vì hoán đổi, tốn thêm một chút thời gian mỗi khung hình. Nút "Xuất PNG" tạo một khung vẽ Canvas 2D ẩn, tô nền trắng, vẽ lần lượt các lớp theo đúng thứ tự hiển thị bằng `drawImage`, rồi mã hóa thành tệp bằng `toBlob` và tải về qua `URL.createObjectURL` và thẻ `<a download>` (`js/core/export.js`). Trang thử nghiệm (f) thì đọc trực tiếp điểm ảnh bằng `gl.readPixels`; hàm này trả về các hàng từ dưới lên, nên hàm đo phải lật trục y (`benchmark/curve-measure.js`).
+
+### 3.8.5. Bảng đối chiếu
 
 Bảng 3.5 liệt kê các kiến thức HTML5 và WebGL được trình bày trong chương và vị trí cài đặt tương ứng, để người đọc đối chiếu.
 

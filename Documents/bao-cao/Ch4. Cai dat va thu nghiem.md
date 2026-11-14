@@ -18,7 +18,7 @@
 | Loop và Blinn | Thuật toán trong bài báo [1] (không có mã mẫu) | `loop-blinn.js`, `curve-math.js`; mốc so sánh `polyline.js` | Phương pháp cải tiến (3.3); (f) |
 | Trang đo | Không có, nhóm tự viết toàn bộ | `benchmark/`: Canvas 2D, PixiJS, WebGL thuần; đo sai số đường cong | (a), (f) |
 | Mô phỏng, thuật toán | Công thức trong giáo trình [25], giả mã chuẩn | Ba phương pháp tích phân, Dijkstra, A*, sắp xếp bằng generator | (b), (c) |
-| Kiểm thử | Node.js, lệnh `node --test` | 35 kiểm thử: công thức đường cong, ma trận, chia tam giác, đo sai số, mô hình ném xiên | Bảo đảm đúng trước khi đo |
+| Kiểm thử | Node.js, lệnh `node --test` | 35 kiểm thử trong 8 tệp: công thức đường cong, ma trận, chia tam giác, đo sai số đường cong, mô hình ném xiên, khung nhìn và phóng to, chọn cột và ô lưới bằng tính toán, cảnh của trang đo | Bảo đảm đúng trước khi đo |
 
 ### 4.1.2. Môi trường đo
 
@@ -52,7 +52,7 @@ Bảng 4.3 liệt kê các bài trong ứng dụng và tác vụ đồ họa mà
 
 **Ném xiên.** Quỹ đạo được vẽ bằng Loop và Blinn trên lớp WebGL; người học có thể đổi sang cách chia 120 đoạn thẳng và phóng to quanh đỉnh quỹ đạo để thấy đường gấp khúc lộ cạnh còn đường Loop và Blinn vẫn mịn. Scissor test giới hạn vùng vẽ trong khung đồ thị khi phóng to. *[Hình 4.1]*
 
-**Sắp xếp.** Mỗi phần tử của mảng là một hình chữ nhật; toàn bộ N hình được vẽ bằng một lệnh `drawArraysInstanced` (Mục 3.2.3). Khi người học kéo một cột, chỉ số cột được tính trực tiếp từ tọa độ chuột (Bảng 3.4) và chỉ dữ liệu của hai cột đổi chỗ được gửi lại lên GPU. Trong lúc thuật toán chạy, thao tác kéo-thả bị khóa để dữ liệu không bị đổi giữa chừng. *[Hình 4.2]*
+**Sắp xếp.** Mỗi phần tử của mảng là một hình chữ nhật; toàn bộ N hình được vẽ bằng một lệnh `drawArraysInstanced` (Mục 3.2.3). Khi người học kéo một cột, chỉ số cột được tính trực tiếp từ tọa độ chuột (Bảng 3.4). Sau mỗi thao tác, thuộc tính của cả N cột được ghi lại và nạp lên GPU bằng một lệnh `bufferSubData` vào bộ đệm có sẵn; với 65.536 cột, lượng dữ liệu này khoảng 2 MB. Trong lúc thuật toán chạy, thao tác kéo-thả bị khóa để dữ liệu không bị đổi giữa chừng. *[Hình 4.2]*
 
 **BFS / DFS / Dijkstra.** Các đỉnh của đồ thị được chọn bằng GPU picking, nên chọn đúng cả khi đỉnh nhỏ hay nằm sát nhau; nhãn đỉnh vẽ bằng BitmapText để tránh chi phí vẽ chữ mà Horak và cộng sự ghi nhận [6]. *[Hình 4.3]*
 

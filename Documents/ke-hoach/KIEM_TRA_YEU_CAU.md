@@ -7,7 +7,7 @@ Rà ngày 09/11, cập nhật 13/11 sau khi chọn file Chương 2 của nhóm l
 - chưa có hình nào trong 23 hình (1.1, 3.1–3.11, 4.1–4.11);
 - Ch.3 mục 3.4, 3.5 và Ch.4 mục 4.2 đã mô tả các bài Đồ thị, A*, Con lắc, Giao thoa sóng và thuật toán sắp xếp như đã có, nhưng code mới là khung;
 - chưa có file Word, slide, video, bài tập lớp-nhà;
-- chưa có luận văn trong danh mục tài liệu.
+- mới có 1 luận văn trong danh mục tài liệu, chưa đọc toàn văn.
 
 ## 1. TUTORIAL.md – các bước làm đồ án
 | Mục | Yêu cầu | Trạng thái | Bằng chứng / còn thiếu |
@@ -15,8 +15,8 @@ Rà ngày 09/11, cập nhật 13/11 sau khi chọn file Chương 2 của nhóm l
 | 1 | Chỉ cần đọc, hiểu, cài đặt lại | ✅ | Hướng báo cáo khảo sát + cài lại (`DAN_Y_BAO_CAO.md`, mục "Báo cáo này thuộc kiểu gì?") |
 | 2.1 | Đọc kỹ tên đề tài | ✅ | `../yeu-cau/PROJECT_NAME.md` |
 | 2.2 | Xác định từ khóa | ✅ | `PLAN_PHAN_CONG.md` mục 4 |
-| 2.3 | Tài liệu từ hội nghị/tạp chí uy tín | ✅ | Danh mục 25 tài liệu ở `../bao-cao/Tai lieu tham khao.md`, mọi DOI đã đối chiếu với Crossref ngày 14/11: ACM TOG/SIGGRAPH, Science, Phys. Rev. PER, ACM TOCE, JVLC… Đã bỏ Eder 2018 vì không dùng |
-| 2.3 | Tài liệu từ **luận văn Thạc sĩ / luận án Tiến sĩ** | ❌ | Chưa có luận văn nào. **Cần tìm ít nhất 1–2 luận văn** về vẽ đồ họa trên web / WebGL, hoặc mô phỏng giáo dục |
+| 2.3 | Tài liệu từ hội nghị/tạp chí uy tín | ✅ | Danh mục 28 tài liệu ở `../bao-cao/Tai lieu tham khao.md`, mọi DOI đã đối chiếu với Crossref ngày 14/11: ACM TOG/SIGGRAPH, Science, Phys. Rev. PER, ACM TOCE, JVLC… Đã bỏ Eder 2018 vì không dùng |
+| 2.3 | Tài liệu từ **luận văn Thạc sĩ / luận án Tiến sĩ** | 🟡 | Có 1 luận văn thạc sĩ: Chlumský 2015 [27] (trường khoảng cách nhiều kênh), trích qua Lengyel 2017 [26], chưa đọc toàn văn. Nên tìm thêm 1 luận văn về WebGL hoặc mô phỏng giáo dục |
 | 2.3 | Ưu tiên tài liệu dạng Survey / Overview | 🟡 | Có survey phía giáo dục (Hundhausen, Shaffer, Banda, Wang). Phía kỹ thuật vẽ 2D trên GPU chưa có survey |
 | 2.4 | Phát biểu bài toán: Input, Output, tác vụ | ✅ | `../bao-cao/Ch1. Gioi thieu.md`, mục 1.3 (Bảng 1.1–1.3) |
 | 2.4 | Tập dữ liệu thử nghiệm (standard dataset) | 🟡 | Bài toán này không có dataset chuẩn; `../bao-cao/Ch4. Cai dat va thu nghiem.md` mục 4.3 (Bảng 4.4) đã giải thích và mô tả bộ kịch bản tự xây. Chưa có file dữ liệu trong thư mục Data |
@@ -35,7 +35,7 @@ Rà ngày 09/11, cập nhật 13/11 sau khi chọn file Chương 2 của nhóm l
 | 1.2 | Động lực: ý nghĩa khoa học **và** thực tiễn | ✅ | Ch1 mục 1.2, hai đoạn tách riêng |
 | 1.3 | Input/Output; framework chưa gắn phương pháp | 🟡 | Bảng 1.1–1.3 đã viết; Bảng 1.2: 5 công đoạn C1–C5, có cột HTML5/WebGL tham gia. Còn vẽ Hình 1.1 |
 | 1.4 | Đóng góp | ✅ | Bảng 1.4: 6 đóng góp kèm nơi chứng minh, không tự nhận "tốt hơn" |
-| Ch.2 | Chọn lọc công trình liên quan | ✅ | **File chính `../bao-cao/Ch2. Cac cong trinh nghien cuu lien quan.md`**: 15 công trình, 3 nhóm (công nghệ render, ứng dụng giáo dục, kỹ thuật GPU) + nghiên cứu giáo dục |
+| Ch.2 | Chọn lọc công trình liên quan | ✅ | **File chính `../bao-cao/Ch2. Cac cong trinh nghien cuu lien quan.md`**: 17 công trình, 3 nhóm (công nghệ render, ứng dụng giáo dục, kỹ thuật GPU) + nghiên cứu giáo dục |
 | Ch.2 | **Quá trình phát triển** của các giải pháp | ✅ | File Ch2 mục 2.2: 5 giai đoạn, bảng tóm tắt hai trục; mốc WebGL 1.0 (2011), 2.0 (2017), Safari 15 (2021), WebGPU (web.dev 25/11/2025) đã đối chiếu |
 | Ch.2 | Bảng so sánh theo tiêu chí | ✅ | File Ch2 Bảng 2.1–2.3 theo mẫu của thầy, cột Pipeline là C1–C5: mọi ô có nội dung, công đoạn có đóng góp in đậm, hiệu suất lấy từ bài gốc. Bỏ GeoGebra, Desmos (Toán, chưa kiểm chứng); Horak 2018 làm cột Hiệu suất nhóm A. Ngày 14/11 đã kiểm chứng lại: 10 DOI qua Crossref, poster Horak (toàn văn), Green 2007 (toàn văn), mã nguồn Falstad, tóm tắt Li 2016; không còn ô trống hay dấu (\*) |
 | Ch.2 | Trả lời 2 câu hỏi cốt lõi | ✅ | File Ch2 mục 2.5, 2.6 |

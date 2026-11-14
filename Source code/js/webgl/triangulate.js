@@ -4,7 +4,9 @@
 //
 // Ý tưởng: đỉnh i là "tai" nếu tam giác (i-1, i, i+1) quay cùng chiều với đa giác
 // và không chứa đỉnh nào khác. Cắt tai đó ra, lặp lại đến khi còn 3 đỉnh.
-// Độ phức tạp O(n²) với n đỉnh; đủ nhanh cho vài trăm đỉnh.
+// Độ phức tạp O(n³) trường hợp xấu nhất (n lượt cắt, mỗi lượt thử n đỉnh × kiểm tra
+// n đỉnh); giữ sẵn danh sách tai thì giảm được về O(n²), nhưng hình trong ứng dụng
+// chỉ vài chục đỉnh nên giữ bản đơn giản.
 //
 // points: [{ x, y }, ...]  →  mảng chỉ số, mỗi 3 số là một tam giác.
 

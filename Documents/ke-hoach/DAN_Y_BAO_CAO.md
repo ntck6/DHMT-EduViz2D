@@ -29,9 +29,9 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 | 3 | `Ch3. Phuong phap.md` | 3.1 Sơ đồ; 3.2 Giải pháp nền; 3.3 Loop và Blinn; 3.4 Tính toán; 3.5 Tính theo điểm ảnh; 3.6 Tương tác; 3.7 Tiến trình; 3.8 Kiến thức ↔ code (Bảng 3.1–3.5, Hình 3.1–3.11) | A (3.1–3.3, 3.7, 3.8); B (3.4 thuật toán, 3.6); C (3.4 vật lý, 3.5) |
 | 4 | `Ch4. Cai dat va thu nghiem.md` | 4.1 Môi trường và cài đặt; 4.2 Bài minh họa; 4.3 Bộ thử nghiệm; 4.4 Kết quả 7 thử nghiệm; 4.5 Bàn luận (Bảng 4.1–4.11, Hình 4.1–4.11) | A tổng hợp; (f), (a), (d) – A; (b), (e) – C; (c), (g) – B |
 | 5 | `Ch5. Ket luan va huong phat trien.md` | 5.1 Kết quả; 5.2 Hạn chế; 5.3 Hướng phát triển | A |
-| 6 | `Tai lieu tham khao.md` | Danh mục chung [1]–[25], DOI đã đối chiếu | A |
+| 6 | `Tai lieu tham khao.md` | Danh mục chung [1]–[28], DOI đã đối chiếu | A |
 
-**Quy ước dùng chung giữa các file:** khung C1–C5 và ẩn số (Bảng 1.2); nhãn thử nghiệm (a)–(g) (Bảng 2.4 cuối mục 2.6 và Bảng 4.4); số trích dẫn [1]–[25]; bảng và hình đánh số theo chương. Sửa một quy ước thì sửa ở mọi file.
+**Quy ước dùng chung giữa các file:** khung C1–C5 và ẩn số (Bảng 1.2); nhãn thử nghiệm (a)–(g) (Bảng 2.4 cuối mục 2.6 và Bảng 4.4); số trích dẫn [1]–[28]; bảng và hình đánh số theo chương. Sửa một quy ước thì sửa ở mọi file.
 
 **Ký hiệu chỗ chưa xong:** *[Hình …]* chỗ chèn ảnh; **[số chạy thử]** số tạm, thay trước khi nộp; **[cần số đo]**, [x], [y] chưa có số; [cần kiểm chứng] khẳng định chưa có nguồn. Báo cáo nộp không còn ký hiệu nào.
 
@@ -44,7 +44,7 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 | Ch.3 | **Đã viết dạng văn** đủ 8 mục, giả mã, shader, đối chiếu bài báo | 11 hình; code của 3.4 (integrator, A*) và 3.5 (sóng) để khớp với phần đã viết | A, B, C |
 | Ch.4 | **Đã viết dạng văn**: cài đặt, bài minh họa, bộ thử nghiệm, khung 11 bảng, bàn luận cho cả 7 thử nghiệm | Số đo thật cho mọi bảng; công cụ đo (b), (c), (e), (g); kiểm chứng nhận xét về PixiJS ở (a) bằng profiler | Cả nhóm |
 | Ch.5 | **Đã viết dạng văn** | Điền số [x] từ Ch.4 | A |
-| Tài liệu | 25 mục, DOI đã đối chiếu | Luận văn ThS/TS [26]; tải PDF vào `Reference/` | B, C |
+| Tài liệu | 28 mục, DOI đã đối chiếu; có 1 luận văn ThS [27] | Đọc toàn văn luận văn [27]; tải PDF còn lại vào `Reference/` | B, C |
 
 ## 4. Đối chiếu nhanh với FORMAT_PRESENTATION
 | Yêu cầu của thầy | Ở đâu |
@@ -53,7 +53,7 @@ Các file dưới đây nằm ở `Documents/bao-cao/`. Thứ tự ghép vào Wo
 | 1.2 Động lực: ý nghĩa khoa học **và** thực tiễn | Ch1, 1.2, hai đoạn tách riêng |
 | 1.3 Input, Output; framework các công đoạn chính, chưa gắn phương pháp | Ch1, 1.3: Bảng 1.1 (Input/Output/tiêu chí), Bảng 1.2 (C1–C5 kèm ẩn số), Bảng 1.3 (bài toán con) |
 | 1.4 Đóng góp | Ch1, 1.4, Bảng 1.4 (mỗi đóng góp có chỗ chứng minh) |
-| Ch.2 Chọn lọc công trình liên quan | Ch2, 2.3: 15 công trình, 3 nhóm + nghiên cứu giáo dục |
+| Ch.2 Chọn lọc công trình liên quan | Ch2, 2.3: 17 công trình, 3 nhóm + nghiên cứu giáo dục |
 | Ch.2 Quá trình phát triển | Ch2, 2.2: 5 giai đoạn + bảng tóm tắt |
 | Ch.2 Bảng so sánh theo tiêu chí tự chọn | Ch2, Bảng 2.1–2.3 (mẫu của thầy, cột C1–C5) |
 | Ch.2 Trả lời "người ta đã làm gì, mình muốn làm gì" | Ch2, 2.4–2.6 và đoạn kết chương |
