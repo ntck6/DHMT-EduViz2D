@@ -1,25 +1,38 @@
-// Khung ứng dụng: dựng menu, nạp bài học, chạy vòng lặp vẽ.
+// Khung ứng dụng: dựng menu, nạp bài học, chạy vòng lặp vẽ, đổi chủ đề sáng / tối.
 // Thành viên viết bài học không cần sửa file này.
 import { Container, Graphics, Text } from './pixi.js';
 import { lessons } from './lessons.js';
 import { createStage } from './core/stage.js';
 import { createControls } from './core/controls.js';
+import { createPanel } from './core/panel.js';
 import { createFpsMeter } from './core/fps.js';
 import { createGLLayer } from './core/gl-layer.js';
 import { downloadBlob, exportPNG, startRecording } from './core/export.js';
-import { COLOR, LABEL_STYLE } from './core/theme.js';
+import { COLOR, LABEL_STYLE, setCanvasTheme } from './core/theme.js';
+import { icon } from './core/icons.js';
 
 const MAX_FRAME_MS = 250; // tránh nhảy cóc khi quay lại tab sau một lúc rời đi
 const showDev = new URLSearchParams(location.search).has('dev');
 const visibleLessons = lessons.filter((lesson) => showDev || !lesson.devOnly);
+const $ = (id) => document.getElementById(id);
 
-const menu = document.getElementById('menu');
-const titleEl = document.getElementById('lesson-title');
-const taskEl = document.getElementById('lesson-task');
-const fpsEl = document.getElementById('fps');
-const host = document.getElementById('stage');
-const controls = createControls(document.getElementById('controls'));
+const menu = $('menu');
+const titleEl = $('lesson-title');
+const taskEl = $('lesson-task');
+const fpsEl = $('fps');
+const host = $('stage');
+const controls = createControls($('controls'), $('transport'));
+const panel = createPanel({
+  badgesEl: $('badges'), countersEl: $('counters'), timelineEl: $('timeline'),
+  explainEl: $('explain'), codeEl: $('code'),
+});
 const fps = createFpsMeter();
+
+// Biểu tượng cho các nút trên thanh trên.
+$('brand-mark').innerHTML = icon('logo');
+$('export-png').insertAdjacentHTML('afterbegin', icon('image'));
+$('record').insertAdjacentHTML('afterbegin', icon('video'));
+$('fullscreen').innerHTML = icon('maximize');
 
 const app = await createStage(host);
 
@@ -27,19 +40,23 @@ const app = await createStage(host);
 // nên có trong ảnh PNG và video; bài học gọi setCaption(text) nhận qua mount, '' để ẩn.
 const captionLayer = new Container();
 const captionBox = new Graphics();
-const captionText = new Text({ text: '', style: { ...LABEL_STYLE, fontSize: 13, fill: COLOR.label } });
-captionText.position.set(14, 10);
+const captionText = new Text({ text: '', style: { ...LABEL_STYLE, fontSize: 13 } });
+captionText.position.set(16, 12);
 captionLayer.addChild(captionBox, captionText);
 app.stage.addChild(captionLayer);
 
 function setCaption(text = '') {
   captionText.text = text;
+  captionText.style.fill = COLOR.label;
+  // Khung vẽ hẹp (điện thoại) thì xuống dòng thay vì tràn ra ngoài.
+  captionText.style.wordWrap = true;
+  captionText.style.wordWrapWidth = Math.max(160, app.screen.width - 48);
   captionBox.clear();
   captionLayer.visible = text !== '';
   if (!text) return;
   captionBox
-    .roundRect(6, 4, captionText.width + 16, captionText.height + 12, 6)
-    .fill({ color: 0xffffff, alpha: 0.92 })
+    .roundRect(8, 6, captionText.width + 16, captionText.height + 12, 8)
+    .fill({ color: COLOR.surface, alpha: 0.94 })
     .stroke({ width: 1, color: COLOR.grid });
 }
 setCaption('');
@@ -58,21 +75,30 @@ function renderMenu(activeId) {
   for (const lesson of visibleLessons) {
     if (lesson.group !== group) {
       group = lesson.group;
-      const heading = document.createElement('h3');
+      const heading = document.createElement('p');
+      heading.className = 'menu-group';
       heading.textContent = group;
       menu.append(heading);
     }
     const link = document.createElement('a');
     link.href = `#${lesson.id}`;
-    link.textContent = lesson.title;
-    if (lesson.status === 'todo') {
-      const note = document.createElement('small');
-      note.textContent = `${lesson.owner} · đang làm`;
-      link.append(note);
-    }
+    link.innerHTML = `<span class="menu-icon">${icon(lesson.icon ?? 'book')}</span>`;
+    const title = document.createElement('span');
+    title.className = 'menu-title';
+    title.textContent = lesson.title;
+    const note = document.createElement('small');
+    note.textContent = lesson.status === 'todo' ? `${lesson.summary ?? ''} · đang làm` : lesson.summary ?? '';
+    link.append(title, note);
     if (lesson.id === activeId) link.setAttribute('aria-current', 'page');
     menu.append(link);
   }
+  // Tiến độ: số bài đã chạy được trên tổng số bài nộp.
+  const real = lessons.filter((lesson) => !lesson.devOnly);
+  const done = real.filter((lesson) => lesson.status === 'done').length;
+  const progress = document.createElement('div');
+  progress.className = 'progress';
+  progress.innerHTML = `Tiến độ <b>${done} / ${real.length}</b> bài<div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${real.length}" aria-valuenow="${done}" aria-label="Tiến độ"><span style="width:${(100 * done) / real.length}%"></span></div>`;
+  menu.append(progress);
 }
 
 // Bài học gọi hàm này (nhận qua mount) để có một lớp WebGL thuần riêng.
@@ -88,7 +114,10 @@ async function openLesson() {
   const token = ++loadToken;
   renderMenu(lesson.id);
   titleEl.textContent = lesson.title;
-  taskEl.textContent = `Tác vụ 2D: ${lesson.task}`;
+  taskEl.textContent = `Tác vụ 2D · ${lesson.task}`;
+  $('crumb-group').textContent = lesson.group;
+  $('crumb-lesson').textContent = lesson.title;
+  document.title = `${lesson.title} – EduViz2D`;
 
   const module = await lesson.load();
   if (token !== loadToken) return; // người dùng đã chọn bài khác trong lúc tải
@@ -99,6 +128,7 @@ async function openLesson() {
   glLayers.forEach((layer) => layer.destroy());
   glLayers = [];
   controls.clear();
+  panel.clear();
   setCaption('');
 
   root = new Container();
@@ -106,7 +136,7 @@ async function openLesson() {
   width = app.screen.width;
   height = app.screen.height;
   currentId = lesson.id;
-  current = module.mount({ root, app, host, controls, width, height, createGLLayer: addGLLayer, setCaption }) ?? {};
+  current = module.mount({ root, app, host, controls, panel, width, height, createGLLayer: addGLLayer, setCaption }) ?? {};
 }
 
 app.ticker.add((ticker) => {
@@ -122,23 +152,51 @@ app.ticker.add((ticker) => {
   current.update?.(Math.min(ticker.elapsedMS, MAX_FRAME_MS) / 1000);
 });
 
-document.getElementById('export-png').addEventListener('click', () => {
+// ---- Chủ đề sáng / tối ---------------------------------------------------------
+// Lưu lựa chọn (localStorage có thể bị chặn nên bọc try/catch). Màu của khung vẽ nằm trong
+// từng hình PixiJS đã vẽ, nên sau khi đổi bảng màu thì nạp lại bài đang mở.
+const themeButton = $('theme');
+function showThemeButton() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeButton.innerHTML = icon(dark ? 'sun' : 'moon');
+  const label = dark ? 'Đổi sang chủ đề sáng' : 'Đổi sang chủ đề tối';
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
+}
+themeButton.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('eduviz-theme', next); } catch { /* không lưu được thì thôi */ }
+  setCanvasTheme(next);
+  showThemeButton();
+  openLesson();
+});
+showThemeButton();
+
+// ---- Xuất ảnh, quay video, toàn màn hình ----------------------------------------
+$('export-png').addEventListener('click', () => {
   app.renderer.render(app.stage); // vẽ lại ngay để ảnh có khung hình mới nhất
   exportPNG(host, `eduviz2d-${currentId}.png`);
 });
 
 // Quay video WebM khung vẽ (bấm lần nữa để dừng và tải về).
-const recordButton = document.getElementById('record');
+const recordButton = $('record');
+const recordLabel = recordButton.querySelector('.label');
 let recording = null;
 let recordTimer = 0;
+function setRecordButton(on) {
+  recordButton.classList.toggle('recording', on);
+  recordButton.querySelector('svg').outerHTML = icon(on ? 'stop' : 'video');
+  recordButton.setAttribute('aria-pressed', String(on));
+}
 recordButton.addEventListener('click', async () => {
   if (!recording) {
-    if (!window.MediaRecorder) { recordButton.textContent = 'Trình duyệt không hỗ trợ'; return; }
+    if (!window.MediaRecorder) { recordLabel.textContent = 'Không hỗ trợ'; return; }
     recording = startRecording(host);
-    recordButton.classList.add('recording');
+    setRecordButton(true);
     const showTime = () => {
       const s = Math.floor(recording.seconds);
-      recordButton.textContent = `■ Dừng ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      recordLabel.textContent = `Dừng ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     };
     showTime();
     recordTimer = setInterval(showTime, 500);
@@ -147,12 +205,12 @@ recordButton.addEventListener('click', async () => {
   clearInterval(recordTimer);
   const blob = await recording.stop();
   recording = null;
-  recordButton.classList.remove('recording');
-  recordButton.textContent = '● Quay video';
+  setRecordButton(false);
+  recordLabel.textContent = 'Quay video';
   downloadBlob(blob, `eduviz2d-${currentId}.webm`);
 });
 
-document.getElementById('fullscreen').addEventListener('click', () => {
+$('fullscreen').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
   else host.requestFullscreen();
 });

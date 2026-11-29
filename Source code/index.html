@@ -3,32 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EduViz2D</title>
+  <title>EduViz2D – Trực quan hóa cấu trúc dữ liệu và giải thuật</title>
   <link rel="icon" href="data:,">
+  <script>
+    // Chọn chủ đề trước khi vẽ trang để không nháy màu: lựa chọn đã lưu, nếu không có thì theo máy.
+    // localStorage có thể bị chặn (chế độ riêng tư) nên bọc try/catch.
+    (() => {
+      let theme = null;
+      try { theme = localStorage.getItem('eduviz-theme'); } catch {}
+      if (theme !== 'light' && theme !== 'dark') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="app">
   <header class="topbar">
-    <h1>EduViz2D</h1>
-    <p>Trực quan hóa cấu trúc dữ liệu và giải thuật trên CPU, GPU (WebGL 2)</p>
-    <nav class="topbar-actions" aria-label="Công cụ">
-      <output id="fps" class="fps">– FPS</output>
-      <button id="export-png" type="button">Xuất PNG</button>
-      <button id="record" type="button">● Quay video</button>
-      <button id="fullscreen" type="button">Toàn màn hình</button>
+    <a class="brand" href="#" aria-label="EduViz2D – về bài đầu tiên">
+      <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
+      <span>
+        <h1>EduViz2D</h1>
+        <p>Cấu trúc dữ liệu và giải thuật trên CPU, GPU</p>
+      </span>
+    </a>
+    <nav class="crumbs" aria-label="Vị trí hiện tại">
+      <span id="crumb-group"></span><span aria-hidden="true">›</span><strong id="crumb-lesson"></strong>
     </nav>
+    <div class="topbar-actions">
+      <output id="fps" class="fps" title="Số khung hình mỗi giây">– FPS</output>
+      <button id="theme" class="btn icon-only" type="button" aria-label="Đổi sang chủ đề tối"></button>
+      <button id="export-png" class="btn" type="button"><span class="label">Xuất PNG</span></button>
+      <button id="record" class="btn" type="button"><span class="label">Quay video</span></button>
+      <button id="fullscreen" class="btn icon-only" type="button" aria-label="Toàn màn hình khung vẽ"></button>
+    </div>
   </header>
 
   <div class="layout">
-    <nav id="menu" class="menu" aria-label="Danh sách bài học"></nav>
+    <nav id="menu" class="menu card" aria-label="Danh sách bài học"></nav>
 
-    <main class="stage-wrap">
-      <h2 id="lesson-title"></h2>
-      <p id="lesson-task" class="lesson-task"></p>
+    <main class="stage-card card">
+      <div class="stage-head">
+        <h2 id="lesson-title"></h2>
+        <div id="badges" class="chips" aria-label="Độ phức tạp"></div>
+        <div id="counters" class="chips" aria-label="Bộ đếm" aria-live="polite"></div>
+        <p id="lesson-task" class="lesson-task"></p>
+      </div>
       <div id="stage" class="stage"></div>
+      <div class="stage-foot">
+        <div id="timeline" class="timeline"></div>
+        <div id="transport" class="transport" aria-label="Điều khiển phát"></div>
+      </div>
     </main>
 
-    <aside id="controls" class="controls" aria-label="Bảng điều khiển"></aside>
+    <aside class="side" aria-label="Giải thích và tùy chỉnh">
+      <section id="explain" class="explain card" hidden aria-live="polite"></section>
+      <section id="code" class="code card" hidden></section>
+      <section id="controls" class="controls card" aria-label="Tùy chỉnh"></section>
+    </aside>
   </div>
 
   <script>

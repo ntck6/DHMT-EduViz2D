@@ -3,14 +3,14 @@
 //   - Video WebM: canvas.captureStream lấy luồng hình, MediaRecorder mã hóa video.
 //   - Tải về: URL.createObjectURL + thẻ <a download>.
 //
-// Ghép theo đúng thứ tự hiển thị: nền trắng → các lớp WebGL thuần → canvas PixiJS.
+// Ghép theo đúng thứ tự hiển thị: màu nền khung vẽ → các lớp WebGL thuần → canvas PixiJS.
 // Cả hai loại canvas đều bật preserveDrawingBuffer nên đọc lại được hình đã vẽ.
 // Dòng chú thích bước (setCaption trong main.js) vẽ bằng PixiJS nên có sẵn trong ảnh và video;
 // chữ HTML ở bảng điều khiển thì không.
 
 function composeInto(host, out) {
   const ctx = out.getContext('2d');
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = getComputedStyle(host).backgroundColor || '#ffffff'; // nền theo chủ đề sáng / tối
   ctx.fillRect(0, 0, out.width, out.height);
   for (const layer of host.querySelectorAll('canvas')) ctx.drawImage(layer, 0, 0, out.width, out.height);
 }

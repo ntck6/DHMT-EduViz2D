@@ -1,5 +1,6 @@
 // Bảng điều khiển dùng control có sẵn của HTML5, mọi bài học dùng chung.
-export function createControls(root) {
+// transportRoot (tùy chọn): thanh dưới khung vẽ, nơi core/playback.js đặt nút Play / Step.
+export function createControls(root, transportRoot = null) {
   let buttonRow = null;
   let lessonScope = new AbortController();
 
@@ -9,8 +10,12 @@ export function createControls(root) {
   }
 
   return {
+    // Thanh nút phát dưới khung vẽ (null nếu trang không có) – dùng bởi core/playback.js.
+    transportEl: transportRoot,
+
     clear() {
       root.replaceChildren();
+      transportRoot?.replaceChildren();
       buttonRow = null;
       lessonScope.abort(); // gỡ mọi listener đã đăng ký với signal của bài cũ
       lessonScope = new AbortController();

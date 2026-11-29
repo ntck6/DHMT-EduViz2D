@@ -37,14 +37,17 @@ js/
   pixi.js               Mọi file import PixiJS từ đây
   core/                 Phần dùng chung cho mọi bài
     controls.js           Bảng điều khiển: slider, button, checkbox, select, readout, note
-    playback.js           Nhóm nút Play / Pause / Reset / Step + thanh tốc độ
+    playback.js           Làm lại / Lùi / Chạy / Tiếp + tốc độ ở thanh dưới khung vẽ
     view.js               Đổi tọa độ thế giới ↔ điểm ảnh (fitView)
     draw.js               Vẽ hệ trục, mũi tên, nhãn chữ
     drag.js               Kéo-thả đối tượng (sáng lên khi rê chuột tới, Esc để hủy lần kéo)
     input.js              Phím tắt chung (Esc, Delete, giữ Shift) và lăn chuột trên khung vẽ
     interaction.js        Tính toán cho thao tác chung: chọn, bấm đúp, hệ số phóng khi lăn chuột, cạnh gần con trỏ
-    theme.js              Màu và kiểu chữ dùng chung
+    theme.js              Màu khung vẽ cho chủ đề sáng / tối (khớp biến CSS)
     placeholder.js        Màn hình tạm cho bài chưa làm
+    panel.js              Thẻ giải thích, mã giả + biến, bộ đếm, độ phức tạp, thanh các bước
+    icons.js              Biểu tượng SVG (chạy được khi tắt mạng)
+    fx.js                 Lò xo, khối có chiều sâu, sọc chéo, gợn sóng (xem Bài mẫu)
     gl-layer.js           Lớp WebGL thuần nằm dưới canvas PixiJS
     hit-test.js           Chọn cột / ô lưới từ vị trí chuột (tính toán)
     export.js             Xuất PNG, quay video WebM, tải file
@@ -64,12 +67,14 @@ tests/                  Kiểm tra bằng node --test
 Mỗi bài là một file xuất hàm `mount`. File khung của từng bài **đã có sẵn** trong `js/cs/`, phần đầu file ghi việc cần làm và gợi ý cách chia file.
 
 ```js
-export function mount({ root, app, controls, width, height, createGLLayer, setCaption }) {
+export function mount({ root, app, controls, panel, width, height, createGLLayer, setCaption }) {
   // root:     Container của bài; vẽ gì thì root.addChild(...). Khung tự xóa khi chuyển bài.
   // controls: bảng điều khiển bên phải.
   // width, height: kích thước khung vẽ (điểm ảnh).
   // createGLLayer(): tạo lớp WebGL thuần { gl, clear, width, height } nằm dưới PixiJS.
   //                  Khung tự đổi kích thước và tự xóa lớp khi chuyển bài.
+  // panel:    các ô quanh khung vẽ – độ phức tạp, bộ đếm, thẻ giải thích từng bước, mã giả tô
+  //           dòng đang chạy, dải biến, thanh các bước để tua (xem đầu file core/panel.js).
   // setCaption(text): dòng chú thích bước ở góc trên trái khung vẽ, có trong PNG và video
   //                  (ví dụ 'Bước 3 · so sánh a[2] và a[5]'); '' để ẩn.
   return {
