@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMinHeap } from '../js/dsa/cpu/heap.js';
-import { kWayMerge, splitBlocks } from '../js/dsa/cpu/merge.js';
+import { kWayMerge, pairwiseMerge, splitBlocks } from '../js/dsa/cpu/merge.js';
+
+test('pairwiseMerge (mốc so sánh cho G1): cùng kết quả với kWayMerge, kể cả khối rỗng và k lẻ', () => {
+  for (const k of [1, 2, 3, 5, 8, 13]) {
+    const blocks = Array.from({ length: k }, (_, b) => (b === 1 ? new Float32Array(0) : sorted(rand(Math.floor(Math.random() * 200)))));
+    assert.deepEqual(pairwiseMerge(blocks), kWayMerge(blocks), `k = ${k}`);
+  }
+  assert.deepEqual(pairwiseMerge([]), new Float32Array(0));
+});
 
 const rand = (n, max = 1000) => Float32Array.from({ length: n }, () => Math.floor(Math.random() * max) - max / 2);
 const sorted = (a) => Float32Array.from(a).sort();

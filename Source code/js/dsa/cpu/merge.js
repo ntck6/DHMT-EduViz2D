@@ -76,6 +76,24 @@ export function kWayMerge(blocks) {
   return out;
 }
 
+// Trộn TỪNG CẶP theo vòng: vòng 1 trộn khối 0+1, 2+3, …; vòng 2 trộn các kết quả lại theo cặp; …
+// đến khi còn một mảng. Mỗi vòng đọc và ghi lại toàn bộ dữ liệu → ⌈log₂ k⌉ lượt qua bộ nhớ, so với
+// MỘT lượt của kWayMerge. Đây là MỐC SO SÁNH cho giả thuyết G1 (Ch4): [1] chỉ ra trộn nhiều nhánh
+// một lượt tiết kiệm băng thông bộ nhớ (mục 6.2). Kết quả giống hệt kWayMerge (cũng ổn định).
+export function pairwiseMerge(blocks) {
+  let round = blocks.filter((b) => b.length > 0).map((b) => Float32Array.from(b));
+  if (round.length === 0) return new Float32Array(0);
+  while (round.length > 1) {
+    const next = [];
+    for (let i = 0; i < round.length; i += 2) {
+      if (i + 1 === round.length) { next.push(round[i]); continue; } // khối lẻ đi thẳng sang vòng sau
+      next.push(mergeTwo(round[i], round[i + 1], new Float32Array(round[i].length + round[i + 1].length)));
+    }
+    round = next;
+  }
+  return round[0];
+}
+
 // Chia mảng thành k khối gần bằng nhau (khối đầu dài hơn tối đa 1 phần tử). Dùng cho cách lai:
 // mỗi khối gửi lên GPU sắp riêng. Mảng kiểu TypedArray thì trả về các view (subarray) – không chép
 // dữ liệu; Array thường thì trả về các bản chép (slice).

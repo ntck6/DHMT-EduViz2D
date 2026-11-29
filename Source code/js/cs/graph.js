@@ -1,4 +1,5 @@
-// Đồ thị – bài 3 (xem Documents/ke-hoach/KE_HOACH_DSA.md). Giao diện: A; GPU: C; so sánh, lai: B.
+// Đồ thị – bài 3 (xem Documents/ke-hoach/KE_HOACH_DSA.md). Giao diện: A; GPU: C (theo [8]); so sánh CPU với GPU: B.
+// Không làm bản lai (chốt 30/11/2026, để Ch5 theo [9]).
 // Tác vụ 2D minh họa: tương tác chọn, kéo-thả node; lưới nhiều ô cập nhật theo từng bước.
 //
 // Hai chế độ: (1) đồ thị tự vẽ – bấm đúp thêm node, kéo nối cạnh;
@@ -22,7 +23,7 @@ import { showPlaceholder } from '../core/placeholder.js';
 
 export function mount(context) {
   return showPlaceholder(context, {
-    owner: 'A (CPU) · C (GPU) · B (so sánh, lai)',
+    owner: 'A (CPU) · C (GPU) · B (so sánh)',
     todo: [
       'Chọn 1 trong 8 thuật toán; chạy từng bước, hiện hàng đợi / ngăn xếp / heap đang dùng',
       'Chế độ đồ thị: bấm đúp thêm node, kéo nối cạnh, kéo node (trọng số = độ dài)',
