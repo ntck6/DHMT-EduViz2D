@@ -94,12 +94,15 @@ PDF ở `Reference/`; **[3] còn thiếu toàn văn** (B tải qua thư viện t
 Thư mục `Source code/js/dsa/`, mỗi người một thư mục con, không sửa file của người khác:
 
 ```
-js/dsa/cpu/     (A)  sort.js       countingSort, radixSort, mergeSort, heapSort, quickSort, bitonicSort,
-                                   shellSort, insertionSort, bubbleSort: (a) → Float32Array mới
-                                   SORTS = [{ id, name, best, avg, worst, stable, steps }]  (bảng 9 thuật toán cho giao diện)
-                     steps.js      *xxxSortSteps(a) cho cả 9  → yield { type: 'compare'|'swap'|'write', i, j, line }
-                     heap.js       createMinHeap(compare)
-                     merge.js      kWayMerge(blocks: Float32Array[]) → Float32Array
+js/dsa/cpu/     (A)  sort.js       ✅ countingSort, radixSort, mergeSort, heapSort, quickSort, bitonicSort,
+                                   shellSort, insertionSort, bubbleSort: (a) → Float32Array mới (không sửa a)
+                                   SORTS = [{ id, name, fn, best, avg, worst, space, stable, note }]
+                     steps.js      ✅ STEP_SORTS[id](a) cho cả 9, CODE[id] (mã giả), applyStep(a, bước)
+                                   → yield { t: 'cmp'|'swap'|'write'|'pivot'|'range'|'sorted'|'read'|'phase',
+                                             i, j, v, lo, hi, line, via, names, msg }
+                     heap.js       ✅ createMinHeap(compare) → { push, pop, peek, size, clear }
+                     merge.js      ✅ kWayMerge(blocks: Float32Array[]) → Float32Array (ổn định, O(N log k))
+                                   ✅ splitBlocks(a, k) → k khối gần bằng nhau (view, không chép)
                      search.js     binarySearch, interpolationSearch, exponentialSearch, jumpSearch, linearSearch:
                                    (sorted, queries) → Int32Array (vị trí phần tử lớn nhất ≤ truy vấn, -1 nếu không có)
                                    createHashTable(a) → { find(x) → vị trí hoặc -1 }
