@@ -43,6 +43,7 @@ body {
   cursor: pointer;
 }
 .topbar-actions button:hover, .topbar-actions a:hover { background: var(--bg); }
+.topbar-actions button.recording { color: #dc2626; border-color: #dc2626; font-variant-numeric: tabular-nums; }
 
 .layout {
   flex: 1;

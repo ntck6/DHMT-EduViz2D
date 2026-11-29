@@ -47,7 +47,7 @@ js/
     placeholder.js        Màn hình tạm cho bài chưa làm
     gl-layer.js           Lớp WebGL thuần nằm dưới canvas PixiJS
     hit-test.js           Chọn cột / ô lưới từ vị trí chuột (tính toán)
-    export.js             Xuất PNG / tải file
+    export.js             Xuất PNG, quay video WebM, tải file
     stage.js, fps.js      Khởi tạo PixiJS, đếm FPS
   webgl/                WebGL 2 thuần do nhóm tự viết (không qua thư viện)
     gl-utils.js           Context, biên dịch shader, program, buffer, đếm lệnh vẽ
@@ -64,12 +64,14 @@ tests/                  Kiểm tra bằng node --test
 Mỗi bài là một file xuất hàm `mount`. File khung của từng bài **đã có sẵn** trong `js/cs/`, phần đầu file ghi việc cần làm và gợi ý cách chia file.
 
 ```js
-export function mount({ root, app, controls, width, height, createGLLayer }) {
+export function mount({ root, app, controls, width, height, createGLLayer, setCaption }) {
   // root:     Container của bài; vẽ gì thì root.addChild(...). Khung tự xóa khi chuyển bài.
   // controls: bảng điều khiển bên phải.
   // width, height: kích thước khung vẽ (điểm ảnh).
   // createGLLayer(): tạo lớp WebGL thuần { gl, clear, width, height } nằm dưới PixiJS.
   //                  Khung tự đổi kích thước và tự xóa lớp khi chuyển bài.
+  // setCaption(text): dòng chú thích bước ở góc trên trái khung vẽ, có trong PNG và video
+  //                  (ví dụ 'Bước 3 · so sánh a[2] và a[5]'); '' để ẩn.
   return {
     update(dt) {},            // mỗi khung hình, dt tính bằng giây
     resize(width, height) {}, // khi khung vẽ đổi kích thước
@@ -118,7 +120,7 @@ Bài muốn vẽ bằng WebGL tự viết thì gọi `createGLLayer()` trong `mo
 
 **Tương tác với phần tử vẽ bằng WebGL thuần:** đặt `root.eventMode = 'static'` và `root.hitArea = app.screen`, rồi nghe `pointerdown` / `globalpointermove` / `pointerup` trên `root` (xem `sorting.js`). Phần tử xếp đều thì tính chỉ số bằng `core/hit-test.js`.
 
-Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG** và **Toàn màn hình**.
+Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG**, **Quay video** (WebM; bấm lần nữa để dừng và tải về) và **Toàn màn hình**. Ảnh và video chỉ chụp khung vẽ: thông tin bước muốn có trong đó thì đưa vào `setCaption`, không chỉ để ở bảng điều khiển.
 
 ## Đo cho Ch.4
 Kế hoạch đo nằm ở `Documents/ke-hoach/KE_HOACH_DSA.md`, mục 2 (ngày CN 6/12): ba cách sắp xếp với n = 2¹⁰ … 2²², tách thời gian sắp xếp, chép CPU↔GPU và trộn; chọn số khối k; đo tìm kiếm hàng loạt. Mỗi CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.

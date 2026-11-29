@@ -8,9 +8,10 @@
 //   drag.js      makeDraggable: kéo tam giác dưới mảng để chọn giá trị cần tìm
 //   playback.js  createPlayback: Play / Pause / Reset / Step + tốc độ
 //   controls     slider, checkbox, select, readout, note
+//   setCaption   dòng chú thích bước trên khung vẽ (có trong ảnh PNG và video)
 //
 // Hợp đồng của một bài học:
-//   export function mount({ root, app, controls, width, height }) {
+//   export function mount({ root, app, controls, width, height, setCaption }) {
 //     // root: Container riêng của bài, mọi thứ vẽ thì addChild vào đây.
 //     //       Khung tự xóa root khi chuyển bài, không cần tự destroy.
 //     // controls: bảng điều khiển bên phải (xem core/controls.js).
@@ -63,12 +64,13 @@ function makeArray(n) {
   return a;
 }
 
-export function mount({ root, controls, width, height }) {
+export function mount({ root, controls, width, height, setCaption }) {
   // 2. Trạng thái của bài.
   const state = { n: 16, algo: 'binary', values: [], targetIndex: 5, showRange: true };
   let steps = null; // generator đang chạy
   let last = null; // bước vừa phát
   let probes = 0;
+  let stepNo = 0;
   let timer = 0;
   let size = { width, height };
 
@@ -116,12 +118,27 @@ export function mount({ root, controls, width, height }) {
     showTarget(String(target()));
     showProbes(String(probes));
     showResult(last?.type === 'found' ? `tìm thấy ở ô ${last.i}` : last?.type === 'missing' ? 'không có' : '…');
+    setCaption(caption());
+  }
+
+  // Chú thích bước: viết đủ để chỉ nhìn ảnh / video cũng hiểu đang ở đâu.
+  function caption() {
+    const name = state.algo === 'binary' ? 'Tìm kiếm nhị phân' : 'Tìm kiếm tuần tự';
+    const head = `${name} · tìm ${target()} · n = ${state.n}`;
+    if (!last) return `${head} · bấm Play hoặc Step`;
+    const v = state.values;
+    if (last.type === 'found') return `${head} · Bước ${stepNo}: a[${last.i}] = ${target()} → tìm thấy sau ${probes} lần dò`;
+    if (last.type === 'missing') return `${head} · Bước ${stepNo}: không có trong mảng (${probes} lần dò)`;
+    const cmp = v[last.i] === target() ? '=' : v[last.i] < target() ? '<' : '>';
+    const range = state.algo === 'binary' ? ` · lo = ${last.lo}, hi = ${last.hi}` : '';
+    return `${head} · Bước ${stepNo}: dò a[${last.i}] = ${v[last.i]} ${cmp} ${target()}${range}`;
   }
 
   function restart() {
     steps = ALGOS[state.algo](state.values, target());
     last = null;
     probes = 0;
+    stepNo = 0;
     timer = 0;
     drawDynamic();
   }
@@ -131,6 +148,7 @@ export function mount({ root, controls, width, height }) {
     const next = steps.next();
     if (next.done) { playback.pause(); return; }
     last = next.value;
+    stepNo++;
     if (last.type === 'probe') probes++;
     if (last.type !== 'probe') playback.pause();
     drawDynamic();
