@@ -1,10 +1,10 @@
 {
   "name": "eduviz2d",
   "private": true,
-  "description": "EduViz2D: minh họa các tác vụ 2D tĩnh và động bằng HTML5 + WebGL",
+  "description": "EduViz2D: trực quan hóa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đồ thị) trên CPU, GPU và lai bằng HTML5 + WebGL 2",
   "type": "module",
   "scripts": {
-    "start": "python -m http.server 5173",
+    "start": "python serve.py",
     "test": "node --test"
   }
 }

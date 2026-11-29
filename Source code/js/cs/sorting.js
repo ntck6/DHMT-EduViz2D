@@ -1,21 +1,27 @@
-// Sắp xếp – người phụ trách: B
-// Tác vụ 2D minh họa: vẽ rất nhiều đối tượng bằng WebGL thuần (instancing) và
-// tương tác trực tiếp với từng cột.
+// Sắp xếp – bài chính của đồ án (xem Documents/ke-hoach/KE_HOACH_DSA.md, bài 1).
+// So sánh ba cách sắp xếp cùng một mảng: chỉ CPU, chỉ GPU (WebGL 2) và lai CPU+GPU
+// (GPU sắp xếp từng khối, CPU trộn các khối bằng heap – theo Gowanlock & Karsin 2019).
 //
 // ĐÃ CÓ SẴN:
 //   - Cột vẽ bằng webgl/instanced-rects.js (1 lệnh vẽ cho mọi cột) trên lớp WebGL thuần.
 //   - Tương tác (HTML5/PixiJS bắt sự kiện, core/hit-test.js tính cột bị trỏ tới):
-//       • "Kéo-thả đổi chỗ": kéo một cột thả lên cột khác để đổi chỗ (khi ≤ 128 cột);
+//       • Chuột trái kéo-thả: kéo một cột thả lên cột khác để đổi chỗ (khi ≤ 128 cột);
 //         đếm số lần đổi chỗ và báo khi mảng đã sắp xong.
-//       • "Vẽ dữ liệu": rê chuột để vẽ chiều cao các cột.
+//       • Chuột phải kéo: kéo lên / xuống để đổi chiều cao, rê ngang để vẽ nhiều cột.
+//         Màn hình cảm ứng (không có chuột phải) chọn chế độ ở bảng điều khiển.
 //       • Rê chuột lên cột để xem chỉ số và giá trị.
 //       • Mẫu dữ liệu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp.
 //   - Biến `locked`: khi true thì chặn mọi thao tác chuột lên cột.
 //
-// VIỆC CỦA B:
-//   1. cs/sorting-algorithms.js – Bubble, Quick, Merge, Heap viết bằng generator,
+// VIỆC CẦN LÀM (thứ tự theo timeline trong KE_HOACH_DSA.md):
+//   0. Ba cách chạy: CPU (merge sort, quick sort), GPU (bitonic sort trong fragment shader),
+//      Lai (chia k khối → GPU xếp từng khối → readPixels → CPU trộn k nhánh bằng heap);
+//      đo riêng thời gian sắp xếp, chép CPU↔GPU và trộn.
+//   1. dsa/cpu/sort.js + dsa/cpu/steps.js (A) – 9 thuật toán (Counting, Radix, Merge, Heap, Quick,
+//      Bitonic, Shell, Insertion, Bubble): bản chạy nhanh và bản từng bước bằng generator,
 //      không dùng PixiJS/WebGL, để kiểm tra bằng node --test:
-//        function* bubbleSort(a) { ... yield { type: 'compare', i, j }; ... yield { type: 'swap', i, j }; }
+//        function* bubbleSortSteps(a) { ... yield { type: 'compare', i, j, line }; ... yield { type: 'swap', i, j, line }; }
+//      dsa/gpu/sort.js (C) createGpuSorter; dsa/hybrid/sort.js (B) hybridSort.
 //   2. Trong file này: Play/Pause/Step + tốc độ (createPlayback); khi chạy đặt locked = true,
 //      khi Pause/Reset đặt lại false. Sửa dữ liệu lúc đang dừng thì chạy lại thuật toán từ đầu.
 //   3. Mỗi lệnh từ generator: đổi values, gọi drawBars(new Map([[i, màu], [j, màu]])).
@@ -26,6 +32,7 @@
 import { Graphics, Text } from '../pixi.js';
 import { COLOR, LABEL_STYLE } from '../core/theme.js';
 import { barIndexAt, barLayout, isSorted, valueAtY } from '../core/hit-test.js';
+import { dragAction } from '../core/interaction.js';
 import { ortho2D } from '../webgl/matrix.js';
 import { FLOATS_PER_RECT, createInstancedRects, writeRect } from '../webgl/instanced-rects.js';
 
@@ -61,7 +68,7 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
   let preset = 'random';
   let values = makeValues(preset, 32);
   let data = new Float32Array(0);
-  let mode = 'swap';
+  let touchMode = 'move'; // màn hình cảm ứng không có chuột phải: người dùng tự chọn kéo để làm gì
   let locked = false; // B: đặt true khi thuật toán đang chạy
   let swaps = 0;
   let dragging = null; // { from, x }
@@ -126,12 +133,18 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
     painting.last = index;
   }
 
+  // Quy ước chung: chuột trái kéo-thả để đổi chỗ, chuột phải kéo lên / xuống để đổi chiều cao.
+  // Không phải chọn chế độ trước khi thao tác. (Menu chuột phải đã được tắt chung ở main.js.)
+
   root.on('pointerdown', (event) => {
-    if (locked) return;
+    if (locked || dragging || painting) return;
     const { x, y } = event.global;
     const index = barIndexAt(layout(), x);
     if (index < 0) return;
-    if (mode === 'paint') {
+    let action = dragAction(event, touchMode);
+    if (!action) return;
+    if (action === 'move' && values.length > MAX_DRAG_COUNT) action = 'value'; // cột quá hẹp để cầm
+    if (action === 'value') {
       painting = { last: -1 };
       paintTo(index, y);
       swaps = 0;
@@ -169,6 +182,9 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
   }
   root.on('pointerup', endPointer);
   root.on('pointerupoutside', endPointer);
+  // Trình duyệt cắt ngang lần chạm (cuộn trang, cuộc gọi đến…): coi như thả tay, nếu không
+  // `dragging` / `painting` kẹt lại và bài không nhận thao tác mới nữa.
+  root.on('pointercancel', endPointer);
 
   // ---- Bảng điều khiển ----------------------------------------------------
   function setData(nextPreset, n = values.length) {
@@ -176,8 +192,7 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
     values = makeValues(preset, n);
     swaps = 0;
     hover = -1;
-    if (n > MAX_DRAG_COUNT && mode === 'swap') mode = 'paint';
-    modeNote(n > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: chỉ vẽ dữ liệu được (cột quá hẹp để kéo).` : '');
+    modeNote(n > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: cột quá hẹp để cầm, chuột trái cũng đổi chiều cao.` : '');
     drawBars();
     updateStatus();
   }
@@ -188,12 +203,12 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
   controls.button('Tạo lại', () => setData(preset));
 
   controls.heading('Thao tác chuột');
-  controls.select('Khi kéo chuột trên cột', [
-    { value: 'swap', label: 'Kéo-thả để đổi chỗ' },
-    { value: 'paint', label: 'Vẽ chiều cao cột' },
-  ], mode, (value) => {
-    mode = value === 'swap' && values.length > MAX_DRAG_COUNT ? 'paint' : value;
-  });
+  controls.note('Chuột trái: kéo một cột thả lên cột khác để đổi chỗ.');
+  controls.note('Chuột phải: kéo lên / xuống để đổi chiều cao, rê ngang để vẽ nhiều cột.');
+  controls.select('Khi chạm và kéo (màn hình cảm ứng)', [
+    { value: 'move', label: 'Đổi chỗ' },
+    { value: 'value', label: 'Đổi chiều cao' },
+  ], touchMode, (value) => { touchMode = value; });
   const modeNote = controls.readout('');
 
   controls.heading('Bạn tự sắp xếp');

@@ -30,7 +30,10 @@ export function createControls(root) {
       buttonRow = null;
     },
 
-    slider({ label, min, max, step, value, unit = '', onInput }) {
+    // onInput: gọi liên tục trong lúc kéo. onChange (tùy chọn): gọi một lần khi THẢ tay
+    // (sự kiện `change` của HTML5), dùng cho việc nặng hay gây giật nếu làm liên tục,
+    // ví dụ co giãn lại hệ trục.
+    slider({ label, min, max, step, value, unit = '', onInput, onChange }) {
       const el = document.createElement('label');
       el.className = 'ctl-slider';
 
@@ -46,9 +49,15 @@ export function createControls(root) {
         output.textContent = `${input.value} ${unit}`.trim();
         onInput(Number(input.value));
       });
+      if (onChange) input.addEventListener('change', () => onChange(Number(input.value)));
 
       el.append(caption, input);
       add(el);
+      // Trả về hàm đặt lại giá trị từ code (ví dụ khi lăn chuột phóng to), không gọi onInput.
+      return (next) => {
+        input.value = next;
+        output.textContent = `${input.value} ${unit}`.trim();
+      };
     },
 
     button(label, onClick) {

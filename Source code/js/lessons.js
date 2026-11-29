@@ -1,47 +1,27 @@
 // Danh sách bài học, menu bên trái được tạo từ đây.
 //   owner:   người phụ trách
-//   task:    tác vụ 2D mà bài minh họa (khớp Bảng 4.3 trong Documents/bao-cao/Ch4. Cai dat va thu nghiem.md)
+//   task:    bài minh họa gì (khớp 3 bài trong Documents/ke-hoach/KE_HOACH_DSA.md)
 //   status:  'todo' = mới có file khung, 'done' = đã chạy được
 //   devOnly: chỉ hiện khi mở trang với ?dev (dùng cho bài mẫu, không nộp)
 export const lessons = [
   {
-    id: 'sorting', group: 'Tin học', title: 'Sắp xếp', owner: 'B', status: 'todo',
-    task: 'Vẽ rất nhiều đối tượng cùng lúc bằng WebGL thuần (instancing, giải pháp nền)',
+    id: 'sorting', group: 'DSA', title: 'Sắp xếp', owner: 'A', status: 'todo',
+    task: '9 thuật toán sắp xếp; sắp xếp mảng lớn trên CPU, GPU (WebGL 2) và lai CPU+GPU, đo thời gian từng công đoạn',
     load: () => import('./cs/sorting.js'),
   },
   {
-    id: 'graph', group: 'Tin học', title: 'BFS / DFS / Dijkstra', owner: 'A', status: 'todo',
-    task: 'Tương tác chọn, kéo-thả; vẽ chữ hiệu quả',
+    id: 'search', group: 'DSA', title: 'Tìm kiếm hàng loạt', owner: 'A', status: 'todo',
+    task: '6 thuật toán tìm kiếm trên mảng đã sắp xếp; nhiều truy vấn cùng lúc trên CPU, GPU và lai',
+    load: () => import('./cs/search.js'),
+  },
+  {
+    id: 'graph', group: 'DSA', title: 'Đồ thị', owner: 'A', status: 'todo',
+    task: '8 thuật toán đồ thị chạy từng bước (BFS, DFS, tô-pô, Dijkstra, A*, Prim, Bellman–Ford, Floyd–Warshall); lưới chạy trên CPU và GPU',
     load: () => import('./cs/graph.js'),
   },
   {
-    id: 'astar', group: 'Tin học', title: 'Tìm đường A*', owner: 'B', status: 'todo',
-    task: 'Lưới nhiều ô cập nhật theo từng bước; so A* với Dijkstra (thử nghiệm c)',
-    load: () => import('./cs/astar.js'),
-  },
-  {
-    id: 'projectile', group: 'Vật lý', title: 'Ném xiên', owner: 'C', status: 'done',
-    task: 'Vẽ đường cong bằng GPU theo Loop & Blinn 2005 (phương pháp cải tiến) và animation theo thời gian',
-    load: () => import('./physics/projectile.js'),
-  },
-  {
-    id: 'oscillator', group: 'Vật lý', title: 'Con lắc & lò xo', owner: 'C', status: 'todo',
-    task: 'Cập nhật trạng thái theo thời gian; so Euler, Verlet, RK4 (thử nghiệm b)',
-    load: () => import('./physics/oscillator.js'),
-  },
-  {
-    id: 'waves', group: 'Vật lý', title: 'Giao thoa sóng', owner: 'C', status: 'todo',
-    task: 'Tính màu từng điểm ảnh bằng fragment shader',
-    load: () => import('./physics/waves.js'),
-  },
-  {
-    id: 'pipeline', group: 'Kỹ thuật WebGL', title: 'Pipeline WebGL từng bước', owner: 'A', status: 'done',
-    task: 'Toàn bộ pipeline vẽ 2D bằng WebGL thuần: đỉnh, chia tam giác, ma trận, shader, instancing',
-    load: () => import('./tech/pipeline.js'),
-  },
-  {
     id: 'template', group: 'Mẫu cho nhóm', title: 'Bài mẫu', owner: 'A', status: 'done', devOnly: true,
-    task: 'Ví dụ dùng đủ các helper: hệ trục, kéo-thả, Play/Pause, thanh trượt',
+    task: 'Ví dụ dùng đủ các helper: generator từng bước, kéo-thả, Play/Pause/Step, thanh trượt (tìm kiếm nhị phân)',
     load: () => import('./_template/lesson-template.js'),
   },
 ];

@@ -109,5 +109,7 @@ document.getElementById('fullscreen').addEventListener('click', () => {
   else host.requestFullscreen();
 });
 
+// Menu chuột phải của trình duyệt được tắt ngay trong index.html (xem lý do ở đó).
+
 addEventListener('hashchange', openLesson);
 openLesson();

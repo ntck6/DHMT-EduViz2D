@@ -10,12 +10,11 @@
 <body class="app">
   <header class="topbar">
     <h1>EduViz2D</h1>
-    <p>Phòng thí nghiệm ảo 2D trên WebGL</p>
+    <p>Trực quan hóa cấu trúc dữ liệu và giải thuật trên CPU, GPU (WebGL 2)</p>
     <nav class="topbar-actions" aria-label="Công cụ">
       <output id="fps" class="fps">– FPS</output>
       <button id="export-png" type="button">Xuất PNG</button>
       <button id="fullscreen" type="button">Toàn màn hình</button>
-      <a href="benchmark/index.html">Benchmark</a>
     </nav>
   </header>
 
@@ -31,6 +30,20 @@
     <aside id="controls" class="controls" aria-label="Bảng điều khiển"></aside>
   </div>
 
+  <script>
+    // Quy ước chung: chuột phải dùng để kéo đổi giá trị, nên tắt menu chuột phải của trình
+    // duyệt (menu có "Kiểm tra / Inspect") trên cả trang. Đặt ngay trong index.html thay vì
+    // trong main.js: index.html luôn được tải mới, còn file .js có thể bị trình duyệt dùng
+    // lại bản cũ. Trên Windows menu mở lúc THẢ nút, nên phải chặn cả trang chứ không chỉ khung
+    // vẽ (kéo từ khung vẽ rồi thả ra ngoài). Giữ menu ở ô nhập chữ để còn dán / sao chép;
+    // F12 vẫn mở công cụ kiểm tra.
+    document.addEventListener('contextmenu', (event) => {
+      const target = event.target;
+      const typing = target.isContentEditable || target.tagName === 'TEXTAREA'
+        || (target.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'color'].includes(target.type));
+      if (!typing) event.preventDefault();
+    }, true);
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

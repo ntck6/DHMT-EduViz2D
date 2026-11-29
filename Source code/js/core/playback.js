@@ -12,6 +12,8 @@
 // Gọi playback.pause() khi mô phỏng tự kết thúc.
 //
 // Phím tắt (sự kiện bàn phím của HTML5): Space = Play/Pause, → = Step, R = Reset.
+import { isTypingTarget } from './input.js';
+
 export function createPlayback(controls, { onPlay, onReset, onStep, speed } = {}) {
   let playing = false;
   let speedValue = 1;
@@ -47,7 +49,7 @@ export function createPlayback(controls, { onPlay, onReset, onStep, speed } = {}
 
   addEventListener('keydown', (event) => {
     // Bỏ qua khi đang thao tác trên ô nhập, nút bấm, hoặc giữ Ctrl/Alt/Cmd.
-    if (event.target.closest?.('input, select, textarea, button') || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (isTypingTarget(event) || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.code === 'Space') {
       event.preventDefault(); // không cuộn trang
       if (playing) setPlaying(false);

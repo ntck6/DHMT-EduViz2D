@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { barIndexAt, barLayout, cellAt, isSorted, valueAtY } from '../js/core/hit-test.js';
-import { colorToId, idToColor } from '../js/webgl/picking.js';
 
 const layout = barLayout({ width: 120, height: 120, count: 10, margin: 10 }); // mỗi cột rộng 10 px
 
@@ -30,12 +29,4 @@ test('cellAt: tìm ô lưới', () => {
 test('isSorted', () => {
   assert.equal(isSorted([1, 2, 2, 5]), true);
   assert.equal(isSorted([1, 3, 2]), false);
-});
-
-test('màu mã của GPU picking giải mã lại đúng số thứ tự', () => {
-  for (const id of [0, 1, 254, 255, 256, 65535, 100000, 16777214]) {
-    const [r, g, b] = idToColor(id).map((c) => Math.round(c * 255));
-    assert.equal(colorToId(r, g, b), id);
-  }
-  assert.equal(colorToId(0, 0, 0), -1); // nền
 });

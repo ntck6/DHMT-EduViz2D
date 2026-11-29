@@ -1,12 +1,15 @@
 # Reference – Tài liệu tham khảo
 
-Theo `Documents/yeu-cau/REGULATION.md` mục 1.4: bản PDF của các tài liệu đã dùng trong báo cáo + đường link.
+Theo `Documents/yeu-cau/REGULATION.md` mục 1.4: bản PDF của các tài liệu đã dùng trong báo cáo + đường link. Số [n] theo `Documents/bao-cao/Tai lieu tham khao.md`.
 
 | File | Tài liệu | Link |
 |---|---|---|
-| `Loop-Blinn-2005.pdf` | [6] Loop & Blinn 2005, ACM TOG 24(3) | https://doi.org/10.1145/1073204.1073303 |
-| `Lengyel-2017.pdf` | [24] Lengyel 2017, JCGT 6(2) (giấy phép CC BY-ND 3.0) | http://jcgt.org/published/0006/02/02/ |
-| `Chlumsky-Sloup-Simecek-2018.pdf` | [22] Chlumský, Sloup, Šimeček 2018, Computer Graphics Forum 37(1); bản tác giả đăng ở trang ĐH Kỹ thuật Séc | https://doi.org/10.1111/cgf.13265 |
-| (chưa tải được) | [23] Chlumský 2015, luận văn thạc sĩ | https://dspace.cvut.cz/bitstream/handle/10467/62770/F8-DP-2015-Chlumsky-Viktor-thesis.pdf |
+| `Chhugani-et-al-2008.pdf` | [1] Chhugani et al. 2008, PVLDB 1(2) – sắp xếp trên CPU | https://doi.org/10.14778/1454159.1454171 |
+| `Satish-Harris-Garland-2009.pdf` | [2] Satish, Harris, Garland 2009, IPDPS – sắp xếp trên GPU (bản tác giả) | https://doi.org/10.1109/IPDPS.2009.5161005 |
+| **(chưa tải được)** | [3] Gowanlock, Karsin 2019, Parallel Computing 85 – sắp xếp lai CPU/GPU. **Tải qua thư viện trường trước T2 30/11** | https://doi.org/10.1016/j.parco.2019.01.004 |
+| `Gowanlock-Karsin-Fink-Wright-2019-DaMoN.pdf` | [4] DaMoN 2019 – tìm kiếm, trộn, phân hoạch lai CPU/GPU | https://doi.org/10.1145/3329785.3329926 |
+| `Gowanlock-Fink-Karsin-Wright-2021-SAC.pdf` | [5] SAC 2021 – chia việc và tranh chấp băng thông CPU/GPU | https://doi.org/10.1145/3412841.3441913 |
 
-Còn phải tải: các tài liệu còn lại trong `Documents/bao-cao/Tai lieu tham khao.md` (bài nào chỉ có link thì ghi link vào bảng này). Số [n] trong bảng theo danh mục đó. Đặt tên file theo tác giả và năm, ví dụ `Kilgard-Bolz-2012.pdf`. Người phụ trách: C (tuần 10), ai đọc bài nào thì tải luôn bài đó.
+Tài liệu nền tảng do thầy cung cấp (HTML5, OpenGL, OpenGL ES) nằm trong các thư mục con `HTML5/`, `OPENGL-…/`, `OPENGL ES-…/`.
+
+Đặt tên file theo tác giả và năm, ví dụ `Hong-Oguntebi-Olukotun-2011.pdf`.

@@ -29,7 +29,13 @@ export function fitView({ width, height, needX, needY, margin = DEFAULT_MARGIN, 
 // Phóng to một khung nhìn zoom lần quanh điểm focus (tọa độ thế giới); focus giữ
 // nguyên vị trí trên màn hình. Trả về khung nhìn có cùng các hàm như fitView().
 export function zoomView(view, zoom, focus) {
-  const anchor = view.toScreen(focus);
+  return zoomViewAt(view, zoom, focus, view.toScreen(focus));
+}
+
+// Như zoomView nhưng đặt điểm focus tại vị trí anchor (px) cho trước. Dùng để phóng
+// to tại con trỏ chuột: lấy điểm thế giới đang nằm dưới con trỏ làm focus và giữ nó
+// đúng chỗ con trỏ.
+export function zoomViewAt(view, zoom, focus, anchor) {
   const scale = view.scale * zoom;
   return {
     ...view,

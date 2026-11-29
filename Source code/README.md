@@ -1,6 +1,6 @@
 # EduViz2D – mã nguồn
 
-Ứng dụng web minh họa các tác vụ 2D tĩnh và động bằng HTML5 + WebGL (thư viện PixiJS). Viết bằng HTML, CSS và JavaScript thuần: không cần cài thư viện, không cần build.
+Ứng dụng web minh họa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đồ thị) và so sánh cách chạy trên CPU, trên GPU (WebGL 2) và lai CPU+GPU. Giao diện dùng HTML5 + PixiJS; phần GPU viết bằng WebGL 2 thuần. Viết bằng HTML, CSS và JavaScript thuần: không cần cài thư viện, không cần build.
 
 ## Chạy thử
 Không mở `index.html` bằng cách nhấp đúp, vì lệnh `import` không chạy trên `file://`. Dùng một trong hai cách:
@@ -9,22 +9,25 @@ Không mở `index.html` bằng cách nhấp đúp, vì lệnh `import` không c
 - **Python:** chạy lệnh sau trong thư mục này rồi mở http://localhost:5173
 
 ```bash
-python -m http.server 5173
+python serve.py
 ```
+
+`serve.py` giống `python -m http.server` nhưng báo trình duyệt không giữ bản cũ của file, nên sửa code xong chỉ cần F5. Nếu thấy trang vẫn chạy code cũ (ví dụ sửa rồi mà không đổi gì), nhấn **Ctrl+F5** một lần.
 
 Thêm `?dev` vào địa chỉ (ví dụ `http://localhost:5173/?dev#template`) để thấy **Bài mẫu** trong menu.
 
-Kiểm tra công thức (cần Node.js), chạy trong thư mục này:
+Kiểm tra thuật toán (cần Node.js), chạy trong thư mục này:
 
 ```bash
 npm test
 ```
 
-`package.json` chỉ khai báo ES modules và hai lệnh tắt (`npm start` chạy máy chủ Python ở trên, `npm test` chạy `node --test`); không có thư viện nào phải cài.
+`package.json` chỉ khai báo ES modules và hai lệnh tắt (`npm start` chạy `python serve.py`, `npm test` chạy `node --test`); không có thư viện nào phải cài.
 
 ## Cấu trúc thư mục
 ```
 package.json            Khai báo ES modules, lệnh npm start / npm test
+serve.py                Máy chủ tĩnh khi phát triển (không cho trình duyệt giữ file cũ)
 index.html              Trang chính: menu, khung vẽ, bảng điều khiển
 css/style.css
 lib/pixi.min.js         PixiJS 8.22.0, tải sẵn để chạy offline
@@ -37,7 +40,9 @@ js/
     playback.js           Nhóm nút Play / Pause / Reset / Step + thanh tốc độ
     view.js               Đổi tọa độ thế giới ↔ điểm ảnh (fitView)
     draw.js               Vẽ hệ trục, mũi tên, nhãn chữ
-    drag.js               Kéo-thả đối tượng
+    drag.js               Kéo-thả đối tượng (sáng lên khi rê chuột tới, Esc để hủy lần kéo)
+    input.js              Phím tắt chung (Esc, Delete, giữ Shift) và lăn chuột trên khung vẽ
+    interaction.js        Tính toán cho thao tác chung: chọn, bấm đúp, hệ số phóng khi lăn chuột, cạnh gần con trỏ
     theme.js              Màu và kiểu chữ dùng chung
     placeholder.js        Màn hình tạm cho bài chưa làm
     gl-layer.js           Lớp WebGL thuần nằm dưới canvas PixiJS
@@ -45,24 +50,18 @@ js/
     export.js             Xuất PNG / tải file
     stage.js, fps.js      Khởi tạo PixiJS, đếm FPS
   webgl/                WebGL 2 thuần do nhóm tự viết (không qua thư viện)
-    loop-blinn.js         PHƯƠNG PHÁP CẢI TIẾN: vẽ đường cong Bézier bậc 2 theo Loop & Blinn 2005
-    curve-math.js         Toán cho Loop & Blinn: (u, v), parabol → Bézier, khoảng cách tới đường cong
-    polyline.js           Mốc so sánh: vẽ đường cong bằng N đoạn thẳng
     gl-utils.js           Context, biên dịch shader, program, buffer, đếm lệnh vẽ
     matrix.js             Ma trận 3×3: chiếu, dời, xoay, co giãn, nghịch đảo
-    triangulate.js        Chia đa giác thành tam giác (ear clipping)
     instanced-rects.js    Vẽ N hình chữ nhật bằng 1 lệnh drawArraysInstanced
-    picking.js            Chọn đối tượng bằng GPU (framebuffer + readPixels)
-  cs/                   Bài Tin học: sorting.js, astar.js (B), graph.js (A)
-  physics/              Bài Vật lý: projectile.js, oscillator.js, waves.js (C)
-  tech/                 Bài kỹ thuật: pipeline.js (Pipeline WebGL từng bước)
+  cs/                   Giao diện 3 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm hàng loạt), graph.js (Đồ thị, có chế độ lưới)
+  dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH_DSA.md mục 2
   _template/            Bài mẫu để sao chép
-benchmark/              Trang đo hiệu năng Canvas 2D / PixiJS / WebGL thuần cho Ch.4
+benchmark/env.js        Ghi tên GPU, trình duyệt, kích thước khung vẽ vào mỗi lần đo
 tests/                  Kiểm tra bằng node --test
 ```
 
 ## Viết một bài học
-Mỗi bài là một file xuất hàm `mount`. File khung của từng bài **đã có sẵn** trong `js/cs/` và `js/physics/`, phần đầu file ghi việc cần làm và gợi ý cách chia file.
+Mỗi bài là một file xuất hàm `mount`. File khung của từng bài **đã có sẵn** trong `js/cs/`, phần đầu file ghi việc cần làm và gợi ý cách chia file.
 
 ```js
 export function mount({ root, app, controls, width, height, createGLLayer }) {
@@ -82,48 +81,49 @@ export function mount({ root, app, controls, width, height, createGLLayer }) {
 **Các bước:**
 1. Mở file bài của mình, xóa lời gọi `showPlaceholder(...)`.
 2. Xem `js/_template/lesson-template.js` (mở trang với `?dev#template`) để biết cách dùng từng helper.
-3. Tách phần tính toán (thuật toán, công thức vật lý) sang file riêng **không import PixiJS**, ví dụ `physics/projectile-model.js`, rồi viết test trong `tests/` như `tests/projectile-model.test.mjs`.
+3. Tách phần thuật toán sang file riêng **không import PixiJS**, đặt trong `js/dsa/` (ví dụ `dsa/cpu/sort.js`), rồi viết test trong `tests/` (chạy bằng `npm test`).
 4. Khi bài chạy được, đổi `status: 'todo'` thành `status: 'done'` trong `js/lessons.js`.
 
 **Quy ước:**
 - Import PixiJS qua `../pixi.js`, không import thẳng từ `lib/`.
 - Màu lấy từ `core/theme.js`.
 - Comment viết tiếng Việt, ngắn, giải thích *vì sao*.
-- Tách lớp vẽ tĩnh (hệ trục, lưới) và lớp động (vật chuyển động): mỗi khung hình chỉ vẽ lại lớp động.
+- Tách lớp vẽ tĩnh (hệ trục, lưới) và lớp động (cột đang so sánh, ô đang duyệt): mỗi khung hình chỉ vẽ lại lớp động.
 - Nhiều nhãn chữ thì dùng `BitmapText` thay cho `Text`.
 
 ## Helper dùng chung (tóm tắt)
 | Helper | Dùng khi | Ví dụ |
 |---|---|---|
-| `controls.slider({ label, min, max, step, value, unit, onInput })` | Tham số số | Vận tốc, số phần tử |
-| `controls.select(label, options, value, onChange)` | Chọn một trong nhiều | Thuật toán, integrator |
+| `controls.slider({ label, min, max, step, value, unit, onInput, onChange })` | Tham số số. `onInput` chạy liên tục khi kéo; `onChange` chạy một lần khi thả tay (dùng cho việc gây giật nếu làm liên tục, như co giãn lại hệ trục). Trả về hàm đặt lại giá trị | Số phần tử, số khối k |
+| `controls.select(label, options, value, onChange)` | Chọn một trong nhiều | Thuật toán, cách chạy CPU / GPU / Lai |
 | `controls.checkbox(label, checked, onChange)` | Bật/tắt | Hiện vector |
-| `controls.readout(label)` → hàm `set(text)` | Hiện kết quả | `T = 2.89 s` |
+| `controls.readout(label)` → hàm `set(text)` | Hiện kết quả | `Thời gian = 12.4 ms` |
 | `createPlayback(controls, { onPlay, onReset, onStep, speed })` | Bài có chuyển động | `if (playback.playing) ...` |
 | `fitView({ width, height, needX, needY })` | Vẽ theo đơn vị thật, tỉ lệ x:y bằng nhau | `view.toScreen({ x, y })`, `view.toWorld(pos)` |
-| `drawAxes(graphics, labelLayer, view, { xLabel, yLabel })` | Hệ trục có lưới | Ném xiên |
-| `drawArrow(graphics, from, dx, dy, color)` | Vector | Vận tốc |
-| `makeDraggable(target, { onDrag })` | Kéo-thả | Node đồ thị, nguồn sóng |
+| `drawAxes(graphics, labelLayer, view, { xLabel, yLabel })` | Hệ trục có lưới | Biểu đồ thời gian theo n |
+| `drawArrow(graphics, from, dx, dy, color)` | Mũi tên | Cạnh có hướng của đồ thị |
+| `makeDraggable(target, { onStart, onDrag, onCancel })` | Kéo-thả; `onCancel` khi người dùng nhấn Esc lúc đang kéo | Node đồ thị |
+| `createSelection(onChange)` | Đối tượng đang chọn (`id`, `set`, `clear`) | Đỉnh đang chọn |
+| `createDoubleTap()` | Bấm đúp / chạm đúp (gọi trong `pointerdown`) | Thêm node |
+| `listenShortcuts(controls, { onEscape, onDelete, onShift })` | Esc bỏ chọn, Delete xóa, giữ Shift | Xóa node đang chọn |
+| `listenWheel(host, controls, (factor, pos) => …)` + `zoomViewAt(base, zoom, focus, anchor)` | Lăn chuột để phóng to tại con trỏ | Đồ thị lớn |
 
-Shader GLSL qua PixiJS Filter: xem `js/physics/waves.js`, đã nối sẵn và truyền thời gian `uTime` mỗi khung hình.
+**Quy ước thao tác chung** (mọi bài làm giống nhau để người học chỉ học một lần): bấm để chọn · **chuột trái** kéo để di chuyển · **chuột phải** kéo lên / xuống để đổi giá trị (`dragAction`; menu chuột phải đã tắt chung cho mọi bài ngay trong `index.html`; `makeDraggable` chỉ kéo bằng chuột trái; màn hình cảm ứng chọn chế độ ở bảng điều khiển) · bấm đúp chỗ trống để thêm · Delete (và một nút "Xóa" cho máy cảm ứng) để xóa · Esc để bỏ chọn hoặc hủy lúc đang kéo · lăn chuột để phóng to tại con trỏ · Space / → / R cho Play / Step / Reset. Mẫu: `js/cs/sorting.js` (chuột trái / chuột phải), `js/_template/lesson-template.js` (kéo-thả, Play/Pause).
 
 ## WebGL thuần
 Bài muốn vẽ bằng WebGL tự viết thì gọi `createGLLayer()` trong `mount`, rồi dùng các hàm ở `js/webgl/`. PixiJS vẫn vẽ chữ và tay nắm kéo-thả đè lên trên.
 
-- Mẫu đơn giản: `js/cs/sorting.js` (vẽ cột bằng `instanced-rects.js`; kéo-thả cột bằng `core/hit-test.js`).
-- Mẫu đầy đủ: `js/tech/pipeline.js` (VBO, index buffer, VAO, uniform, ma trận, ear clipping, instancing, GPU picking).
+- Mẫu: `js/cs/sorting.js` (vẽ cột bằng `instanced-rects.js`; kéo-thả cột bằng `core/hit-test.js`).
+- Sắp xếp trên GPU (sẽ thêm): dữ liệu nằm trong texture, mỗi bước của bitonic sort là một lượt vẽ vào framebuffer, đọc kết quả về bằng `readPixels`.
 
-**Tương tác với phần tử vẽ bằng WebGL thuần:** đặt `root.eventMode = 'static'` và `root.hitArea = app.screen`, rồi nghe `pointerdown` / `globalpointermove` / `pointerup` trên `root` (xem `sorting.js`). Phần tử xếp đều thì tính chỉ số bằng `core/hit-test.js`; hình bất kỳ thì dùng `webgl/picking.js`.
+**Tương tác với phần tử vẽ bằng WebGL thuần:** đặt `root.eventMode = 'static'` và `root.hitArea = app.screen`, rồi nghe `pointerdown` / `globalpointermove` / `pointerup` trên `root` (xem `sorting.js`). Phần tử xếp đều thì tính chỉ số bằng `core/hit-test.js`.
 
 Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG** và **Toàn màn hình**.
 
-## Thử nghiệm cho Ch.4
-- **Thử nghiệm chính (f) – Loop & Blinn:** mở `benchmark/curve.html`, bấm **Chạy thử nghiệm**, xong bấm **Tải CSV**. Trang đo sai số hình học, độ phủ, số đỉnh và thời gian vẽ của Loop & Blinn so với 120 và 30 đoạn thẳng, ở 4 mức phóng to.
-- **Thử nghiệm (a) – hiệu năng render:** mở `benchmark/index.html` (hoặc bấm **Benchmark** trên thanh tiêu đề), chọn cách vẽ và số đối tượng, bấm **Bắt đầu đo**, xong bấm **Tải CSV**.
-- **Thử nghiệm (d) – instancing:** bài *Pipeline WebGL từng bước*, bước instancing, đọc thời gian CPU của 1 lệnh vẽ so với N lệnh.
-- **Chưa có công cụ:** (b) tích phân số – bài Con lắc (C); (c) Dijkstra / A* – bài A* (B); (e) GPU so với CPU – bài Giao thoa sóng (C); (g) chọn đối tượng – tùy chọn (B). Bộ kịch bản của từng thử nghiệm: `Documents/bao-cao/Ch4. Cai dat va thu nghiem.md`, Bảng 4.4.
+## Đo cho Ch.4
+Kế hoạch đo nằm ở `Documents/ke-hoach/KE_HOACH_DSA.md`, mục 2 (ngày CN 6/12): ba cách sắp xếp với n = 2¹⁰ … 2²², tách thời gian sắp xếp, chép CPU↔GPU và trộn; chọn số khối k; đo tìm kiếm hàng loạt. Mỗi CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.
 
-Khi đo phải để cửa sổ hiện trên màn hình và đóng các tab khác. Mỗi CSV có ghi tên GPU; máy có 2 GPU thì kiểm tra cột này.
+Khi đo phải để cửa sổ hiện trên màn hình và đóng các tab khác. Máy có 2 GPU thì kiểm tra cột tên GPU.
 
 ## Trước khi nộp
 Bài mẫu chỉ hiện khi có `?dev` nên không cần xóa. Chép thư mục này sang máy khác, tắt mạng, chạy bằng Live Server và kiểm tra mọi bài.

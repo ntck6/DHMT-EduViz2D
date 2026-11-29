@@ -1,5 +1,5 @@
 // Các bước dùng WebGL thuần, không qua thư viện. Mỗi hàm ứng với một bước của
-// pipeline trình bày ở Ch.3: lấy context → biên dịch shader → liên kết program →
+// pipeline WebGL 2: lấy context → biên dịch shader → liên kết program →
 // tạo buffer → gán kích thước vùng vẽ.
 
 export function getWebGL2(canvas, options = {}) {
@@ -66,7 +66,7 @@ export function resizeToDisplay(gl, cssWidth, cssHeight, pixelRatio = window.dev
   gl.viewport(0, 0, width, height);
 }
 
-// Đếm số lệnh vẽ gửi tới GPU mỗi khung hình (dùng cho bài pipeline và benchmark).
+// Đếm số lệnh vẽ gửi tới GPU mỗi khung hình (dùng khi đo hiệu năng).
 // Bọc các hàm vẽ của context; gọi counter.reset() đầu mỗi khung hình.
 export function countDrawCalls(gl) {
   const counter = { calls: 0, reset() { this.calls = 0; } };

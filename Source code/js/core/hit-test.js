@@ -1,6 +1,6 @@
 // Chọn đối tượng bằng tính toán: từ vị trí chuột suy ra phần tử nào đang được trỏ tới.
 // Dùng khi các phần tử xếp đều (cột, ô lưới) nên tính thẳng được, không cần GPU.
-// (Đối tượng có hình bất kỳ thì dùng webgl/picking.js.) Không dùng DOM nên kiểm tra
+// Không dùng DOM nên kiểm tra
 // được bằng node --test.
 
 // Bố cục N cột trong khung vẽ, cách mép margin điểm ảnh.
