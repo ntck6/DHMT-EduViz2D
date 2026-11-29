@@ -45,7 +45,7 @@ Làm lại ngày 28/11/2026 sau khi chuyển sang DSA. Kế hoạch và timeline
 | Doc (.doc + .pdf) | ❌ | Ghép Word sau khi đủ 5 chương |
 | BTLopNha | ❌ | **Chưa có đề**, cần hỏi thầy |
 | Slide (.ppt + .pdf) | ❌ | Làm 9/12 |
-| Reference | 🟡 | Có [1], [2], [4], [5]; thiếu [3] |
+| Reference | 🟡 | Có [1], [2], [4], [5]; thiếu [3] (B tải), [8] (A tải); [9] không cần PDF |
 | Data | ❌ | CSV đo 6/12 |
 | Source code | 🟡 | Khung app, lớp WebGL 2, 24 kiểm thử; chưa có thuật toán |
 | Video clip | ❌ | Quay 9/12 |

@@ -22,7 +22,7 @@ Lệnh mở đầu gợi ý:
 
 - Đề tài chính thức (giữ nguyên tên): *Xây dựng ứng dụng 2D (tĩnh và động) dựa vào HTML5 + WebGL hỗ trợ giáo dục* (`Documents/yeu-cau/PROJECT_NAME.md`).
 - Nội dung: **DSA**, so sánh chạy trên CPU, GPU (WebGL 2) và lai CPU+GPU. 3 bài: Sắp xếp ★ (kèm scan) → Tìm kiếm hàng loạt → Đồ thị (BFS, DFS, Dijkstra, A*; BFS lưới trên GPU). Chia việc theo tầng: **A = CPU (trưởng nhóm), B = CPU+GPU, C = GPU** (KE_HOACH_DSA.md mục 2).
-- Chương 2: 3 bài báo [1] Chhugani 2008 (CPU), [2] Satish 2009 (GPU), [3] Gowanlock & Karsin 2019 (lai) + [4] DaMoN 2019, [5] SAC 2021. Chương 3 cài đặt cách lai [3].
+- Chương 2: 3 bài báo [1] Chhugani 2008 (CPU), [2] Satish 2009 (GPU), [3] Gowanlock & Karsin 2019 (lai) + [4] DaMoN 2019 (cũng là cơ sở bài Tìm kiếm), [5] SAC 2021. [8] Harish & Narayanan 2007 cho bài Đồ thị trên GPU; [9] Hong 2011 chỉ ở Ch5. Chương 3 cài đặt cách lai [3]. Bài Đồ thị không làm bản lai (chốt 30/11). Ch4 kiểm 4 giả thuyết G1–G4. Danh sách chốt: `Documents/bao-cao/Tai lieu tham khao.md`.
 - **Hạn:** bài báo T2 30/11/2026; nộp T5 10/12/2026. Timeline chi tiết: `Documents/ke-hoach/KE_HOACH_DSA.md`.
 - Báo cáo mẫu người dùng thích: *[DA-1.1] GeminiGPT* (Ch1–2 có Input/Output dạng công thức, ba hướng tiếp cận, mỗi công trình có quy trình – kết quả có nguồn – hạn chế, bảng tổng hợp công đoạn).
 

@@ -33,7 +33,7 @@ Ba vấn đề dẫn đến đề tài:
 **Mục tiêu ứng dụng:** Sắp xếp mảng A theo thứ tự không giảm bằng một trong ba cách, và đo thời gian từng công đoạn.
 
 - **Đầu vào:** I = (A, n, k, m)
-  - A = (a₁, …, aₙ): mảng số thực 32 bit
+  - A = (a₁, …, aₙ): mảng số thực 32 bit (phần đo); phần minh họa từng bước dùng số nguyên 3–100 cho dễ đọc và để Counting, Radix sort chạy được
   - n: số phần tử
   - k: số khối (chỉ dùng cho cách lai)
   - m ∈ {CPU, GPU, Lai}: cách chạy

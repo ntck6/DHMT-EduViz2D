@@ -12,7 +12,7 @@ Phạm vi: chỉ cấu trúc dữ liệu và giải thuật (DSA). Khía cạnh 
 |---|---|---|---|---|
 | **1. Sắp xếp** ★ | Chọn thuật toán (9 thuật toán, bảng dưới), n và phân bố dữ liệu, bấm chạy; xem từng bước (cột khi n nhỏ, ảnh 1024×1024 khi n = 2²⁰); xem thời gian từng công đoạn | Cả 9 thuật toán | Bitonic sort, Odd-even (bản song song của Bubble), Counting sort; tổng tiền tố Hillis–Steele (để giải thích radix sort của [2]) | GPU xếp từng khối, CPU trộn k nhánh bằng heap → **cài đặt ở Ch3** theo [3] |
 | **2. Tìm kiếm hàng loạt** | Lấy mảng đã sắp xếp ở bài 1, sinh nhiều truy vấn; chọn thuật toán (6 thuật toán, bảng dưới); xem các ô mỗi lần tìm đi qua, đếm số bước | Cả 6 thuật toán | Nhị phân, nội suy, tuần tự; mỗi điểm ảnh là một truy vấn | Chia tỉ lệ f truy vấn cho GPU, phần còn lại cho CPU, theo [4] |
-| **3. Đồ thị** | Vẽ đồ thị (bấm đúp thêm đỉnh, kéo nối cạnh) hoặc vẽ tường trên lưới; chọn thuật toán (8 thuật toán, bảng dưới); chạy từng bước, xem cấu trúc dữ liệu đang dùng | Cả 8 thuật toán | BFS trên lưới (mỗi lượt vẽ lan một tầng: mỗi ô lấy min của 4 ô kề + 1, không cần phép cộng nguyên tử); Bellman–Ford trên lưới có trọng số; Floyd–Warshall | So CPU với GPU trên cùng lưới; nếu kịp: BFS lai (sóng nhỏ chạy CPU, sóng lớn chuyển GPU) |
+| **3. Đồ thị** | Vẽ đồ thị (bấm đúp thêm đỉnh, kéo nối cạnh) hoặc vẽ tường trên lưới; chọn thuật toán (8 thuật toán, bảng dưới); chạy từng bước, xem cấu trúc dữ liệu đang dùng | Cả 8 thuật toán | BFS trên lưới (mỗi lượt vẽ lan một tầng: mỗi ô lấy min của 4 ô kề + 1, không cần phép cộng nguyên tử); Bellman–Ford trên lưới có trọng số; Floyd–Warshall | So CPU với GPU trên cùng lưới (không làm bản lai – để Ch5 [9]) |
 
 ### 9 thuật toán sắp xếp (xếp theo độ phức tạp trung bình, nhỏ → lớn)
 
@@ -69,7 +69,11 @@ Hai ý để trình bày: (1) bảng băm nhanh nhất nhưng không trả lời
 | CPU | [1] J. Chhugani et al. *Efficient implementation of sorting on multi-core SIMD CPU architecture*. PVLDB 1(2): 1313–1324, 2008 | **A** – mục 2.2 |
 | GPU | [2] N. Satish, M. Harris, M. Garland. *Designing efficient sorting algorithms for manycore GPUs*. IPDPS 2009 | **C** – mục 2.3 |
 | CPU+GPU ★ | [3] M. Gowanlock, B. Karsin. *A hybrid CPU/GPU approach for optimizing sorting throughput*. Parallel Computing 85: 45–55, 2019 | **B** – mục 2.4 |
-| CPU+GPU (bổ trợ) | [4] Gowanlock, Karsin, Fink, Wright. DaMoN 2019 · [5] Gowanlock, Fink, Karsin, Wright. SAC 2021 | **B** |
+| CPU+GPU (bổ trợ) | [4] Gowanlock, Karsin, Fink, Wright. DaMoN 2019 (cũng là cơ sở bài 2 Tìm kiếm) · [5] Gowanlock, Fink, Karsin, Wright. SAC 2021 | **B** |
+| GPU – bài 3 Đồ thị | [8] P. Harish, P. J. Narayanan. *Accelerating large graph algorithms on the GPU using CUDA*. HiPC 2007, LNCS 4873: 197–208 | **C** – dùng ở Ch3 3.7, Ch4 4.7 (không viết mục riêng ở Ch2) |
+| Hướng phát triển | [9] S. Hong, T. Oguntebi, K. Olukotun. *Efficient parallel graph exploration on multi-core CPU and GPU*. PACT 2011 | Chỉ trích ở Ch5 |
+
+**Chốt 30/11/2026 (bản đầy đủ, kèm "dùng ở chương nào"):** `Documents/bao-cao/Tai lieu tham khao.md`. Nguyên tắc: bài 1 Sắp xếp là trọng tâm (đủ CPU / GPU / lai); bài 2, bài 3 là phần mở rộng, mỗi bài một bài báo làm cơ sở; bài nào không gắn với phương pháp ở Ch3 hay thí nghiệm ở Ch4 thì không đưa vào. Ch4 kiểm 4 giả thuyết G1–G4 lấy từ [1]–[4].
 
 A (trưởng nhóm) viết thêm Ch2 mục 2.1 (bản đồ công trình), 2.5, 2.6 (tổng hợp, so sánh) và gộp cả chương.
 
@@ -83,7 +87,7 @@ PDF ở `Reference/`; **[3] còn thiếu toàn văn** (B tải qua thư viện t
 |---|---|---|---|
 | Bài 1 Sắp xếp | **Cả 9 thuật toán**, mỗi thuật toán có bản chạy nhanh (để đo) và bản generator từng bước (để minh họa); heap; trộn k nhánh | **Sắp xếp lai**: chia k khối, gọi GPU của C, trộn bằng hàm của A; đo T_sắp xếp, T_chép, T_trộn | Bitonic sort WebGL 2 (tải lên texture → các lượt vẽ → `readPixels`); Odd-even; Counting sort (nếu còn thời gian); scan Hillis–Steele; hiện mảng 2²⁰ thành ảnh |
 | Bài 2 Tìm kiếm | **Cả 6 thuật toán**, mỗi thuật toán có bản chạy hàng loạt (để đo) và bản generator từng bước (để minh họa) | **Tìm kiếm lai** chia tỉ lệ f (dùng tìm nhị phân) | Tìm nhị phân (bắt buộc), nội suy, tuần tự trong shader, mỗi điểm ảnh một truy vấn |
-| Bài 3 Đồ thị | **Cả 8 thuật toán** (bản chạy nhanh + generator từng bước); nối bài Đồ thị | So CPU với GPU trên cùng lưới (BFS, Bellman–Ford); BFS lai nếu kịp | BFS và Bellman–Ford trên lưới bằng shader (lan sóng); Floyd–Warshall nếu kịp |
+| Bài 3 Đồ thị | **Cả 8 thuật toán** (bản chạy nhanh + generator từng bước); nối bài Đồ thị | So CPU với GPU trên cùng lưới (BFS, Bellman–Ford) | BFS và Bellman–Ford trên lưới bằng shader (lan sóng); Floyd–Warshall nếu kịp |
 | Dùng chung | Khung bài học: mã giả, bộ đếm phép toán, tua lại; ghép 3 bài | Trang đo, xuất CSV (kèm `benchmark/env.js`); **chạy song song 2–3 khung** CPU / GPU / Lai | Kiểm tra WebGL 2 trên 2 máy (texture số thực, kích thước tối đa) |
 | Kiểm thử | Test `node --test` cho mọi hàm CPU | Test bản lai so với bản CPU của A | So kết quả GPU với hàm CPU của A trên nhiều n, nhiều phân bố |
 | Báo cáo | Ch1; Ch2 mục 2.1, 2.2, 2.5, 2.6; Ch3 phần CPU; Ch4 số đo CPU; Ch5; ghép Doc | Ch2 mục 2.4; **Ch3 phần lai ★**; Ch4 phần lai, chọn k | Ch2 mục 2.3; Ch3 phần GPU; Ch4 số đo GPU |
@@ -101,7 +105,8 @@ js/dsa/cpu/     (A)  sort.js       ✅ countingSort, radixSort, mergeSort, heapS
                                    → yield { t: 'cmp'|'swap'|'write'|'pivot'|'range'|'sorted'|'read'|'phase',
                                              i, j, v, lo, hi, line, via, names, msg }
                      heap.js       ✅ createMinHeap(compare) → { push, pop, peek, size, clear }
-                     merge.js      ✅ kWayMerge(blocks: Float32Array[]) → Float32Array (ổn định, O(N log k))
+                     merge.js      ✅ kWayMerge(blocks: Float32Array[]) → Float32Array (ổn định, O(N log k), một lượt)
+                                   ✅ pairwiseMerge(blocks) → cùng kết quả, trộn từng cặp ⌈log₂k⌉ lượt (mốc cho G1)
                                    ✅ splitBlocks(a, k) → k khối gần bằng nhau (view, không chép)
                      search.js     binarySearch, interpolationSearch, exponentialSearch, jumpSearch, linearSearch:
                                    (sorted, queries) → Int32Array (vị trí phần tử lớn nhất ≤ truy vấn, -1 nếu không có)
@@ -116,12 +121,14 @@ js/dsa/gpu/     (C)  sort.js       createGpuSorter(gl, { method: 'bitonic'|'odd-
                                    → { sort(a) → { result, times: { upload, sort, download } } }
                      search.js     createGpuSearch(gl, { method: 'binary'|'interpolation'|'linear' })
                                    → { search(sorted, queries) → { result, times } }
-                     grid.js       createGridPaths(gl, { method: 'bfs'|'bellman-ford' }) → { run(walls, costs, start) → { dist, passes, times } }
+                     grid.js       createGridPaths(gl, { method: 'bfs'|'bellman-ford', cols, rows }) → { run(walls, costs, start) → { dist, passes, times } }
                      floyd.js      createGpuFloyd(gl) → { run(matrix, n) → { dist, times } }
                      scan.js       createGpuScan(gl) → { scan(a) → { result, times } }
-js/dsa/hybrid/  (B)  sort.js       hybridSort(a, { k, gpuSorter }) → { result, times: { gpuSort, copy, merge } }
+js/dsa/hybrid/  (B)  sort.js       hybridSort(a, { k, gpuSorter, merge: 'kway'|'pairwise' }) → { result, times: { gpuSort, copy, merge } }
                      search.js     hybridSearch(sorted, queries, { f, gpuSearch }) → { result, times }
 ```
+
+**File khung:** A đã tạo sẵn mọi file `js/dsa/gpu/*` và `js/dsa/hybrid/*` (30/11) đúng các tên hàm trên, mỗi file có `READY = false` và ném lỗi "chưa làm". B, C thay phần thân, giữ nguyên tên, đặt `READY = true`. Mỗi đối tượng GPU có thêm `destroy()` để giải phóng texture. `tests/interface.test.mjs` kiểm tra tên hàm không bị đổi.
 
 Quy ước: dữ liệu là `Float32Array`; mảng có n = 2ᵏ (bitonic cần lũy thừa của 2, phần thiếu đệm +∞); thời gian đo bằng `performance.now()` sau `gl.finish()`.
 
@@ -137,7 +144,7 @@ Quy ước: dữ liệu là `Float32Array`; mảng có n = 2ᵏ (bitonic cần l
 | T4 2/12 | Counting, Radix, Shell, Bitonic + test; bản generator từng bước của cả 9; `binarySearch` (B cần) | Test bản lai so với `mergeSort` của A; khung chạy song song 2–3 khung | Bitonic và Odd-even xếp đúng mọi n = 2ᵏ, so với hàm CPU của A |
 | T5 3/12 | 5 thuật toán tìm kiếm còn lại + bản từng bước + test; đồ thị: BFS, DFS, tô-pô, Dijkstra + test | **`hybrid/sort.js` dùng GPU thật của C** + test | `gpu/search.js` (nhị phân, nội suy, tuần tự); mảng 2²⁰ hiện thành ảnh |
 | T6 4/12 | Đồ thị: A*, Prim, Bellman–Ford, Floyd–Warshall + test; khung bài học: mã giả, bộ đếm, tua lại | `hybrid/search.js`; bài Tìm kiếm (chọn 1 trong 6) | `grid.js` (BFS, Bellman–Ford); `scan.js` |
-| T7 5/12 | Bài Sắp xếp (chọn 1 trong 9) và bài Đồ thị (chọn 1 trong 8) trên web; ghép 3 bài; **dừng thêm tính năng cuối ngày** | So CPU / GPU trên lưới; BFS lai nếu kịp; nối số đo vào giao diện | `floyd.js`, Counting sort GPU nếu kịp; thử trên máy thứ 2 |
+| T7 5/12 | Bài Sắp xếp (chọn 1 trong 9) và bài Đồ thị (chọn 1 trong 8) trên web; ghép 3 bài; **dừng thêm tính năng cuối ngày** | So CPU / GPU trên lưới; nối số đo vào giao diện | `floyd.js`, Counting sort GPU nếu kịp; thử trên máy thứ 2 |
 | CN 6/12 | Đo CPU: 9 thuật toán sắp xếp theo n và phân bố (ngẫu nhiên, gần có thứ tự, đảo ngược, nhiều số trùng); 6 thuật toán tìm kiếm theo n, số truy vấn, phân bố đều / lệch; 8 thuật toán đồ thị theo V, E (số ô duyệt, thời gian) | Đo lai, quét k; đồ thị lưới CPU so với GPU; gom CSV vào `Data/` | Đo GPU (tách thời gian tải lên / xếp / đọc về) |
 | T2 7 – T3 8/12 | Ch3, Ch4 phần CPU; Ch5; ghép Doc | Ch3 phần lai ★; Ch4 phần lai | Ch3, Ch4 phần GPU |
 | T4 9/12 | Khung slide, slide phần CPU; Personal Information | BTLopNha; slide phần lai | Video demo; slide phần GPU |
@@ -145,7 +152,7 @@ Quy ước: dữ liệu là `Float32Array`; mảng có n = 2ᵏ (bitonic cần l
 
 **Phụ thuộc cần để ý:** B cần `merge.js` của A (T3 1/12) và `gpu/sort.js` của C (T4 2/12) trước khi làm bản lai thật T5 3/12. Trước đó B dùng bản tạm đúng giao diện để không bị chặn.
 
-**Nếu trễ, cắt theo thứ tự:** (1) Counting sort trên GPU → (2) Floyd–Warshall trên GPU → (3) BFS lai → (4) nội suy và tuần tự trên GPU → (5) scan trên GPU → (6) tìm kiếm lai. Không cắt: 9 thuật toán sắp xếp, 6 thuật toán tìm kiếm, 8 thuật toán đồ thị trên CPU; Bitonic, nhị phân, BFS lưới trên GPU; Sắp xếp lai.
+**Nếu trễ, cắt theo thứ tự:** (1) Counting sort trên GPU → (2) Floyd–Warshall trên GPU → (3) nội suy và tuần tự trên GPU → (4) scan trên GPU → (5) tìm kiếm lai. (BFS lai đã bỏ khỏi phạm vi ngày 30/11 – chỉ nêu ở Ch5.) Không cắt: 9 thuật toán sắp xếp, 6 thuật toán tìm kiếm, 8 thuật toán đồ thị trên CPU; Bitonic, nhị phân, BFS lưới trên GPU; Sắp xếp lai.
 
 **Khối lượng của A** (9 + 6 + 8 = 23 thuật toán, khung bài học, ghép) là lớn nhất nhóm. Nếu cuối T5 3/12 chưa xong BFS, DFS, tô-pô, Dijkstra thì chuyển phần CPU của bài Đồ thị sang B.
 
@@ -154,7 +161,7 @@ Quy ước: dữ liệu là `Float32Array`; mảng có n = 2ᵏ (bitonic cần l
 ## 4. Cấu trúc báo cáo
 
 1. **Giới thiệu** – sắp xếp, tìm kiếm, đồ thị trên dữ liệu lớn; CPU, GPU và lai; Input/Output.
-2. **Các công trình liên quan** – [1], [2], [3] + [4], [5]; bảng so sánh.
+2. **Các công trình liên quan** – [1], [2], [3] + [4], [5]; bảng so sánh. ([8] dùng ở Ch3, Ch4; [9] chỉ ở Ch5.)
 3. **Phương pháp** – 3 bài; trọng tâm sắp xếp lai theo [3] trên WebGL 2.
 4. **Cài đặt và thử nghiệm** – đúng/sai; thời gian theo n; phần thời gian chép CPU↔GPU; chọn k; tìm kiếm; BFS lưới CPU so với GPU.
-5. **Kết luận và hướng phát triển** – WebGPU compute, radix sort trên GPU, BFS lai trên đồ thị tổng quát (Hong et al., PACT 2011).
+5. **Kết luận và hướng phát triển** – trả lời G1–G4; WebGPU compute, radix sort trên GPU, BFS lai theo [9].
