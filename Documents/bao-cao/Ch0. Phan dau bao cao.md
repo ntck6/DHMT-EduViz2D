@@ -1,6 +1,6 @@
 # Phần đầu báo cáo
 
-> Phần đứng trước Chương 1 khi ghép file Word. Ô trong ngoặc vuông điền khi có thông tin.
+> Phần đứng trước Chương 1 khi ghép file Word. Ô trong ngoặc vuông điền khi có thông tin. Dọn lại tối 01/12/2026 theo hướng **vẽ lai CPU+GPU (Stardust)**.
 
 ## Bìa
 
@@ -14,9 +14,9 @@ Nhóm: [tên nhóm] – Lớp K2024-CLC
 
 | Họ và tên | MSSV | Vai trò |
 |---|---|---|
-| [A] | [MSSV] | Nhóm trưởng |
-| [B] | [MSSV] | Thành viên |
-| [C] | [MSSV] | Thành viên |
+| [A] | [MSSV] | Nhóm trưởng – thuật toán, phần CPU của bộ vẽ |
+| [B] | [MSSV] | Thành viên – chia, ghép, đo |
+| [C] | [MSSV] | Thành viên – phần GPU của bộ vẽ |
 
 Giảng viên hướng dẫn: [họ tên]
 
@@ -24,9 +24,9 @@ Giảng viên hướng dẫn: [họ tên]
 
 ## Tóm tắt
 
-Báo cáo nghiên cứu cách chia việc giữa CPU và GPU cho các giải thuật cơ bản, chạy ngay trong trình duyệt bằng HTML5 và WebGL 2. Ba hướng sắp xếp mảng lớn được khảo sát qua ba công trình tiêu biểu: merge sort trên CPU nhiều nhân có SIMD (Chhugani et al., 2008), radix sort và merge sort trên GPU (Satish et al., 2009), và sắp xếp lai CPU/GPU (Gowanlock và Karsin, 2019). Nhóm cài đặt cách lai trong ứng dụng EduViz2D: GPU sắp xếp từng khối bằng bitonic sort trong fragment shader, CPU trộn các khối bằng heap. Ứng dụng gồm ba bài: sắp xếp, tìm kiếm hàng loạt trên mảng đã sắp xếp, và đồ thị (BFS, DFS, Dijkstra, A*), mỗi bài so sánh cách chạy trên CPU, trên GPU và (khi có thể) lai CPU+GPU. Thử nghiệm đo thời gian theo kích thước mảng và tách riêng phần thời gian chép dữ liệu giữa CPU và GPU: [kết quả chính điền sau buổi đo 6/12].
+Ứng dụng giáo dục về cấu trúc dữ liệu và giải thuật cần vẽ hoạt cảnh gồm rất nhiều phần tử (cột, ô, nút, cạnh) cùng một ít chữ giải thích, ngay trong trình duyệt. Báo cáo khảo sát số liệu của bốn công trình về cách vẽ trên trình duyệt: vẽ bằng CPU qua DOM/SVG (D3, 2011), vẽ bằng GPU qua WebGL có kết hợp với cách vẽ thông thường (Stardust, 2017), vẽ bằng GPU qua WebGPU (GraphWaGu, 2022), và đo chi phí GPU trong trình duyệt (Sengupta và cộng sự, 2025). Khung chung là 8 bước dựng ứng dụng WebGL trên canvas HTML5 của Parisi (2014), áp dụng cho 2D. Nhóm cài đặt lại cách vẽ lai của Stardust trong ứng dụng EduViz2D: phần GPU (WebGL 2) vẽ các phần tử nhiều và giống nhau bằng một lệnh vẽ, chuyển động nội suy trong shader; phần CPU (Canvas 2D) vẽ chữ và phần tử còn lại. Tham số gpuShare cho biết phần phần tử giao GPU vẽ. Ứng dụng gồm ba bài: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6 thuật toán) và đồ thị (BFS, A*, Bellman–Ford, Floyd–Warshall). Thử nghiệm đo thời gian khởi tạo và thời gian mỗi khung hình khi quét gpuShare từ 0 đến 1 và số phần tử từ 10² đến 10⁶: [kết quả chính điền sau buổi đo 6/12].
 
-**Từ khóa:** cấu trúc dữ liệu và giải thuật, sắp xếp song song, GPU, CPU+GPU, WebGL 2, HTML5.
+**Từ khóa:** đồ họa 2D, vẽ lai CPU+GPU, WebGL 2, HTML5 Canvas, trực quan hóa, cấu trúc dữ liệu và giải thuật.
 
 ## Mục lục, danh mục bảng, danh mục hình
 
@@ -37,19 +37,18 @@ Tạo tự động trong Word (References → Table of Contents; Insert Table of
 | Viết tắt | Đầy đủ | Nghĩa |
 |---|---|---|
 | API | Application Programming Interface | Giao diện lập trình |
-| CPU | Central Processing Unit | Bộ xử lý trung tâm |
 | BFS | Breadth-First Search | Duyệt đồ thị theo chiều rộng |
+| CPU | Central Processing Unit | Bộ xử lý trung tâm |
 | CSS | Cascading Style Sheets | Ngôn ngữ định dạng trang web |
-| CUDA | Compute Unified Device Architecture | Nền tảng tính toán trên GPU của NVIDIA |
-| DFS | Depth-First Search | Duyệt đồ thị theo chiều sâu |
 | DOM | Document Object Model | Mô hình đối tượng của trang web |
 | DPR | Device Pixel Ratio (`devicePixelRatio`) | Số điểm ảnh thật trên một điểm ảnh CSS |
+| DSA | Data Structures and Algorithms | Cấu trúc dữ liệu và giải thuật |
 | FPS | Frames Per Second | Số khung hình mỗi giây |
 | GLSL | OpenGL Shading Language | Ngôn ngữ viết shader |
 | GPU | Graphics Processing Unit | Bộ xử lý đồ họa |
 | HTML | HyperText Markup Language | Ngôn ngữ đánh dấu của trang web (HTML5 là phiên bản 5) |
 | PNG | Portable Network Graphics | Định dạng ảnh nén không mất dữ liệu |
-| PCIe | Peripheral Component Interconnect Express | Đường truyền giữa CPU và GPU |
 | RGBA | Red, Green, Blue, Alpha | Ba kênh màu và kênh độ trong suốt của điểm ảnh |
-| SIMD | Single Instruction, Multiple Data | Một lệnh xử lý nhiều dữ liệu cùng lúc |
-| WebGL | Web Graphics Library | API đồ họa GPU trên trình duyệt |
+| SVG | Scalable Vector Graphics | Định dạng hình vector, mỗi hình là một phần tử DOM |
+| WebGL | Web Graphics Library | API đồ họa GPU trên trình duyệt (WebGL 2 dựa trên OpenGL ES 3.0) |
+| WebGPU | – | API GPU mới của trình duyệt, có compute shader |

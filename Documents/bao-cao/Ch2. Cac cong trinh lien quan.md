@@ -1,116 +1,87 @@
 # Chương 2. Các công trình nghiên cứu liên quan
 
-> Bản nháp 27/11/2026, bố cục theo báo cáo mẫu GeminiGPT: bản đồ công trình → mỗi công trình (ý tưởng, quy trình, kết quả, hạn chế) → tổng hợp công đoạn → bảng so sánh có ghi nguồn. Số [n] giống Chương 1.
+> Khung dọn lại tối 01/12/2026. Theo `FORMAT_PRESENTATION.md` và `MANUAL_FAULT.md` mục 3, 8:
+> - **chỉ bàn số liệu** của các công trình;
+> - mọi công trình trình bày theo **cùng một dàn bài**: (a) cách vẽ theo 8 bước của [5], (b) điều kiện đo, (c) số liệu, (d) khuyết điểm;
+> - bảng so sánh có cột là các công đoạn đã nêu ở mục 1.3;
+> - trả lời hai câu hỏi: người ta đã làm gì, nhóm muốn làm gì.
+>
+> Người viết: **A** (2.1, 2.2, 2.5, 2.6, gộp chương) · **B** (2.3) · **C** (2.4). Các con số dưới đây đã kiểm trong bản PDF; ô ghi *(chưa kiểm)* thì người viết mục đó đọc lại bài để điền.
 
-## 2.1. Bản đồ các công trình liên quan
+## 2.1. Quá trình phát triển
 
-Nguyên lý chung: cả ba bài đều **chia mảng thành khối nhỏ, sắp xếp từng khối, rồi trộn lại**. Chúng khác nhau ở chỗ phần nào chạy trên CPU, phần nào chạy trên GPU.
-
-| | Công trình 1 (2008) | Công trình 2 (2009) | Công trình 3 (2019) ★ |
+| Năm | Công trình | Vẽ ở đâu | Bài sau so với bài trước |
 |---|---|---|---|
-| Hướng | CPU | GPU | CPU+GPU |
-| Tên | Merge sort SIMD nhiều nhân [1] | Radix sort và merge sort trên GPU [2] | Sắp xếp lai CPU/GPU [3] |
-| Ý chính | Mạng so sánh bitonic trong thanh ghi SIMD + trộn nhiều nhánh để không bị chặn băng thông | Mỗi khối 1024 phần tử sắp xếp trong bộ nhớ chip, dùng tổng tiền tố để rải về đúng chỗ | GPU sắp xếp từng lô, CPU trộn; chép dữ liệu chạy chồng lên tính toán |
-| Quan hệ | Nền tảng phía CPU | **So trực tiếp với [1]:** nhanh hơn trung bình 23% [2, tr. 8] | **Giải quyết phần [2] bỏ qua:** chi phí chép CPU↔GPU và dữ liệu lớn hơn bộ nhớ GPU |
+| 2011 | [1] D3 | CPU (DOM/SVG) | – |
+| 2017 | [2] Stardust | GPU (WebGL) + CPU cho chữ, trục | Trích [1]; so với Canvas 2D, D3, Vega |
+| 2022 | [3] GraphWaGu | GPU (WebGPU) | So với D3 (Canvas, SVG), G6, Cytoscape, Sigma, Stardust, NetV.js |
+| 2025 | [4] Sengupta et al. | Đo tính toán: CPU, WebGL, WebGPU | Trích [3] |
 
-## 2.2. Công trình [1]: Merge sort trên CPU nhiều nhân có SIMD
+Mạch phát triển: vẽ bằng CPU chậm khi nhiều phần tử → chuyển phần nhiều phần tử sang GPU và giữ CPU cho phần ít phần tử (lai) → API GPU mới (WebGPU) → đo xem chi phí GPU trong trình duyệt thật sự bao nhiêu.
 
-**Quy trình** [1, mục 4.1–4.4]:
+## 2.2. [1] D3 – vẽ bằng CPU (A)
 
-1. Chia mảng thành các khối M phần tử, vừa bộ nhớ đệm.
-2. Trong mỗi khối, chia cho các luồng; mỗi luồng sắp xếp bằng **mạng trộn bitonic** chạy trên thanh ghi SIMD 4 làn (Hình 2, Hình 5).
-3. Trộn các danh sách đã sắp xếp theo từng cặp; nhiều luồng chia nhau một lần trộn bằng cách tìm trung vị.
-4. Với dữ liệu lớn: **trộn nhiều nhánh cùng lúc** (Hình 6, tr. 1319) để mỗi phần tử chỉ đi qua bộ nhớ chính ít lần, tránh bị chặn băng thông.
+- **(a) Cách vẽ theo 8 bước [5]:** không dùng canvas hay WebGL. Mỗi phần tử dữ liệu gắn với một phần tử DOM/SVG; trình duyệt tự vẽ trên CPU. Bước 4–8 do trình duyệt làm, người lập trình không điều khiển.
+- **(b) Điều kiện đo** (mục 6.1): hai hình là scatterplot matrix và stacked graph; so với Protovis và Flash; MacBook Pro 2 nhân 2,66 GHz, 8 GB RAM; Chrome 11 beta.
+- **(c) Số liệu** (mục 6.2, Hình 10):
+  - tải trang nhanh gấp 2 lần Protovis, hơn 3 lần Flash;
+  - Flash vẽ nhiều khung hình mỗi giây hơn D3 2–2,5 lần khi số điểm tăng;
+  - [2, mục 1]: D3 vẽ chuyển động thời gian thực được khoảng 2.000 điểm.
+- **(d) Khuyết điểm:** mỗi phần tử là một nút DOM nên chậm khi có hàng chục nghìn phần tử chuyển động.
 
-**Kết quả** — máy Intel Core 2 Quad Q9550, 3,22 GHz, 4 nhân, băng thông 10,6 GB/s [1, Bảng 1, tr. 1321]; số thực 32 bit, 512K đến 256M phần tử:
+## 2.3. [2] Stardust – vẽ bằng GPU, kết hợp CPU (B)
 
-| Số phần tử | 1 nhân, không SIMD | 1 nhân, SSE | 2 nhân | 4 nhân |
+- **(a) Cách vẽ theo 8 bước [5]:**
+  - bước 1–2: canvas + context WebGL;
+  - bước 4: dữ liệu gắn với mark được đổi thành buffer (Hình 3, bước 6);
+  - bước 6: shader sinh tự động từ mô tả mark (Hình 3, bước 4–5);
+  - bước 7: tham số chung là uniform (Hình 3, bước 7) – chuyển động bằng cách đổi uniform;
+  - bước 8: GPU vẽ (Hình 3, bước 8);
+  - phần chữ, trục, tương tác vẫn do D3/Canvas vẽ trên CPU (mục 3).
+- **(b) Điều kiện đo** (mục 6.1): so với D3, Vega (Canvas), Canvas 2D viết trực tiếp; 3 loại hình: scatterplot, parallel coordinates, đồ thị nút–cạnh; n từ 100 đến 1 triệu; đo bằng `requestAnimationFrame`, trung bình 30 khung, chạy 10 lần; máy đo *(chưa kiểm)*.
+- **(c) Số liệu:**
+  - mục 6, Hình 7: khởi tạo + khung đầu nhanh khoảng 2 lần Canvas; các khung sau nhanh 10–100 lần Canvas, D3, Vega;
+  - ít mark thì khởi tạo **chậm hơn** Canvas, D3, Vega vì biên dịch shader;
+  - mục 5.4: đồ thị lực vẽ bằng Stardust đạt 60 fps, D3 chỉ 1,6 fps;
+  - [3, mục 4.2]: trên GPU rời, Stardust ngang GraphWaGu tới 10.000 nút và 200.000 cạnh – giới hạn của Stardust.
+- **(d) Khuyết điểm:** chi phí khởi tạo; giới hạn kích thước đồ thị theo [3]; mỗi khung vẫn cần nhiều lệnh vẽ WebGL [3, mục 4.2].
+
+## 2.4. [3] GraphWaGu và [4] Sengupta – GPU mới nhất và chi phí GPU (C)
+
+**[3] GraphWaGu**
+- **(a) Cách vẽ theo 8 bước [5]:** context WebGPU thay cho WebGL; buffer cạnh gồm 2·|E| số uint32; vẽ |V| nút và |E| cạnh bằng instancing (mục 3); vị trí nút do compute shader tính ngay trên GPU, nên CPU không phải gửi lại vị trí mỗi khung.
+- **(b) Điều kiện đo** (mục 4.1): Chrome Canary; máy (i) AMD Ryzen 4600 + GPU tích hợp AMD Radeon; máy (ii) AMD Ryzen 5600 + NVIDIA RTX 2060.
+- **(c) Số liệu** (mục 4.2, Hình 3, 4):
+  - đồ thị nhỏ: mọi thư viện đạt trần 60 fps;
+  - GPU rời, 100.000 nút / 2 triệu cạnh: GraphWaGu trên 10 fps, NetV.js 3 fps, các thư viện khác không vẽ được;
+  - GPU tích hợp: thư viện WebGL (Stardust, NetV.js) chỉ ngang thư viện vẽ bằng CPU (D3 Canvas, G6).
+- **(d) Khuyết điểm:** cần WebGPU (đề tài là WebGL); chỉ xét đồ thị vô hướng 2D; trên GPU tích hợp, tính layout chậm hơn D3 khi đồ thị lớn (mục 4.3, Hình 5).
+
+**[4] Sengupta et al.**
+- **(a) Cách làm:** đo **tính toán**, không đo vẽ – 18 hàm của PolyBench và CHStone chạy bằng JavaScript, WebAssembly, WebGL, WebGPU. Chỉ dùng số liệu về chi phí GPU.
+- **(b) Điều kiện đo** (mục 3): Windows 11, RTX 3080; mỗi phép đo chạy 5 lần.
+- **(c) Số liệu** (mục 4.1):
+  - dữ liệu nhỏ: CPU nhanh hơn trên 100%, do chi phí cố định khoảng 0,1 s (dựng context WebGL) và 0,2 s (WebGPU);
+  - dữ liệu lớn: GPU nhanh hơn CPU trên 95%;
+  - WebGL mất context khi dữ liệu quá lớn (Hình 3).
+- **(d) Khuyết điểm:** không đo việc vẽ; một máy GPU rời.
+
+## 2.5. Bảng so sánh (A)
+
+**Bảng 2.1 – Mỗi bước của [5] chạy trên CPU hay GPU:**
+
+| Bước [5] | [1] D3 | [2] Stardust | [3] GraphWaGu | Ứng dụng của nhóm (theo [2]) |
 |---|---|---|---|---|
-| 1M | 0,0660 s | 0,0195 s | 0,0105 s | 0,0060 s |
-| 64M | 5,4702 s | 1,6738 s | 0,9091 s | **0,4989 s** |
-| 256M | 23,5382 s | 7,7739 s | 4,3703 s | 2,4521 s |
+| 1–2. Canvas, context | DOM/SVG, không có canvas | canvas + WebGL; D3/Canvas cho chữ | canvas + WebGPU | 2 canvas: WebGL (dưới) + Canvas 2D (trên) |
+| 4. Buffer | – (trình duyệt) | buffer từ dữ liệu gắn mark | buffer trên GPU, compute shader cập nhật | buffer mark; `gpuShare` phần mark lên GPU |
+| 6. Shader | – | sinh từ mô tả mark | WGSL viết tay | vertex shader nội suy theo `t` |
+| 7. Tham số | – | uniform (chuyển động) | *(chưa kiểm)* | uniform ma trận, `t` |
+| 8. Vẽ | trình duyệt vẽ từng nút DOM | GPU, D3 vẽ phần chữ | GPU, instancing | 1 lệnh/loại mark + Canvas 2D cho chữ |
 
-*Nguồn: [1, Bảng 2, tr. 1322].*
+**Bảng 2.2 – Số liệu tổng hợp:** cột: công trình · so với · máy · n lớn nhất · kết quả chính · trích ở đâu. *(A điền từ 2.2–2.4.)*
 
-- SIMD nhanh hơn bản thường 3,0–3,6 lần [1, mục 6.1].
-- Lên 4 nhân nhanh hơn 3,5 lần (bản thường) và 3,2 lần (bản SSE) [1, mục 6.2].
+## 2.6. Người ta đã làm gì, nhóm muốn làm gì
 
-**Hạn chế và hướng khắc phục:**
-
-- Không có bước trộn nhiều nhánh, bản SSE với 256M phần tử chỉ nhanh hơn 1,75 lần khi lên 4 nhân [1, mục 6.2]: **CPU bị chặn bởi băng thông bộ nhớ**.
-- Mã viết tay cho SSE 128 bit, gắn chặt với kiến trúc Intel.
-- → Hướng khắc phục: chuyển phần sắp xếp khối sang bộ xử lý có băng thông cao hơn, tức GPU (công trình 2).
-
-## 2.3. Công trình [2]: Radix sort và merge sort trên GPU
-
-**Quy trình radix sort** (mỗi lượt xử lý b = 4 bit) [2, mục III, tr. 4]:
-
-1. Mỗi khối luồng (256 luồng, 1024 phần tử) nạp và sắp xếp đoạn của mình trong bộ nhớ chip, theo b bit đang xét.
-2. Mỗi khối ghi bảng đếm 2ᵇ chữ số và đoạn đã sắp xếp ra bộ nhớ GPU.
-3. Tính tổng tiền tố trên bảng đếm để biết vị trí bắt đầu của từng chữ số.
-4. Mỗi khối chép phần tử của mình về đúng vị trí.
-
-**Merge sort** [2, mục IV]: tìm vị trí của mỗi phần tử trong dãy đã trộn bằng tìm kiếm nhị phân, nên mọi luồng làm việc độc lập.
-
-**Kết quả** — GPU GeForce GTX 280, 9800 GTX+, 8800 Ultra, 8800 GT, 8600 GTS; cặp khóa–giá trị 32 bit, 1K đến 16M phần tử [2, tr. 5]:
-
-| So với | Kết quả | Nguồn |
-|---|---|---|
-| GPUSort (bitonic sort qua API đồ họa) | radix sort nhanh hơn trên 4 lần ở cỡ lớn nhất | [2, Hình 7, tr. 8] |
-| Radix sort của CUDPP | nhanh hơn khoảng 2 lần | [2, tr. 8] |
-| `tbb::parallel_sort`, 8 nhân Xeon E5345 2,33 GHz | nhanh hơn trung bình 4,4 lần | [2, Hình 8a, tr. 8] |
-| Merge sort SIMD của [1], Q9550 4 nhân | **187 triệu so với 152 triệu khóa/giây, nhanh hơn 23%** | [2, Hình 8b, tr. 8] |
-
-**Hạn chế và hướng khắc phục:**
-
-- Thời gian đo **không tính** việc chép dữ liệu từ CPU lên GPU qua PCIe [2, tr. 5]. Tác giả giả định dữ liệu đã nằm sẵn trên GPU.
-- Dữ liệu phải vừa bộ nhớ GPU. Chính tác giả đề xuất làm bản "ngoài bộ nhớ" cho dữ liệu lớn hơn [2, mục VI, tr. 9].
-- Ghi chú cho đồ án: GPUSort dùng bitonic sort qua API đồ họa, đúng con đường duy nhất WebGL 2 cho phép. [2] cho thấy cách này chậm hơn CUDA, nên đồ án phải đo lại trong trình duyệt.
-- → Hướng khắc phục: tính cả chi phí chép, chia dữ liệu thành lô cho GPU, để CPU cùng làm (công trình 3).
-
-## 2.4. Công trình [3]: Sắp xếp lai CPU/GPU
-
-> ⚠ Nhóm chưa có toàn văn bài [3] (ScienceDirect, cần tải qua thư viện trường). Các ý dưới đây lấy từ phần tóm tắt [3] và từ cách hai bài sau của cùng tác giả [4], [5] mô tả lại [3]. **Phải bổ sung số trang, bảng, hình trước hạn T2 30/11.**
-
-**Vấn đề:** dữ liệu lớn hơn bộ nhớ GPU; chi phí truyền giữa CPU và GPU có thể làm cách lai chậm hơn cả CPU [3, tóm tắt].
-
-**Quy trình** (theo [3, tóm tắt] và [4, mục 2.3]):
-
-1. Chia mảng thành nhiều lô vừa bộ nhớ GPU.
-2. GPU sắp xếp từng lô; nhiều luồng CUDA (stream) cho việc chép lên, sắp xếp và chép về chạy chồng lên nhau.
-3. Dùng vài vùng nhớ ghim (pinned) nhỏ, dùng lại nhiều lần, vì cấp phát vùng nhớ ghim rất tốn thời gian [4, mục 2.3], [5, mục 2].
-4. CPU trộn các lô đã sắp xếp thành mảng kết quả (trộn nhiều nhánh).
-
-**Kết quả:** trên máy 1 và 2 GPU, nhanh hơn bản sắp xếp song song trên CPU tới **3,47 lần** [3, tóm tắt]. *(Cấu hình máy và bảng số liệu: cần bổ sung từ toàn văn.)*
-
-**Hạn chế:**
-
-- Hai bộ xử lý tranh nhau băng thông bộ nhớ chính, có thể làm cách lai chậm đi; bài SAC 2021 của chính nhóm tác giả nghiên cứu lại điểm này [5].
-- Bước trộn cuối trên CPU dễ thành nút cổ chai khi GPU sắp xếp xong nhanh *(nhận xét của nhóm nghiên cứu khác, cần xác minh nguồn trước khi trích)*.
-- → Ý cho đồ án: đo riêng T_trộn và chọn số khối k để cân bằng hai bên.
-
-## 2.5. Tổng hợp công đoạn của ba công trình
-
-| Công đoạn | [1] CPU | [2] GPU | [3] Lai ★ | Đồ án (trình duyệt) |
-|---|---|---|---|---|
-| CĐ1. Chia dữ liệu | khối vừa bộ nhớ đệm | khối 1024 phần tử | lô vừa bộ nhớ GPU | k khối vừa một texture |
-| CĐ2. Chép dữ liệu | không có | không tính | chạy chồng nhờ CUDA stream | `texImage2D` / `readPixels`, đo riêng |
-| CĐ3. Sắp xếp khối | mạng bitonic SIMD | radix sort trong bộ nhớ chip | sắp xếp trên GPU | bitonic sort trong fragment shader |
-| CĐ4. Trộn | trộn nhiều nhánh trên CPU | merge song song trên GPU | trộn trên CPU | trộn k nhánh bằng heap (JavaScript) |
-
-## 2.6. So sánh
-
-| Công trình | Phần cứng thử nghiệm | Dữ liệu | Kết quả chính |
-|---|---|---|---|
-| [1] Chhugani et al. 2008 | Core 2 Quad Q9550, 3,22 GHz | số thực 32 bit, 512K–256M | 64M phần tử trong 0,4989 s (4 nhân) |
-| [2] Satish et al. 2009 | GTX 280 và 4 GPU khác; so với Xeon E5345, Q9550 | khóa–giá trị 32 bit, 1K–16M | 187 triệu khóa/s, nhanh hơn [1] 23% (không tính chép) |
-| [3] Gowanlock & Karsin 2019 | 1 và 2 GPU *(chi tiết: bổ sung)* | lớn hơn bộ nhớ GPU | nhanh hơn CPU song song tới 3,47 lần |
-
-**Nguồn:** [1] Bảng 1, Bảng 2, mục 6 (tr. 1321–1322) · [2] mục III, V, Hình 7, Hình 8 (tr. 4, 5, 8 bản PDF) · [3] tóm tắt.
-
-**Kết luận:** CPU bị chặn bởi băng thông bộ nhớ [1]. GPU nhanh hơn nhưng chỉ khi bỏ qua thời gian chép [2]. Cách lai [3] tính cả thời gian chép mà vẫn nhanh hơn, nên nhóm chọn [3] để cài đặt ở Chương 3, trên nền WebGL 2.
-
----
-
-- [4] M. Gowanlock, B. Karsin, Z. Fink, J. Wright. *Accelerating the unacceleratable: Hybrid CPU/GPU algorithms for memory-bound database primitives*. DaMoN 2019. DOI 10.1145/3329785.3329926.
-- [5] M. Gowanlock, Z. Fink, B. Karsin, J. Wright. *A study of work distribution and contention in database primitives on heterogeneous CPU/GPU architectures*. ACM SAC 2021. DOI 10.1145/3412841.3441913.
+- **Đã làm:** chứng minh GPU vẽ nhanh hơn CPU khi nhiều phần tử ([1] → [2] → [3]); đề xuất dùng lai – GPU cho nhiều mark, CPU cho chữ [2, mục 3]; đo được chi phí khởi tạo GPU trong trình duyệt [4].
+- **Còn thiếu:** chưa công trình nào đo **điểm chuyển** CPU → GPU khi chuyển dần từng phần việc vẽ; [2] chỉ so hai đầu (Canvas và Stardust); chưa có số liệu cho hoạt cảnh giáo dục DSA, nơi vừa có nhiều mark vừa có nhiều chữ.
+- **Nhóm làm:** cài lại cách lai của [2] bằng WebGL 2 thành một bộ vẽ có tham số `gpuShare`, quét `gpuShare` từ 0 đến 1 trên 3 loại cảnh DSA và 2 loại máy (Ch3, Ch4).

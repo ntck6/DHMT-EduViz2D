@@ -19,17 +19,26 @@
 //     mảng sau mỗi 256 bước → tua tới / lùi bất kỳ bước nào.
 //   - Trực tiếp (n lớn): lấy bước từ generator ngay khi chạy, nhiều bước mỗi khung hình, không lùi được.
 //
-// VIỆC CÒN LẠI (KE_HOACH_DSA.md): chế độ GPU (C, dsa/gpu/sort.js) và lai CPU+GPU (B, dsa/hybrid/sort.js);
-// trang đo thời gian từng công đoạn cho Ch.4.
-import { Container, Graphics, Text } from '../pixi.js';
-import { COLOR, LABEL_STYLE, MONO_STYLE, reducedMotion } from '../core/theme.js';
-import { easeOutBack, spring, stepSpring } from '../core/fx.js';
+// CÁCH VẼ (KE_HOACH_DSA.md, sửa tối 01/12/2026): thuật toán chỉ chạy trên CPU; hoạt cảnh vẽ bằng BỘ VẼ LAI
+// theo [2] Stardust (js/render/hybrid.js):
+//   - mỗi bước của thuật toán → dựng lại CẢNH một lần (buildScene): mỗi cột là một hình chữ nhật đi từ vị trí
+//     cũ (x0) tới vị trí mới (x1); chữ (giá trị, chỉ số, i / j / p) là texts;
+//   - phần GPU (render/gpu-part.js, WebGL 2) vẽ gpuShare phần cột bằng MỘT lệnh drawArraysInstanced;
+//   - phần CPU (render/cpu-part.js, Canvas 2D) vẽ phần cột còn lại + toàn bộ chữ;
+//   - khi cột đang trượt (đổi chỗ), mỗi khung CHỈ đổi t (uniform uT) – không dựng lại cảnh, không tải lại
+//     buffer (ý chính của [2] mục 4);
+//   - thanh trượt gpuShare: 0 = Canvas 2D vẽ hết (mốc CPU), 1 = cách lai của [2]; bảng bên trái hiện thời gian
+//     mỗi khung của phần GPU, phần CPU và cả khung.
+// PixiJS chỉ còn vẽ chú thích khi rê chuột.
+import { Graphics, Text } from '../pixi.js';
+import { COLOR, LABEL_STYLE, reducedMotion } from '../core/theme.js';
 import { countInversions } from '../core/stats.js';
 import { barIndexAt, barLayout, valueAtY } from '../core/hit-test.js';
 import { dragAction } from '../core/interaction.js';
 import { createPlayback } from '../core/playback.js';
-import { ortho2D } from '../webgl/matrix.js';
-import { FLOATS_PER_RECT, createInstancedRects, writeRect } from '../webgl/instanced-rects.js';
+import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
+import { createCpuPart } from '../render/cpu-part.js';
+import { createGpuPart } from '../render/gpu-part.js';
 import { SORTS } from '../dsa/cpu/sort.js';
 import { CODE, STEP_SORTS, applyStep } from '../dsa/cpu/steps.js';
 
@@ -43,6 +52,8 @@ const RECORD_MAX_STEPS = 200_000;
 const SNAPSHOT_EVERY = 256;
 const BASE_RATE = 3; // bước mỗi giây ở tốc độ 1×
 const ANIMATE_UNDER = 14; // chậm hơn ngần này bước/giây thì cột trượt mượt; nhanh hơn thì nhảy thẳng
+const SLIDE_SECONDS = 0.25; // thời gian một lần trượt khi đổi chỗ
+const easeOut = (x) => 1 - (1 - x) ** 3;
 
 const PRESETS = [
   { value: 'random', label: 'Ngẫu nhiên' },
@@ -85,15 +96,18 @@ function stepTitle(s, a) {
   }
 }
 
-export function mount({ root, app, controls, panel, width, height, createGLLayer, setCaption }) {
-  const layer = createGLLayer();
-  const rects = createInstancedRects(layer.gl);
+export function mount({ root, app, controls, panel, width, height, createGLLayer, create2DLayer, setCaption }) {
+  // Bộ vẽ Lai: canvas WebGL (phần GPU) nằm dưới, canvas 2D (phần CPU) nằm trên, PixiJS (chú thích) trên cùng.
+  const glLayer = createGLLayer();
+  const layer2d = create2DLayer();
+  const renderer = createHybridRenderer({ gl: glLayer.gl, gpuPart: createGpuPart(glLayer.gl), cpuPart: createCpuPart(layer2d.ctx) });
+  let scene = createScene({ rects: 64 });
+  let gpuShare = 1; // phần cột giao GPU vẽ
   let size = { width, height };
   let preset = 'random';
   let algo = 'bubble';
   let initial = makeValues(preset, 32); // dữ liệu ở bước 0
   let values = initial.slice(); // dữ liệu đang hiện (sau k bước)
-  let data = new Float32Array(0);
   let touchMode = 'move'; // màn hình cảm ứng không có chuột phải: người dùng tự chọn kéo để làm gì
   let dragging = null; // { from, x }
   let painting = null; // { last }
@@ -116,13 +130,21 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
   let acc = 0; // số bước còn nợ khi chạy (phần lẻ)
   let timeline = null;
 
-  // ---- Chuyển động ----
+  // ---- Chuyển động: cột trượt từ x0 tới x1 theo t (t do uniform uT đưa vào shader) ----
   let clock = 0;
-  let appearAt = 0;
   let doneAt = -1;
-  let offsets = []; // lò xo độ lệch ngang (px) của từng cột sau khi đổi chỗ
-  let heights = []; // lò xo chiều cao (0…1) – ghi giá trị thì cột cao / thấp dần
+  let slide = null; // Map: chỉ số cột → độ lệch ngang (px) lúc t = 0
+  let slideAt = 0;
+  let slideFor = SLIDE_SECONDS;
   let lastPanelAt = -1;
+  let lastStatsAt = -1;
+  const slideT = () => (slide ? easeOut(Math.min(1, (clock - slideAt) / slideFor)) : 1);
+  function startSlide(map, seconds = SLIDE_SECONDS) {
+    if (reducedMotion()) { slide = null; return; }
+    slide = map;
+    slideAt = clock;
+    slideFor = seconds;
+  }
 
   const n = () => values.length;
   const recording = () => mode === 'record';
@@ -133,38 +155,6 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     const box = barLayout({ ...size, count: n() });
     if (n() > LABEL_MAX) return { ...box, top: box.top + 30, plotH: Math.max(1, box.plotH - 30) };
     return { ...box, top: box.top + LABEL_SPACE_TOP, plotH: Math.max(1, box.plotH - LABEL_SPACE_TOP - LABEL_SPACE_BOTTOM) };
-  }
-
-  // ---- Chữ: giá trị trên đầu cột, chỉ số và nhãn con trỏ dưới chân cột ----
-  const labelLayer = new Container();
-  const pointerLayer = new Container();
-  root.addChild(labelLayer, pointerLayer);
-  let valueTexts = [];
-  let indexTexts = [];
-  const pointerTexts = [0, 1, 2].map(() => {
-    const t = new Text({ text: '', style: { ...MONO_STYLE, fontSize: 13, fontWeight: '700' } });
-    t.anchor.set(0.5, 0);
-    t.visible = false;
-    pointerLayer.addChild(t);
-    return t;
-  });
-
-  function buildLabels() {
-    labelLayer.removeChildren().forEach((child) => child.destroy());
-    valueTexts = [];
-    indexTexts = [];
-    if (n() > LABEL_MAX) return;
-    const box = layout();
-    const fontSize = Math.max(9, Math.min(15, box.barW * 0.42));
-    for (let i = 0; i < n(); i++) {
-      const v = new Text({ text: '', style: { ...MONO_STYLE, fontSize, fontWeight: '700' } });
-      v.anchor.set(0.5, 1);
-      const idx = new Text({ text: String(i), style: { ...LABEL_STYLE, fontSize: Math.max(9, fontSize - 2), fill: COLOR.axis } });
-      idx.anchor.set(0.5, 0);
-      labelLayer.addChild(v, idx);
-      valueTexts.push(v);
-      indexTexts.push(idx);
-    }
   }
 
   // ---- Màu của cột i ở bước hiện tại ----
@@ -181,61 +171,71 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     return COLOR.primary;
   }
 
-  // ---- Vẽ cột bằng WebGL thuần (1 lệnh vẽ cho mọi cột) ----
-  function drawBars() {
+  // ---- Dựng cảnh cho bộ vẽ Lai (gọi khi có bước mới / dữ liệu đổi), rồi vẽ ----
+  function buildScene() {
     const box = layout();
     const count = n();
     const total = count + (dragging ? 1 : 0);
-    if (data.length < total * FLOATS_PER_RECT) data = new Float32Array(total * FLOATS_PER_RECT);
+    if (scene.rects.length < total * MARK_FLOATS.rects) scene = createScene({ rects: Math.max(total, (scene.rects.length / MARK_FLOATS.rects) * 2) });
+    const texts = [];
     const gap = box.barW > 4 ? Math.min(4, box.barW * 0.18) : 0;
     const target = dragging ? barIndexAt(box, dragging.x) : -1;
     const inRange = (i) => !range || (i >= range.lo && i <= range.hi);
+    const labels = count <= LABEL_MAX;
+    const fontSize = Math.max(9, Math.min(15, box.barW * 0.42));
+    const base = box.top + box.plotH;
 
     for (let i = 0; i < count; i++) {
-      const p = reducedMotion() ? 1 : Math.min(1, Math.max(0, (clock - appearAt - Math.min(i * 0.015, (0.6 * i) / count)) / 0.45));
-      const hv = heights[i] ? heights[i].x : values[i] / 100;
-      const h = Math.min(hv * easeOutBack(p), 1.02) * box.plotH;
-      const x = box.left + i * box.barW + (offsets[i]?.x ?? 0);
+      const h = Math.min(values[i] / 100, 1.02) * box.plotH;
+      const x1 = box.left + i * box.barW;
+      const x0 = x1 + (slide?.get(i) ?? 0); // vị trí lúc t = 0 (trước khi trượt)
       const alpha = inRange(i) || sortedMark[i] ? 1 : 0.35; // ngoài đoạn đang xử lý thì mờ
-      writeRect(data, i, x + gap / 2, box.top + box.plotH - h, box.barW - gap, h, barColor(i, target), alpha);
-      if (valueTexts[i]) {
-        valueTexts[i].text = String(values[i]);
-        valueTexts[i].position.set(x + box.barW / 2, box.top + box.plotH - h - 4);
-        valueTexts[i].alpha = p * (alpha < 1 ? 0.5 : 1);
-        valueTexts[i].style.fill = i === hover && atStart() ? COLOR.accentInk : COLOR.label;
-        indexTexts[i].position.set(box.left + i * box.barW + box.barW / 2, box.top + box.plotH + 4);
+      writeRectMark(scene.rects, i, x0 + gap / 2, base - h, x1 + gap / 2, base - h, box.barW - gap, h, barColor(i, target), alpha);
+      if (labels) {
+        texts.push({ x: x0 + box.barW / 2, x1: x1 + box.barW / 2, y: base - h - 4, text: String(values[i]), font: 'mono', size: fontSize, baseline: 'bottom', alpha: alpha < 1 ? 0.5 : 1, color: i === hover && atStart() ? COLOR.accentInk : COLOR.label });
+        texts.push({ x: x1 + box.barW / 2, y: base + 4, text: String(i), font: 'label', weight: 400, size: Math.max(9, fontSize - 2), baseline: 'top', color: COLOR.axis });
       }
     }
     if (dragging) {
       const h = (values[dragging.from] / 100) * box.plotH;
-      writeRect(data, count, dragging.x - box.barW / 2, box.top + box.plotH - h - 10, box.barW - gap, h, COLOR.accent, 0.9);
+      const x = dragging.x - box.barW / 2;
+      writeRectMark(scene.rects, count, x, base - h - 10, x, base - h - 10, box.barW - gap, h, COLOR.accent, 0.9);
     }
-    rects.update(data, total);
-    layer.clear();
-    rects.draw(ortho2D(size.width, size.height));
 
-    // Nhãn con trỏ i / j / p dưới chỉ số (giống video Quick Sort).
-    const marks = [];
-    // Tên con trỏ lấy từ bước (khớp biến trong mã giả: Quick sort là j và p, Heap là cha / con…).
-    if (last && (last.t === 'cmp' || last.t === 'swap')) {
-      const [a, b] = last.names ?? ['i', 'j'];
-      const color = last.t === 'cmp' ? COLOR.orange : COLOR.accent;
-      marks.push([a, last.i, color], [b, last.j, color]);
-    }
-    if (pivot >= 0 && !(last?.names?.includes('p') && (last.i === pivot || last.j === pivot))) marks.push(['p', pivot, COLOR.accentInk]);
-    pointerTexts.forEach((t) => { t.visible = false; });
-    if (count <= LABEL_MAX) {
+    // Nhãn con trỏ i / j / p dưới chỉ số (giống video Quick Sort). Tên lấy từ bước (khớp biến trong mã giả).
+    if (labels) {
+      const marks = [];
+      if (last && (last.t === 'cmp' || last.t === 'swap')) {
+        const [a, b] = last.names ?? ['i', 'j'];
+        const color = last.t === 'cmp' ? COLOR.orange : COLOR.accent;
+        marks.push([a, last.i, color], [b, last.j, color]);
+      }
+      if (pivot >= 0 && !(last?.names?.includes('p') && (last.i === pivot || last.j === pivot))) marks.push(['p', pivot, COLOR.accentInk]);
       const used = new Map();
-      marks.forEach(([name, idx, color], m) => {
-        const t = pointerTexts[m];
-        t.text = name;
+      for (const [name, idx, color] of marks) {
         const row = used.get(idx) ?? 0;
         used.set(idx, row + 1);
-        t.visible = true;
-        t.style.fill = color;
-        t.position.set(box.left + idx * box.barW + box.barW / 2 + (offsets[idx]?.x ?? 0), box.top + box.plotH + 20 + row * 14);
-      });
+        const x1 = box.left + idx * box.barW + box.barW / 2;
+        texts.push({ x: x1 + (slide?.get(idx) ?? 0), x1, y: base + 20 + row * 14, text: name, font: 'mono', size: 13, baseline: 'top', color });
+      }
     }
+    scene.texts = texts;
+    renderer.setScene(scene, { rects: total });
+  }
+
+  function drawBars() {
+    buildScene();
+    renderer.draw(slideT());
+  }
+
+  // Bảng thời gian vẽ (cho Ch.4): cập nhật ~4 lần / giây.
+  function showStats(force = false) {
+    if (!force && clock - lastStatsAt < 0.25) return;
+    lastStatsAt = clock;
+    const tm = renderer.times();
+    const gpuBars = Math.round(gpuShare * n());
+    shareNote(`GPU vẽ ${gpuBars.toLocaleString('vi-VN')} / ${n().toLocaleString('vi-VN')} cột · CPU vẽ ${(n() - gpuBars).toLocaleString('vi-VN')} cột + chữ`);
+    timeNote(`${tm.frame.toFixed(2)} ms/khung (GPU ${tm.gpu.toFixed(2)} · CPU ${tm.cpu.toFixed(2)}) · dựng cảnh ${tm.setup.toFixed(2)} ms`);
   }
 
   // ---- Chạy thuật toán: ghi lại hoặc trực tiếp ----
@@ -312,7 +312,7 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     k = target;
     last = k > 0 ? steps[k - 1] : null;
     counts = { cmp: cmpAt[k], move: moveAt[k] };
-    syncSprings();
+    slide = null;
     if (k === steps.length && doneAt < 0) doneAt = clock - 1; // tua thẳng tới cuối: xanh ngay
     if (k < steps.length) doneAt = -1;
     refreshPanel(true);
@@ -332,16 +332,15 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
       s = next.value;
     }
     const st = { pivot, range };
-    const box = layout();
-    if (s.t === 'swap' && animate && !reducedMotion() && offsets[s.i] && offsets[s.j]) {
-      offsets[s.i].x += (s.j - s.i) * box.barW; // cột mới ở i trượt từ chỗ j sang
-      offsets[s.j].x += (s.i - s.j) * box.barW;
+    if (s.t === 'swap') {
+      // Đổi chỗ: cột mới ở i trượt từ chỗ j sang và ngược lại – GPU nội suy theo t, không tải lại buffer.
+      const barW = layout().barW;
+      if (animate) startSlide(new Map([[s.i, (s.j - s.i) * barW], [s.j, (s.i - s.j) * barW]]), slideFor);
+      else slide = null;
     }
     applyVisual(s, values, sortedMark, st);
     pivot = st.pivot;
     range = st.range;
-    if (s.t === 'swap' && heights[s.i]) { const h = heights[s.i]; heights[s.i] = heights[s.j]; heights[s.j] = h; }
-    if (!animate) { if (heights[s.i]) heights[s.i].x = values[s.i] / 100; if (s.j !== undefined && heights[s.j]) heights[s.j].x = values[s.j] / 100; }
     if (s.t === 'cmp') counts.cmp++;
     if (s.t === 'swap' || s.t === 'write') counts.move++;
     last = s;
@@ -358,11 +357,6 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     sortedMark.fill(1);
     playback.pause();
     refreshPanel(true);
-  }
-
-  function syncSprings() {
-    offsets = Array.from({ length: n() }, () => spring(0));
-    heights = n() <= RECORD_MAX_N ? Array.from(values, (v) => spring(v / 100)) : [];
   }
 
   // ---- Thẻ giải thích, mã giả, bộ đếm ----
@@ -449,7 +443,7 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     const value = Math.max(3, Math.round(valueAtY(layout(), y) * 100));
     const from = painting.last < 0 ? index : painting.last;
     const step = index >= from ? 1 : -1;
-    for (let i = from; i !== index + step; i += step) { values[i] = value; if (heights[i]) heights[i].x = value / 100; }
+    for (let i = from; i !== index + step; i += step) values[i] = value;
     painting.last = index;
   }
 
@@ -483,15 +477,13 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
         const from = dragging.from;
         [values[from], values[target]] = [values[target], values[from]];
         const box = layout();
-        if (offsets[target]) offsets[target].x = dragging.x - box.barW / 2 - (box.left + target * box.barW);
-        if (offsets[from]) offsets[from].x = (target - from) * box.barW;
-        if (heights[from]) { const h = heights[from]; heights[from] = heights[target]; heights[target] = h; }
+        startSlide(new Map([[target, dragging.x - box.barW / 2 - (box.left + target * box.barW)], [from, (target - from) * box.barW]]));
         changed = true;
       }
       dragging = null;
     }
     painting = null;
-    if (changed) { initial = values.slice(); prepare(); } // dữ liệu mới → ghi lại các bước
+    if (changed) { const keep = slide; initial = values.slice(); prepare(); slide = keep; } // dữ liệu mới → ghi lại các bước
     drawBars();
   }
   root.on('pointerup', endPointer);
@@ -510,9 +502,7 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     initial = next;
     values = initial.slice();
     hover = -1;
-    syncSprings();
-    appearAt = clock;
-    buildLabels();
+    slide = null;
     modeNote(count > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: cột quá hẹp để cầm, chuột trái cũng đổi chiều cao.` : '');
     labelNote(count > LABEL_MAX ? `Trên ${LABEL_MAX} cột: rê chuột lên cột để xem giá trị.` : '');
     playback?.pause();
@@ -525,6 +515,14 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     playback.pause();
     prepare();
   });
+  controls.heading('Cách vẽ: bộ vẽ Lai (Stardust)');
+  controls.slider({
+    label: 'Phần cột giao GPU vẽ (gpuShare)', min: 0, max: 100, step: 5, value: gpuShare * 100, unit: '%',
+    onInput: (v) => { gpuShare = v / 100; renderer.setGpuShare(gpuShare); renderer.draw(slideT()); showStats(true); },
+  });
+  const shareNote = controls.readout('');
+  const timeNote = controls.readout('Thời gian vẽ: ');
+  controls.note('0%: Canvas 2D (CPU) vẽ mọi cột. 100%: WebGL (GPU) vẽ mọi cột bằng một lệnh, Canvas 2D chỉ vẽ chữ – cách lai của Stardust. Cột trượt khi đổi chỗ chỉ đổi tham số t, không gửi lại dữ liệu lên GPU.');
   controls.heading('Dữ liệu');
   controls.select('Số phần tử', SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), String(n()), (value) => setData(preset, Number(value)));
   controls.select('Mẫu dữ liệu', PRESETS, preset, (value) => setData(value));
@@ -542,8 +540,8 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
   controls.note('Hổ phách: đang so sánh · San hô: vừa đổi chỗ / ghi · San hô đậm: pivot · Xanh mòng két đậm: đã đúng chỗ · Mờ: ngoài đoạn đang xử lý.');
 
   const playback = createPlayback(controls, {
-    onPlay: () => { if (finished()) { if (recording()) seek(0); else { resetRunState(); syncSprings(); } } acc = 0; },
-    onReset: () => { if (recording()) seek(0); else { resetRunState(); syncSprings(); refreshPanel(true); drawBars(); } },
+    onPlay: () => { if (finished()) { if (recording()) seek(0); else { resetRunState(); slide = null; } } acc = 0; },
+    onReset: () => { if (recording()) seek(0); else { resetRunState(); slide = null; refreshPanel(true); drawBars(); } },
     onStep: () => { stepForward(true); refreshPanel(true); drawBars(); },
     onBack: () => { if (recording()) seek(k - 1); },
     speed: { min: 0.25, max: 256 },
@@ -554,32 +552,32 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
   return {
     update(dt) {
       clock += dt;
-      let moving = clock - appearAt < 1.2 || (doneAt >= 0 && clock - doneAt < 0.8);
+      let rebuild = doneAt >= 0 && clock - doneAt < 0.8; // sóng xanh khi xong: màu đổi theo thời gian
       if (playback.playing) {
         // Mảng lớn có nhiều bước hơn hẳn → tăng nhịp theo n (n = 32: 3 bước/giây ở 1×; n = 1024: 96 bước/giây).
         const rate = BASE_RATE * playback.speed * Math.max(1, n() / 32);
         acc += dt * rate;
         const animate = rate <= ANIMATE_UNDER;
+        slideFor = Math.min(SLIDE_SECONDS, 0.9 / rate);
         // Giới hạn số bước mỗi khung hình để máy yếu không đứng hình.
         let budget = Math.min(Math.floor(acc), 20000);
         acc -= budget;
+        if (budget > 0) rebuild = true;
         while (budget-- > 0 && !finished()) stepForward(animate);
         refreshPanel(finished());
-        moving = true;
       }
-      for (const s of offsets) {
-        if (s.x !== 0 || s.v !== 0) { stepSpring(s, 0, dt, { stiffness: 260, damping: 24 }); moving = true; }
-      }
-      for (let i = 0; i < heights.length; i++) {
-        const goal = values[i] / 100;
-        if (heights[i].x !== goal || heights[i].v !== 0) { stepSpring(heights[i], goal, dt, { stiffness: 200, damping: 22 }); moving = true; }
-      }
-      if (moving) drawBars();
+      if (slide && clock - slideAt >= slideFor) { slide = null; rebuild = true; } // trượt xong: chốt x0 = x1
+      // Có bước mới → dựng lại cảnh (tải buffer một lần). Đang trượt → chỉ đổi t. Mỗi khung đều vẽ để đo.
+      if (rebuild) buildScene();
+      renderer.draw(slideT());
+      showStats();
     },
     resize(nextWidth, nextHeight) {
       size = { width: nextWidth, height: nextHeight };
-      buildLabels();
       drawBars();
+    },
+    destroy() {
+      renderer.destroy();
     },
   };
 }

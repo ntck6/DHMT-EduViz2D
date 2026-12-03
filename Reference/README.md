@@ -1,17 +1,18 @@
 # Reference – Tài liệu tham khảo
 
-Theo `Documents/yeu-cau/REGULATION.md` mục 1.4: bản PDF của các tài liệu đã dùng trong báo cáo + đường link. Số [n] theo `Documents/bao-cao/Tai lieu tham khao.md`.
+Theo `Documents/yeu-cau/REGULATION.md` mục 1.4: bản PDF của các tài liệu đã dùng trong báo cáo, kèm đường link. Số [n] theo `Documents/bao-cao/Tai lieu tham khao.md`. Dọn ngày 03/12/2026: chỉ giữ **4 bài báo + 1 sách nền**.
 
 | File | Tài liệu | Link |
 |---|---|---|
-| `Chhugani-et-al-2008.pdf` | [1] Chhugani et al. 2008, PVLDB 1(2) – sắp xếp trên CPU | https://doi.org/10.14778/1454159.1454171 |
-| `Satish-Harris-Garland-2009.pdf` | [2] Satish, Harris, Garland 2009, IPDPS – sắp xếp trên GPU (bản tác giả) | https://doi.org/10.1109/IPDPS.2009.5161005 |
-| **(chưa tải được)** | [3] Gowanlock, Karsin 2019, Parallel Computing 85 – sắp xếp lai CPU/GPU. **Tải qua thư viện trường trước T2 30/11** | https://doi.org/10.1016/j.parco.2019.01.004 |
-| `Gowanlock-Karsin-Fink-Wright-2019-DaMoN.pdf` | [4] DaMoN 2019 – tìm kiếm, trộn, phân hoạch lai CPU/GPU | https://doi.org/10.1145/3329785.3329926 |
-| `Gowanlock-Fink-Karsin-Wright-2021-SAC.pdf` | [5] SAC 2021 – chia việc và tranh chấp băng thông CPU/GPU | https://doi.org/10.1145/3412841.3441913 |
-| **(chưa tải)** `Harish-Narayanan-2007.pdf` | [8] Harish, Narayanan, HiPC 2007 – BFS, đường đi ngắn nhất trên GPU. A tải bản NVIDIA đăng công khai | https://doi.org/10.1007/978-3-540-77220-0_21 |
-| (không cần PDF) | [9] Hong, Oguntebi, Olukotun, PACT 2011 – BFS lai CPU/GPU, chỉ trích ở Ch5 | https://doi.org/10.1109/PACT.2011.14 |
+| `Bostock-Ogievetsky-Heer-2011.pdf` | [1] D3, IEEE TVCG 2011 – vẽ bằng CPU | https://doi.org/10.1109/TVCG.2011.185 |
+| `Ren-Lee-Hollerer-2017.pdf` | [2] Stardust, EuroVis 2017 – GPU + Lai ★ (Ch3, Ch4) | https://doi.org/10.1111/cgf.13178 |
+| `Dyken-et-al-2022.pdf` | [3] GraphWaGu, EGPGV 2022 – GPU mới nhất (WebGPU) | https://doi.org/10.2312/pgv.20221067 |
+| `Sengupta-et-al-2025.pdf` | [4] Sengupta et al., IMC '25 – đo chi phí GPU (Tài Lê tìm) | https://doi.org/10.1145/3730567.3764504 |
+| `Parisi-2014.pdf` | [5] Parisi, *Programming 3D Applications with HTML5 and WebGL* – nguồn pipeline duy nhất (chương 2, 5, 7) | sách do giảng viên cung cấp |
 
-Tài liệu nền tảng do thầy cung cấp (HTML5, OpenGL, OpenGL ES) nằm trong các thư mục con `HTML5/`, `OPENGL-…/`, `OPENGL ES-…/`.
+Đặt tên file theo tác giả và năm.
 
-Đặt tên file theo tác giả và năm, ví dụ `Hong-Oguntebi-Olukotun-2011.pdf`.
+**Đã bỏ** (không trích trong báo cáo):
+- Chuỗi sắp xếp lai cũ: Nyberg 1995, Kipfer 2004, Govindaraju 2006, Smilkov 2019, Maltenberger 2022. Các file này chưa từng commit nên đã xóa hẳn.
+- Chhugani 2008, Satish 2009, Gowanlock 2019, Gowanlock 2021.
+- Sách thầy cung cấp nhưng báo cáo không trích: *HTML5 Canvas – Lập trình Game 2D*, *OpenGL ES 2 for Android*, GLSL ES Specification, *OpenGL Graphics System*, *LearnOpenGL*, *Graphics Shaders*. Lấy lại được từ git (commit trước 03/12) nếu cần.

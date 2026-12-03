@@ -1,14 +1,21 @@
 # Chương 5. Kết luận và hướng phát triển
 
-> Khung, viết T3 8/12.
+> Khung dọn lại tối 01/12/2026. Người viết: **A**. Viết sau khi có số đo (T2 7 – T3 8/12).
 
 ## 5.1. Kết luận
-Kết quả đạt được so với mục tiêu ở Chương 1. Trả lời câu hỏi nghiên cứu theo G1–G4 (Ch4): cách lai có thắng không, trong điều kiện nào; lợi thế GPU thay đổi thế nào khi đi từ sắp xếp (nhiều tính) sang tìm kiếm (chủ yếu đọc bộ nhớ) và đồ thị (truy cập không đều). Nếu cách lai nhanh kém dự kiến: CPU và GPU tranh nhau băng thông bộ nhớ [5].
+
+- Đã khảo sát số liệu 4 công trình về vẽ trên trình duyệt ([1]–[4]) theo cùng khung 8 bước của [5].
+- Đã cài đặt lại cách vẽ lai của [2] bằng WebGL 2 thành một bộ vẽ có tham số `gpuShare`, dùng cho 3 bài DSA với 19 thuật toán.
+- Kết quả đo: trả lời G1–G4; điểm chuyển CPU → GPU trên máy 1 và máy 2. [điền]
 
 ## 5.2. Hạn chế
-WebGL 2 không có compute shader và phép cộng nguyên tử; không có pinned memory, không chồng được chép và tính; JavaScript một luồng, không SIMD; đo trong trình duyệt chịu ảnh hưởng của các tab và GPU được chọn.
+
+- WebGL 2 không có compute shader, nên mọi việc tính (thuật toán, bố cục) vẫn ở CPU; chỉ việc vẽ được chia.
+- Chữ chỉ vẽ được bằng CPU (Canvas 2D), nên số chữ lớn sẽ thành nút thắt.
+- Mới đo trên 2 máy, một trình duyệt. [điền thêm sau khi đo]
 
 ## 5.3. Hướng phát triển
-- Chuyển phần GPU sang WebGPU compute shader.
-- Radix sort trên GPU theo [2].
-- BFS lai: chọn CPU hay GPU cho từng tầng theo kích thước sóng [9]; mở rộng từ lưới sang đồ thị tổng quát.
+
+- **WebGPU:** chuyển cả việc tính bố cục sang GPU như [3]; [4] cho thấy WebGPU nhanh hơn WebGL khi dữ liệu lớn.
+- Chọn `gpuShare` tự động theo n và theo loại máy, dựa trên điểm chuyển đo được.
+- Thêm thuật toán đồ thị: Dijkstra, Prim, DFS, sắp xếp tô-pô.
