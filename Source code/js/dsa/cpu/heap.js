@@ -1,8 +1,7 @@
 // Hàng đợi ưu tiên bằng heap nhị phân (min-heap) – A. Không dùng DOM → kiểm tra bằng node --test.
 //
 // Dùng ở:
-//   - merge.js: trộn k khối đã sắp (cách lai CPU+GPU của B, theo [3]);
-//   - bài Đồ thị: Dijkstra, A*, Prim lấy đỉnh có khoảng cách nhỏ nhất.
+//   - bài Đồ thị: A* lấy ô có f = g + h nhỏ nhất.
 //
 //   const heap = createMinHeap((a, b) => a.dist - b.dist);   // compare < 0 nghĩa là a ưu tiên hơn b
 //   heap.push({ node: 3, dist: 7 });

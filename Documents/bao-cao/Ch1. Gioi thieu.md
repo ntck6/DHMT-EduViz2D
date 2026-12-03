@@ -1,103 +1,67 @@
 # Chương 1. Giới thiệu
 
-> Bản nháp theo hướng DSA (27/11/2026). Bố cục học theo báo cáo mẫu [DA-1.1] GeminiGPT: tổng quan → phát biểu bài toán (về đồ án, về ứng dụng) → ý nghĩa → ba hướng tiếp cận → giải pháp nhóm chọn → đóng góp. Mọi con số đều ghi rõ lấy từ bảng, hình, trang nào của bài báo.
+> Khung dọn lại tối 01/12/2026 theo `Documents/yeu-cau/FORMAT_PRESENTATION.md` (1.1 Bối cảnh → 1.2 Động lực → 1.3 Phát biểu bài toán → 1.4 Đóng góp) và `MANUAL_FAULT.md` (framework chưa đi vào phương pháp cụ thể; nêu ẩn số từng công đoạn). Người viết: **A**. Số [n] theo `Tai lieu tham khao.md`. Chỗ `[điền …]` viết tiếp sau.
 
-## 1.1. Tổng quan
+## 1.1. Bối cảnh chung
 
-Ba vấn đề dẫn đến đề tài:
+- Học cấu trúc dữ liệu và giải thuật (DSA) dễ hơn khi **thấy** từng bước: cột đổi chỗ khi sắp xếp, ô sáng lên khi tìm kiếm, sóng lan trên lưới khi duyệt đồ thị.
+- Ứng dụng web là cách phổ biến nhất để đưa hoạt cảnh tới người học: mở trình duyệt là chạy, không cài đặt.
+- Trình duyệt có hai cách vẽ chính lên phần tử `<canvas>` của HTML5:
+  - **Canvas 2D** – trình duyệt vẽ từng hình một theo lệnh của JavaScript;
+  - **WebGL** – gửi dữ liệu lên GPU rồi để shader vẽ hàng loạt [5, ch. 2].
+- Khi số phần tử tăng (hàng nghìn tới hàng triệu cột hay ô), cách vẽ quyết định hoạt cảnh có mượt hay không. Theo [2, mục 1], D3 vẽ chuyển động thời gian thực được khoảng 2.000 điểm.
 
-1. **Sắp xếp là bước nền của rất nhiều bài toán.** Cơ sở dữ liệu, đồ họa máy tính, sinh học tính toán đều dùng sắp xếp làm bước con [1, tr. 1313]. Trong đồ họa, sắp xếp dùng để vẽ vật thể trong suốt theo đúng thứ tự độ sâu và để dựng cấu trúc dữ liệu không gian từ tập điểm [2, mục V, tr. 5].
-2. **Trên CPU, khi dữ liệu lớn, tốc độ bị chặn bởi băng thông bộ nhớ chứ không phải số nhân.** Với 256 triệu phần tử, bản SIMD 4 nhân của Chhugani và cộng sự chỉ nhanh hơn 1 nhân 1,75 lần nếu không có bước trộn nhiều nhánh [1, mục 6.2, tr. 1322].
-3. **GPU sắp xếp nhanh hơn, nhưng dữ liệu phải được chép qua lại giữa CPU và GPU.** Satish và cộng sự công bố thời gian sắp xếp trên GPU *không tính* thời gian chép dữ liệu qua bus PCIe [2, mục V, tr. 5]. Khi đo thật, đường truyền PCIe chỉ đạt khoảng 11 GiB/s, bằng 69% đỉnh lý thuyết [4, tr. 10].
+*Hình 1.1 (cần vẽ): cùng một bước sắp xếp vẽ theo ba cách – Canvas 2D vẽ từng cột; WebGL vẽ mọi cột bằng một lệnh; lai: WebGL vẽ cột, Canvas 2D vẽ chữ.*
 
-> **Giải pháp:** Ứng dụng web (HTML5 + WebGL 2) minh họa và đo ba cách sắp xếp cùng một mảng: chỉ dùng CPU, chỉ dùng GPU, và chia việc cho cả CPU lẫn GPU. Nhóm cài đặt cách lai CPU+GPU.
+## 1.2. Động lực nghiên cứu
 
-*Hình 1.1 (cần vẽ): cùng một mảng 2²⁰ số đi qua ba đường. Đường CPU: chia khối, sắp xếp từng khối, trộn. Đường GPU: chép lên GPU, sắp xếp, chép về. Đường lai: GPU sắp xếp từng khối, CPU trộn các khối.*
+**Ý nghĩa thực tiễn:**
+- Người học dùng máy cá nhân, nhiều máy chỉ có GPU tích hợp. Cần cách vẽ chạy tốt cả khi dữ liệu nhỏ (một bài giảng 32 cột) lẫn khi dữ liệu lớn (65.536 cột để thấy khác biệt giữa O(n²) và O(n log n)).
+- GPU không phải lúc nào cũng nhanh hơn: với dữ liệu nhỏ, CPU thắng vì GPU tốn chi phí khởi tạo cố định – khoảng 0,1 s để dựng context WebGL [4, mục 4.1]; Stardust cũng khởi tạo chậm hơn Canvas khi ít mark vì phải biên dịch shader [2, mục 6].
+- WebGL không có sẵn cách vẽ chữ, trong khi hoạt cảnh giáo dục cần nhiều chữ (giá trị, chỉ số, con trỏ i/j).
 
-## 1.2. Phát biểu bài toán
+**Ý nghĩa khoa học:**
+- Xác định **điểm chuyển**: số phần tử bao nhiêu thì nên giao việc vẽ cho GPU, trên chính ứng dụng của nhóm và trên hai loại máy.
+- Kiểm chứng lại kết quả của [2] (khung đầu nhanh khoảng 2 lần, các khung sau nhanh 10–100 lần so với Canvas, Hình 7) trong một ứng dụng khác, với WebGL 2.
 
-### 1.2.1. Về đồ án
+## 1.3. Phát biểu bài toán
 
-**Mục tiêu đồ án:** Nghiên cứu cách chia việc sắp xếp giữa CPU và GPU trong trình duyệt, và xây dựng ứng dụng web minh họa trực quan cách sắp xếp lai CPU+GPU.
+**Input:**
+- Dữ liệu của bài học: mảng n số (sắp xếp, tìm kiếm), lưới hoặc đồ thị (đồ thị);
+- thuật toán người học chọn (1 trong 19);
+- tham số chia việc vẽ `gpuShare` ∈ [0, 1].
 
-| Đầu vào | Đầu ra: ứng dụng web HTML5 + WebGL 2 |
-|---|---|
-| 1. **Ba bài báo** đại diện ba hướng: CPU [1], GPU [2], CPU+GPU [3] | 1. **Tạo dữ liệu:** chọn n và phân bố (ngẫu nhiên, gần có thứ tự, đảo ngược, nhiều phần tử trùng) |
-| 2. **Đặc tả nền tảng:** HTML5 (canvas, sự kiện, `requestAnimationFrame`), WebGL 2 (texture, framebuffer, shader GLSL ES 3.00, `readPixels`) | 2. **Chạy ba cách:** CPU, GPU, Lai; xem từng bước (các khối, mạng so sánh bitonic, bước trộn) |
-| | 3. **Điều khiển:** Play / Pause / Step, tốc độ, chọn số khối k |
-| | 4. **Đo và so sánh:** thời gian từng công đoạn (sắp xếp, chép CPU↔GPU, trộn), biểu đồ theo n |
-| | 5. **Xuất kết quả:** CSV số đo, ảnh PNG |
+**Output:**
+- Hoạt cảnh từng bước của thuật toán trên canvas: mark (cột, ô, nút, cạnh) và chữ (giá trị, chỉ số, con trỏ);
+- số đo: thời gian khởi tạo + khung đầu, thời gian mỗi khung sau (ms), fps.
 
-### 1.2.2. Về ứng dụng
+**Output xác thực (groundtruth):**
+- Kết quả thuật toán kiểm bằng test tự động (mảng đã sắp, vị trí tìm được, khoảng cách ngắn nhất).
+- Hình vẽ: mọi `gpuShare` phải cho **cùng một ảnh** với `gpuShare` = 0, sai khác chỉ ở mép hình do khử răng cưa.
 
-**Mục tiêu ứng dụng:** Sắp xếp mảng A theo thứ tự không giảm bằng một trong ba cách, và đo thời gian từng công đoạn.
+**Framework chung – 8 bước dựng ứng dụng WebGL trên canvas HTML5 [5, ch. 2], áp dụng cho 2D, cộng vòng lặp chuyển động [5, ch. 5].** Mỗi bước nêu việc phải làm, chưa chọn cách làm cụ thể:
 
-- **Đầu vào:** I = (A, n, k, m)
-  - A = (a₁, …, aₙ): mảng số thực 32 bit (phần đo); phần minh họa từng bước dùng số nguyên 3–100 cho dễ đọc và để Counting, Radix sort chạy được
-  - n: số phần tử
-  - k: số khối (chỉ dùng cho cách lai)
-  - m ∈ {CPU, GPU, Lai}: cách chạy
-- **Đầu ra:** A\* là một hoán vị của A sao cho a\*₁ ≤ a\*₂ ≤ … ≤ a\*ₙ, kèm thời gian
-
-  T(m, n, k) = T_sắp xếp + T_chép + T_trộn
-
-**Tính chất bài toán:**
-
-- Khác với bài toán tối ưu, kết quả đúng là **duy nhất** và kiểm tra được ngay: duyệt một lượt xem có a\*ᵢ ≤ a\*ᵢ₊₁ với mọi i không. Vì vậy cái cần tối ưu là **thời gian**, không phải chất lượng nghiệm.
-- Cận dưới của sắp xếp dựa trên so sánh là O(n log n). GPU không giảm được tổng số phép so sánh mà chia chúng ra cho hàng nghìn luồng chạy cùng lúc.
-- Với cách GPU và cách lai, T_chép không bao giờ bằng 0. Chọn k và chia việc thế nào để T_chép không nuốt mất phần lợi của GPU chính là câu hỏi của đồ án.
-
-## 1.3. Ý nghĩa thực tiễn
-
-**1. Sắp xếp xuất hiện trong nhiều lĩnh vực:**
-
-| # | Lĩnh vực | Sắp xếp dùng để |
+| Bước [5] | Việc phải làm | Ẩn số cần tìm |
 |---|---|---|
-| 1 | Cơ sở dữ liệu | `ORDER BY`, phép nối (sort-merge join), loại trùng [1, tr. 1313] |
-| 2 | Đồ họa máy tính | vẽ vật thể trong suốt từ xa đến gần; sắp xếp hạt; dựng cây không gian từ tập điểm [2, tr. 5] |
-| 3 | Hệ thống thông tin địa lý | sắp xếp điểm theo mã không gian để truy vấn vùng |
-| 4 | Sinh học tính toán | sắp xếp đoạn gene khi so khớp chuỗi [1, tr. 1313] |
-| 5 | **Giáo dục (trọng tâm đề tài)** | thấy được *vì sao* cùng một thuật toán lại nhanh chậm khác nhau trên CPU và GPU |
+| 1. Tạo canvas | Đặt vùng vẽ vào trang | Dùng mấy lớp canvas, xếp lớp nào trên lớp nào |
+| 2. Lấy context | Chọn API vẽ cho từng lớp | Lớp nào dùng Canvas 2D, lớp nào dùng WebGL |
+| 3. Viewport | Khớp vùng vẽ với kích thước khung, DPR | – |
+| 4. Buffer | Đưa dữ liệu hình lên nơi vẽ | **Phần tử nào đưa lên GPU (`gpuShare`)**; mỗi phần tử gồm những số nào; khi nào phải tải lại |
+| 5. Ma trận | Đổi tọa độ điểm ảnh sang tọa độ vẽ | Phép chiếu 2D |
+| 6. Shader | Quy định cách vẽ một phần tử | Hình mẫu; cách tính vị trí khi đang chuyển động |
+| 7. Tham số shader | Truyền giá trị chung cho mọi phần tử | Tham số nào đổi mỗi khung (ví dụ tiến độ chuyển động t) |
+| 8. Vẽ | Phát lệnh vẽ | Bao nhiêu lệnh vẽ mỗi khung; thứ tự lớp |
+| + Vòng lặp | Gọi lại bước 7–8 mỗi khung (`requestAnimationFrame`) | Mỗi khung áp bao nhiêu bước thuật toán |
 
-**2. Nhu cầu chạy ngay trên trình duyệt:**
+*Hình 1.2 (cần vẽ): sơ đồ 8 bước, mũi tên từ "bước thuật toán (CPU)" vào bước 4, vòng lặp quay về bước 7.*
 
-- *Trực quan hóa:* sinh viên mở trang web là chạy được, không cài CUDA, không cần card NVIDIA.
-- *Yêu cầu thuật toán:* phải chạy được bằng WebGL 2, không có compute shader, nên chọn thuật toán có luồng so sánh cố định là bitonic sort.
-- *Giá trị mang lại:* người học thấy tận mắt chi phí chép dữ liệu, thứ mà các bài đo GPU thường bỏ qua [2, tr. 5].
+**Độ đo** (theo MANUAL_FAULT mục 6):
+- độ đúng: sai khác ảnh giữa các `gpuShare`;
+- độ phức tạp tính toán: thời gian mỗi khung, số lệnh vẽ mỗi khung (O(n) lệnh với Canvas 2D, O(1) lệnh với WebGL instancing).
 
-## 1.4. Ý nghĩa khoa học
+## 1.4. Đóng góp
 
-- **Đo được phần bị bỏ qua:** tách riêng T_chép trong tổng thời gian, ở môi trường trình duyệt (WebGL 2), chứ không chỉ trên CUDA như các bài gốc.
-- **Phương pháp chia việc:** áp dụng ý tưởng "GPU sắp xếp từng khối, CPU trộn" của [3] cho một nền tảng hạn chế hơn (không có pinned memory, không có CUDA stream), rồi xem ý tưởng đó còn giữ được bao nhiêu lợi ích.
-
-## 1.5. Ba hướng tiếp cận bài toán
-
-| | 1. Chỉ CPU | 2. Chỉ GPU | 3. Lai CPU+GPU ★ |
-|---|---|---|---|
-| **Ý tưởng** | Merge sort chia khối vừa bộ nhớ đệm, dùng SIMD và nhiều nhân | Radix sort / merge sort chia hàng nghìn luồng | GPU sắp xếp từng khối, CPU trộn các khối, việc chép dữ liệu chạy song song với tính toán |
-| **Ưu** | Không phải chép dữ liệu; dữ liệu bao lớn cũng được (tới 256M phần tử [1, Bảng 2]) | Rất nhanh khi dữ liệu đã nằm trên GPU | Dùng cả hai bộ xử lý; xử lý được dữ liệu lớn hơn bộ nhớ GPU |
-| **Nhược** | Bị chặn bởi băng thông bộ nhớ | Phải chép qua PCIe; bị giới hạn bởi bộ nhớ GPU | Khó cân bằng việc; bước trộn trên CPU dễ thành nút cổ chai |
-| **Đại diện** | Chhugani et al., VLDB 2008 [1] | Satish et al., IPDPS 2009 [2] | Gowanlock & Karsin, Parallel Computing 2019 [3] |
-
-### Giải pháp nhóm lựa chọn: bài báo [3] (hướng lai)
-
-Vì sao chọn [3]:
-
-1. **Giải quyết đúng chỗ [2] bỏ qua.** [2] không tính thời gian chép dữ liệu [2, tr. 5]. [3] coi chi phí chép là vấn đề chính và vẫn nhanh hơn bản CPU song song tới **3,47 lần** [3, tóm tắt].
-2. **Kế thừa cả hai bài trước.** Phần GPU sắp xếp khối giống [2]. Phần CPU trộn nhiều nhánh giống [1, Hình 6, tr. 1319].
-3. **Làm được trong trình duyệt.** Chỉ cần GPU sắp xếp từng khối có kích thước cố định, việc mà bitonic sort trên WebGL 2 làm được. Phần trộn dùng JavaScript.
-4. **Dễ minh họa và đo.** Mỗi công đoạn (chia khối, sắp xếp, chép, trộn) là một bước nhìn thấy và đo riêng được.
-
-## 1.6. Đóng góp
-
-1. **Khảo sát tài liệu:** so sánh ba hướng sắp xếp CPU, GPU, CPU+GPU qua ba công trình tiêu biểu, theo cùng tiêu chí (ý tưởng, quy trình, phần cứng, kết quả, hạn chế), và chỉ ra mối nối giữa chúng: [2] so trực tiếp với [1], còn [3] giải quyết phần [2] bỏ qua.
-2. **Ứng dụng:** xây dựng ứng dụng web HTML5 + WebGL 2 cài đặt cả ba cách (merge sort trên CPU, bitonic sort trên GPU, cách lai theo [3]), minh họa từng bước và đo thời gian từng công đoạn.
-
----
-
-**Tài liệu trích trong chương** (đánh số lại khi ghép báo cáo)
-
-- [1] J. Chhugani, A. D. Nguyen, V. W. Lee, W. Macy, M. Hagog, Y.-K. Chen, A. Baransi, S. Kumar, P. Dubey. *Efficient implementation of sorting on multi-core SIMD CPU architecture*. PVLDB 1(2): 1313–1324, 2008. DOI 10.14778/1454159.1454171.
-- [2] N. Satish, M. Harris, M. Garland. *Designing efficient sorting algorithms for manycore GPUs*. IEEE IPDPS 2009. DOI 10.1109/IPDPS.2009.5161005.
-- [3] M. Gowanlock, B. Karsin. *A hybrid CPU/GPU approach for optimizing sorting throughput*. Parallel Computing 85: 45–55, 2019. DOI 10.1016/j.parco.2019.01.004.
-- [4] M. Gowanlock, B. Karsin, Z. Fink, J. Wright. *Accelerating the unacceleratable: Hybrid CPU/GPU algorithms for memory-bound database primitives*. DaMoN 2019. DOI 10.1145/3329785.3329926.
+1. **Khảo sát số liệu** của 4 công trình về vẽ trên trình duyệt ([1]–[4]), trình bày theo cùng 8 bước của [5] (Ch2).
+2. **Cài đặt lại cách vẽ lai của [2] Stardust** bằng WebGL 2 thành một bộ vẽ duy nhất có tham số `gpuShare`, dùng cho 3 bài DSA: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6), đồ thị (4) (Ch3, Ch4).
+3. **Đo và tìm điểm chuyển** CPU → GPU trên ứng dụng của nhóm, trên hai loại máy, theo đúng cách đo của [2, mục 6.1] (Ch4).
+4. **Ứng dụng giáo dục EduViz2D**: hoạt cảnh từng bước, mã giả sáng dòng đang chạy, tua lại, sửa dữ liệu bằng chuột.

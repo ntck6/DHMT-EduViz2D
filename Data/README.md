@@ -4,9 +4,7 @@ Theo `Documents/yeu-cau/REGULATION.md` mục 1.5. Kế hoạch đo: `Documents/k
 
 | Thư mục con (tạo khi có dữ liệu) | Nội dung |
 |---|---|
-| `sort/` | CSV thời gian CPU / GPU / Lai theo n = 2¹⁰…2²², tách sắp xếp, chép CPU↔GPU, trộn; thời gian theo số khối k |
-| `search/` | CSV tìm kiếm hàng loạt CPU / GPU / Lai theo số truy vấn |
-| `graph/` | CSV số ô duyệt của A* so với Dijkstra |
+| `render/` | CSV từ trang đo `Source code/benchmark/`: thời gian khởi tạo + khung đầu và thời gian mỗi khung sau (ms) của bộ vẽ Lai, theo `gpuShare` (0; 0,25; 0,5; 0,75; 1) × 3 cảnh (cột, ô mảng, lưới/nút/cạnh) × n = 10²…10⁶ |
 | `screenshots/` | Ảnh chụp các bài, dùng cho hình của Ch3, Ch4 |
 
-Mỗi CSV ghi tên GPU, trình duyệt, kích thước khung vẽ (lấy từ `Source code/benchmark/env.js`); đo trên ít nhất 2 máy.
+Mỗi CSV ghi tên GPU, trình duyệt, kích thước khung vẽ (lấy từ `Source code/benchmark/env.js`); đo trên 2 máy (GPU rời và GPU tích hợp nếu có).

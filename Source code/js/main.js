@@ -7,6 +7,7 @@ import { createControls } from './core/controls.js';
 import { createPanel } from './core/panel.js';
 import { createFpsMeter } from './core/fps.js';
 import { createGLLayer } from './core/gl-layer.js';
+import { create2DLayer } from './core/canvas2d-layer.js';
 import { downloadBlob, exportPNG, startRecording } from './core/export.js';
 import { COLOR, LABEL_STYLE, setCanvasTheme } from './core/theme.js';
 import { icon } from './core/icons.js';
@@ -109,6 +110,14 @@ function addGLLayer() {
   return layer;
 }
 
+// Lớp Canvas 2D (phần CPU của bộ vẽ Lai): nằm trên các lớp WebGL, dưới canvas PixiJS.
+function add2DLayer() {
+  const layer = create2DLayer(host, app.canvas);
+  layer.resize(width, height);
+  glLayers.push(layer);
+  return layer;
+}
+
 async function openLesson() {
   const lesson = visibleLessons.find((item) => item.id === location.hash.slice(1)) ?? visibleLessons[0];
   const token = ++loadToken;
@@ -136,7 +145,7 @@ async function openLesson() {
   width = app.screen.width;
   height = app.screen.height;
   currentId = lesson.id;
-  current = module.mount({ root, app, host, controls, panel, width, height, createGLLayer: addGLLayer, setCaption }) ?? {};
+  current = module.mount({ root, app, host, controls, panel, width, height, createGLLayer: addGLLayer, create2DLayer: add2DLayer, setCaption }) ?? {};
 }
 
 app.ticker.add((ticker) => {
