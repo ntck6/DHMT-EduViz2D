@@ -4,18 +4,19 @@
 
 ## 5.1. Kết luận
 
-- Đã khảo sát số liệu 4 công trình về vẽ trên trình duyệt ([1]–[4]) theo cùng khung 8 bước của [5].
-- Đã cài đặt lại cách vẽ lai của [2] bằng WebGL 2 thành một bộ vẽ có tham số `gpuShare`, dùng cho 3 bài DSA với 19 thuật toán.
-- Kết quả đo: trả lời G1–G4; điểm chuyển CPU → GPU trên máy 1 và máy 2. [điền]
+- Đã khảo sát số liệu 4 công trình về vẽ trên trình duyệt ([1]–[5]) theo cùng khung 8 bước của [6].
+- Đã dùng thư viện [3] NetV.js theo cách lai của bài (WebGL 2 instancing vẽ hình, Canvas 2D vẽ chữ) làm bộ vẽ cho 3 bài DSA với 19 thuật toán; nhóm tự viết phần nạp từng bước và chuyển động.
+- Kết quả đo: trả lời G1–G4; so fps theo số nút với [3] Hình 6 trên máy 1 và máy 2. [điền]
 
 ## 5.2. Hạn chế
 
-- WebGL 2 không có compute shader, nên mọi việc tính (thuật toán, bố cục) vẫn ở CPU; chỉ việc vẽ được chia.
+- WebGL 2 không có compute shader, nên mọi việc tính (thuật toán, bố cục) vẫn ở CPU; GPU chỉ vẽ.
 - Chữ chỉ vẽ được bằng CPU (Canvas 2D), nên số chữ lớn sẽ thành nút thắt.
+- NetV.js không nội suy chuyển động trên GPU, không đổi kích thước được (phải tạo lại khi khung đổi cỡ) và bỏ mất hình hẹp dưới khoảng 0,5 điểm ảnh (nhóm nâng lên tối thiểu 1 điểm ảnh).
 - Mới đo trên 2 máy, một trình duyệt. [điền thêm sau khi đo]
 
 ## 5.3. Hướng phát triển
 
-- **WebGPU:** chuyển cả việc tính bố cục sang GPU như [3]; [4] cho thấy WebGPU nhanh hơn WebGL khi dữ liệu lớn.
-- Chọn `gpuShare` tự động theo n và theo loại máy, dựa trên điểm chuyển đo được.
+- **WebGPU:** chuyển cả việc tính bố cục sang GPU như [4]; [5] cho thấy WebGPU nhanh hơn WebGL khi dữ liệu lớn.
+- Nội suy vị trí ngay trong shader (cần sửa thư viện) để chuyển động không phải ghi lại buffer vị trí mỗi khung.
 - Thêm thuật toán đồ thị: Dijkstra, Prim, DFS, sắp xếp tô-pô.

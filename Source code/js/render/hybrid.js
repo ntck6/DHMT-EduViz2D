@@ -1,47 +1,54 @@
-// BỘ VẼ DUY NHẤT của phần mềm: bộ vẽ LAI theo [2] Stardust (Ren, Lee, Höllerer, EuroVis 2017), mục 3.
-// Người phụ trách: B (chia, ghép, đo). A viết bản đầu ngày 01/12/2026. Không dùng DOM → splitMarks và
-// các hàm ghi mark kiểm tra được bằng node --test.
+// BỘ VẼ DUY NHẤT của phần mềm: bộ vẽ LAI theo [3] NetV.js (Han, Pan, Zhao, Chen, Visual Informatics 2021).
+// Người phụ trách: B. A viết bản đầu ngày 01/12/2026; ngày 05/12/2026 chuyển sang DÙNG THƯ VIỆN NetV.js
+// (lib/netv.min.js) và bỏ tham số gpuShare. Không dùng DOM → các hàm ghi mark và vòng đời setScene / draw
+// kiểm tra được bằng node --test.
+//
+// NGUỒN [3] (Reference/Han-et-al-2021.pdf, số trang theo file PDF):
+//   (N4) Mục 3.2.5, trang 4: WebGL vẽ nút và cạnh, nhãn vẽ trên CPU (SVG) và chỉ cho ít phần tử.
+//        → ở đây: phần GPU = thư viện NetV.js vẽ MỌI mark (render/netv-part.js); phần CPU = Canvas 2D chỉ
+//          vẽ chữ (render/cpu-part.js). Nhóm dùng Canvas 2D thay SVG để cùng là canvas HTML5.
+//   (N5) Mục 5, Hình 6, trang 4–5: đo fps theo số phần tử.
+//        → ở đây: times() trả thời gian từng phần để Ch4 làm lại thí nghiệm Hình 6. Cách lấy trung bình
+//          (30 khung, chạy 10 lần) theo [2] Stardust mục 6.1, trang 8, vì [3] không ghi số lần chạy.
 //
 // Thuật toán DSA chạy trên CPU và sinh ra các bước; mỗi bước được đổi thành một CẢNH (scene) rồi vẽ bằng
 // hai phần chồng lên nhau trên cùng khung vẽ:
-//   - phần GPU (gpu-part.js): canvas WebGL 2 nằm dưới – vẽ gpuShare × số mark của mỗi lớp;
-//   - phần CPU (cpu-part.js): canvas 2D nằm trên – vẽ số mark còn lại + TOÀN BỘ chữ.
-// gpuShare (0 → 1) = phần mark giao GPU vẽ:
-//   0            mọi mark do Canvas 2D vẽ – đầu mút "CPU", giống mốc "standard HTML5 Canvas" của [2] mục 6.1;
-//   1 (mặc định) mọi mark do GPU vẽ, chữ do Canvas 2D vẽ – đúng cách lai của [2] mục 3.
-// Chia mỗi lớp: round(gpuShare · số mark) mark ĐẦU của lớp → phần GPU, phần còn lại → phần CPU.
+//   - phần GPU (netv-part.js): thư viện NetV.js, canvas WebGL 2 nằm dưới – vẽ mọi hình;
+//   - phần CPU (cpu-part.js): canvas 2D nằm trên – vẽ toàn bộ chữ.
 //
-// Vòng lặp (theo [5] Parisi chương 5): mỗi khung requestAnimationFrame gọi draw(t), t ∈ [0, 1] là tiến độ
-// chuyển động của bước hiện tại. setScene / setGpuShare chỉ gọi khi cảnh hoặc tham số đổi – lúc đó mới tải
-// buffer lên GPU; draw(t) không tải lại buffer (ý chính của [2] mục 4).
+// Vòng lặp (theo [6] Parisi chương 5): mỗi khung (ticker PixiJS → requestAnimationFrame) gọi draw(t),
+// t ∈ [0, 1] là tiến độ chuyển động của bước hiện tại. setScene chỉ gọi khi cảnh đổi – lúc đó mới đưa dữ liệu
+// vào NetV.js; trong lúc trượt, draw(t) chỉ dời các hình đang di chuyển (NetV.js không nội suy trên GPU, xem
+// netv-part.js).
 //
-// Đo (Ch4, theo [2] mục 6.1): times() trả về thời gian (ms) của khung vừa vẽ: cpu (phần Canvas 2D),
-// gpu (phần WebGL, đo sau gl.finish() để GPU vẽ xong thật), frame (cả khung); setup = thời gian setScene
-// gần nhất (chia + tải buffer).
+// Đo (Ch4): times() trả về thời gian (ms) của khung vừa vẽ: gpu (phần NetV.js, có gl.finish() để GPU vẽ xong
+// thật), cpu (phần chữ Canvas 2D), frame (cả khung); setup = thời gian setScene gần nhất.
 export const READY = true;
 
 /**
  * ĐỊNH DẠNG CẢNH – số float của MỘT mark trong mỗi lớp:
  *   rects   x0, y0, x1, y1, w, h, r, g, b, a   – góc trên trái đi từ (x0, y0) tới (x1, y1) theo t
  *   circles x0, y0, x1, y1, radius, r, g, b, a – tâm đi từ (x0, y0) tới (x1, y1) theo t
- *   lines   ax, ay, bx, by, width, r, g, b, a  – đoạn thẳng đứng yên
+ *   links   a, b, width, r, g, b, a            – cạnh nối hình tròn thứ a với hình tròn thứ b
+ * Cạnh phải nối hai hình tròn vì cạnh của NetV.js luôn nối hai nút (mã nguồn NetV.js: link có source,
+ * target); cạnh tự đi theo nút khi nút di chuyển.
  * Tọa độ: điểm ảnh CSS, gốc ở góc trên trái, y hướng xuống. Màu: 0..1, chưa nhân alpha.
- * Ngoài ba lớp mark, cảnh có texts (định dạng ở cpu-part.js) – luôn do phần CPU vẽ.
+ * Ngoài ba lớp hình, cảnh có texts (định dạng ở cpu-part.js) – luôn do phần CPU vẽ.
  */
-export const MARK_FLOATS = Object.freeze({ rects: 10, circles: 9, lines: 9 });
-const LAYERS = Object.keys(MARK_FLOATS);
+export const MARK_FLOATS = Object.freeze({ rects: 10, circles: 9, links: 7 });
+export const LAYERS = Object.freeze(Object.keys(MARK_FLOATS));
 
 /**
- * @typedef {{ rects: Float32Array, circles: Float32Array, lines: Float32Array }} Marks
+ * @typedef {{ rects: Float32Array, circles: Float32Array, links: Float32Array }} Marks
  * @typedef {Marks & { texts: object[] }} Scene
  */
 
-/** Cảnh rỗng có sẵn chỗ cho n hình chữ nhật. */
-export function createScene({ rects = 0, circles = 0, lines = 0 } = {}) {
+/** Cảnh rỗng có sẵn chỗ cho số hình mỗi lớp. */
+export function createScene({ rects = 0, circles = 0, links = 0 } = {}) {
   return {
     rects: new Float32Array(rects * MARK_FLOATS.rects),
     circles: new Float32Array(circles * MARK_FLOATS.circles),
-    lines: new Float32Array(lines * MARK_FLOATS.lines),
+    links: new Float32Array(links * MARK_FLOATS.links),
     texts: [],
   };
 }
@@ -68,75 +75,50 @@ export function writeCircleMark(data, i, x0, y0, x1, y1, radius, color, alpha = 
   writeColor(data, o + 5, color, alpha);
 }
 
-/** Ghi đoạn thẳng thứ i từ (ax, ay) tới (bx, by). */
-export function writeLineMark(data, i, ax, ay, bx, by, width, color, alpha = 1) {
-  const o = i * MARK_FLOATS.lines;
-  data[o] = ax; data[o + 1] = ay; data[o + 2] = bx; data[o + 3] = by; data[o + 4] = width;
-  writeColor(data, o + 5, color, alpha);
+/** Ghi cạnh thứ i nối hình tròn thứ a với hình tròn thứ b. */
+export function writeLinkMark(data, i, a, b, width, color, alpha = 1) {
+  const o = i * MARK_FLOATS.links;
+  data[o] = a; data[o + 1] = b; data[o + 2] = width;
+  writeColor(data, o + 3, color, alpha);
 }
 
-/**
- * Chia mark mỗi lớp theo gpuShare: round(gpuShare · số mark) mark ĐẦU → GPU, còn lại → CPU.
- * Không chép dữ liệu (subarray). `counts` (tùy chọn) giới hạn số mark thật của mỗi lớp khi mảng dài hơn.
- * @returns {{ gpu: Marks, cpu: Marks }}
- */
-export function splitMarks(scene, gpuShare, counts = {}) {
-  const share = Math.min(1, Math.max(0, gpuShare));
-  const gpu = {};
-  const cpu = {};
+/** Số mark thật của mỗi lớp: `counts` (khi mảng được cấp dư để dùng lại) hoặc độ dài mảng. */
+export function markCounts(scene, counts = {}) {
+  const out = {};
   for (const name of LAYERS) {
-    const floats = MARK_FLOATS[name];
-    const data = scene[name] ?? new Float32Array(0);
-    const count = Math.min(counts[name] ?? Infinity, Math.floor(data.length / floats));
-    const g = Math.round(share * count);
-    gpu[name] = data.subarray(0, g * floats);
-    cpu[name] = data.subarray(g * floats, count * floats);
+    const capacity = Math.floor((scene[name]?.length ?? 0) / MARK_FLOATS[name]);
+    out[name] = Math.min(counts[name] ?? Infinity, capacity);
   }
-  return { gpu, cpu };
+  return out;
 }
 
 /**
  * @param {{
- *   gl: WebGL2RenderingContext,
- *   cpuPart: { draw(marks: Marks, texts: object[], t: number): void, destroy(): void },
- *   gpuPart: { upload(marks: Marks): void, draw(t: number): void, destroy(): void },
+ *   gpuPart: { upload(scene: Scene, counts: object): void, draw(t: number): void, finish?(): void, destroy(): void },
+ *   cpuPart: { draw(texts: object[], t: number): void, destroy(): void },
  *   measureGpu?: boolean,
  * }} parts
  */
-export function createHybridRenderer({ gl, cpuPart, gpuPart, measureGpu = true } = {}) {
-  if (!gl || !cpuPart || !gpuPart) throw new Error('createHybridRenderer: cần gl, cpuPart, gpuPart');
-  let gpuShare = 1;
+export function createHybridRenderer({ gpuPart, cpuPart, measureGpu = true } = {}) {
+  if (!gpuPart || !cpuPart) throw new Error('createHybridRenderer: cần gpuPart, cpuPart');
   let scene = null;
-  let counts = {};
-  let split = { gpu: {}, cpu: { rects: new Float32Array(0), circles: new Float32Array(0), lines: new Float32Array(0) } };
   const last = { cpu: 0, gpu: 0, frame: 0, setup: 0 };
-
-  function apply() {
-    const start = performance.now();
-    split = splitMarks(scene, gpuShare, counts);
-    gpuPart.upload(split.gpu);
-    last.setup = performance.now() - start;
-  }
 
   return {
     /** counts: số mark thật mỗi lớp khi mảng của cảnh được cấp dư (dùng lại giữa các bước). */
-    setScene(nextScene, nextCounts = {}) {
+    setScene(nextScene, counts = {}) {
       scene = nextScene;
-      counts = nextCounts;
-      apply();
+      const start = performance.now();
+      gpuPart.upload(scene, markCounts(scene, counts));
+      last.setup = performance.now() - start;
     },
-    setGpuShare(value) {
-      gpuShare = Math.min(1, Math.max(0, value));
-      if (scene) apply();
-    },
-    get gpuShare() { return gpuShare; },
     draw(t) {
       if (!scene) return;
       const start = performance.now();
-      gpuPart.draw(t);
-      if (measureGpu) gl.finish();
+      gpuPart.draw(t);          // [3] (N4): NetV.js (WebGL 2) vẽ mọi hình …
+      if (measureGpu) gpuPart.finish?.();
       const mid = performance.now();
-      cpuPart.draw(split.cpu, scene.texts, t);
+      cpuPart.draw(scene.texts, t); // … Canvas 2D vẽ chữ chồng lên trên
       const end = performance.now();
       last.gpu = mid - start;
       last.cpu = end - mid;

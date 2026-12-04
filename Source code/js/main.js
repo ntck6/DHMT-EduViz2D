@@ -6,7 +6,7 @@ import { createStage } from './core/stage.js';
 import { createControls } from './core/controls.js';
 import { createPanel } from './core/panel.js';
 import { createFpsMeter } from './core/fps.js';
-import { createGLLayer } from './core/gl-layer.js';
+import { createNetVLayer } from './core/netv-layer.js';
 import { create2DLayer } from './core/canvas2d-layer.js';
 import { downloadBlob, exportPNG, startRecording } from './core/export.js';
 import { COLOR, LABEL_STYLE, setCanvasTheme } from './core/theme.js';
@@ -65,7 +65,7 @@ setCaption('');
 let current = null; // bài đang chạy: { update, resize, destroy }
 let currentId = null;
 let root = null; // Container riêng của bài đang chạy
-let glLayers = []; // các lớp WebGL thuần bài đang dùng
+let layers = []; // các lớp vẽ bài đang dùng (lớp NetV.js, lớp Canvas 2D)
 let width = 0;
 let height = 0;
 let loadToken = 0;
@@ -102,19 +102,19 @@ function renderMenu(activeId) {
   menu.append(progress);
 }
 
-// Bài học gọi hàm này (nhận qua mount) để có một lớp WebGL thuần riêng.
-function addGLLayer() {
-  const layer = createGLLayer(host);
+// Bài học gọi hàm này (nhận qua mount) để có lớp chứa thư viện NetV.js (phần GPU của bộ vẽ Lai), nằm dưới cùng.
+function addNetVLayer() {
+  const layer = createNetVLayer(host);
   layer.resize(width, height);
-  glLayers.push(layer);
+  layers.push(layer);
   return layer;
 }
 
-// Lớp Canvas 2D (phần CPU của bộ vẽ Lai): nằm trên các lớp WebGL, dưới canvas PixiJS.
+// Lớp Canvas 2D (phần CPU của bộ vẽ Lai – chữ): nằm trên lớp NetV.js, dưới canvas PixiJS.
 function add2DLayer() {
   const layer = create2DLayer(host, app.canvas);
   layer.resize(width, height);
-  glLayers.push(layer);
+  layers.push(layer);
   return layer;
 }
 
@@ -134,8 +134,8 @@ async function openLesson() {
   // Dọn bài cũ: bài tự dọn phần riêng (nếu có), khung xóa mọi thứ đã vẽ.
   current?.destroy?.();
   root?.destroy({ children: true });
-  glLayers.forEach((layer) => layer.destroy());
-  glLayers = [];
+  layers.forEach((layer) => layer.destroy());
+  layers = [];
   controls.clear();
   panel.clear();
   setCaption('');
@@ -145,7 +145,7 @@ async function openLesson() {
   width = app.screen.width;
   height = app.screen.height;
   currentId = lesson.id;
-  current = module.mount({ root, app, host, controls, panel, width, height, createGLLayer: addGLLayer, create2DLayer: add2DLayer, setCaption }) ?? {};
+  current = module.mount({ root, app, host, controls, panel, width, height, createNetVLayer: addNetVLayer, create2DLayer: add2DLayer, setCaption }) ?? {};
 }
 
 app.ticker.add((ticker) => {
@@ -155,7 +155,7 @@ app.ticker.add((ticker) => {
   if (app.screen.width !== width || app.screen.height !== height) {
     width = app.screen.width;
     height = app.screen.height;
-    glLayers.forEach((layer) => layer.resize(width, height));
+    layers.forEach((layer) => layer.resize(width, height));
     current.resize?.(width, height);
   }
   current.update?.(Math.min(ticker.elapsedMS, MAX_FRAME_MS) / 1000);

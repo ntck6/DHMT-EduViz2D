@@ -1,11 +1,11 @@
-// Lớp Canvas 2D cho phần CPU của bộ vẽ Lai (js/render/cpu-part.js).
-// Thứ tự trong khung vẽ, từ dưới lên: canvas WebGL thuần (core/gl-layer.js, phần GPU) → canvas 2D này
-// (phần CPU: mark còn lại + chữ) → canvas PixiJS (tooltip, tay nắm kéo-thả).
+// Lớp Canvas 2D cho phần CPU của bộ vẽ Lai (js/render/cpu-part.js): vẽ chữ.
+// Thứ tự trong khung vẽ, từ dưới lên: canvas WebGL 2 của thư viện NetV.js (core/netv-layer.js) → canvas 2D này
+// (chữ) → canvas PixiJS (tooltip, tay nắm kéo-thả).
 // Bài học dùng create2DLayer() nhận được trong mount(); khung tự đổi kích thước và tự xóa lớp khi chuyển bài.
-// Bước 1–3 của [5] Parisi chương 2: tạo canvas, lấy context '2d', đặt kích thước theo devicePixelRatio.
+// Bước 1–3 của [6] Parisi chương 2: tạo canvas, lấy context '2d', đặt kích thước theo devicePixelRatio.
 export function create2DLayer(host, before) {
   const canvas = document.createElement('canvas');
-  canvas.className = 'gl-layer';
+  canvas.className = 'text-layer';
   host.insertBefore(canvas, before ?? null);
   const ctx = canvas.getContext('2d');
   let width = 0;

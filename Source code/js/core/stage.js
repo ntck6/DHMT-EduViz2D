@@ -6,7 +6,7 @@ export async function createStage(host) {
   await app.init({
     preference: 'webgl',
     resizeTo: host,
-    // Nền trong suốt để thấy lớp WebGL thuần nằm bên dưới (core/gl-layer.js);
+    // Nền trong suốt để thấy lớp NetV.js (core/netv-layer.js) và lớp chữ Canvas 2D nằm bên dưới;
     // nền trắng do CSS của .stage lo.
     backgroundAlpha: 0,
     antialias: true,

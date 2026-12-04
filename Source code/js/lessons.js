@@ -9,19 +9,19 @@ export const lessons = [
   {
     id: 'sorting', group: 'Giải thuật', title: 'Sắp xếp', icon: 'sort', summary: '9 thuật toán · vẽ lai CPU+GPU',
     owner: 'A', status: 'done',
-    task: '9 thuật toán sắp xếp chạy trên CPU, vẽ bằng bộ vẽ Lai theo Stardust: thanh trượt gpuShare = phần cột giao GPU vẽ, chữ do Canvas 2D vẽ; hiện fps',
+    task: '9 thuật toán sắp xếp chạy trên CPU, vẽ bằng thư viện NetV.js (WebGL 2) cho cột, Canvas 2D cho chữ; hiện fps',
     load: () => import('./cs/sorting.js'),
   },
   {
     id: 'search', group: 'Giải thuật', title: 'Tìm kiếm hàng loạt', icon: 'search', summary: '6 thuật toán · nhiều truy vấn',
     owner: 'A', status: 'todo',
-    task: '6 thuật toán tìm kiếm trên mảng đã sắp xếp, nhiều truy vấn cùng lúc; vẽ bằng bộ vẽ Lai (thanh trượt gpuShare)',
+    task: '6 thuật toán tìm kiếm trên mảng đã sắp xếp, nhiều truy vấn cùng lúc; vẽ bằng thư viện NetV.js (ô) + Canvas 2D (chữ)',
     load: () => import('./cs/search.js'),
   },
   {
     id: 'graph', group: 'Giải thuật', title: 'Đồ thị', icon: 'graph', summary: '4 thuật toán · vẽ lai CPU+GPU',
     owner: 'A', status: 'todo',
-    task: '4 thuật toán đồ thị chạy từng bước (BFS, A*, Bellman–Ford, Floyd–Warshall); vẽ bằng bộ vẽ Lai (thanh trượt gpuShare)',
+    task: '4 thuật toán đồ thị chạy từng bước (BFS, A*, Bellman–Ford, Floyd–Warshall); vẽ bằng thư viện NetV.js (nút, cạnh) + Canvas 2D (chữ)',
     load: () => import('./cs/graph.js'),
   },
   {

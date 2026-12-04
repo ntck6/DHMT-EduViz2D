@@ -1,6 +1,6 @@
 # EduViz2D – mã nguồn
 
-Ứng dụng web minh họa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đồ thị) và so sánh cách chạy trên CPU, trên GPU (WebGL 2) và lai CPU+GPU. Giao diện dùng HTML5 + PixiJS; phần GPU viết bằng WebGL 2 thuần. Viết bằng HTML, CSS và JavaScript thuần: không cần cài thư viện, không cần build.
+Ứng dụng web minh họa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đồ thị) và so sánh cách chạy trên CPU, trên GPU (WebGL 2) và lai CPU+GPU. Giao diện dùng HTML5 + PixiJS; hình (cột, ô, nút, cạnh) vẽ bằng thư viện NetV.js [3] (WebGL 2), chữ vẽ bằng Canvas 2D. Viết bằng HTML, CSS và JavaScript thuần: hai thư viện đã tải sẵn trong `lib/`, không cần cài, không cần build.
 
 ## Chạy thử
 Không mở `index.html` bằng cách nhấp đúp, vì lệnh `import` không chạy trên `file://`. Dùng một trong hai cách:
@@ -31,6 +31,7 @@ serve.py                Máy chủ tĩnh khi phát triển (không cho trình du
 index.html              Trang chính: menu, khung vẽ, bảng điều khiển
 css/style.css
 lib/pixi.min.js         PixiJS 8.22.0, tải sẵn để chạy offline
+lib/netv.min.js         NetV.js [3] (bản build UMD, giấy phép MIT ở lib/netv.LICENSE), gán window.NetV
 js/
   main.js               Khung ứng dụng: nạp bài, vòng lặp vẽ (không cần sửa)
   lessons.js            Danh sách bài học → menu
@@ -48,14 +49,15 @@ js/
     panel.js              Thẻ giải thích, mã giả + biến, bộ đếm, độ phức tạp, thanh các bước
     icons.js              Biểu tượng SVG (chạy được khi tắt mạng)
     fx.js                 Lò xo, khối có chiều sâu, sọc chéo, gợn sóng (xem Bài mẫu)
-    gl-layer.js           Lớp WebGL thuần nằm dưới canvas PixiJS
+    netv-layer.js         Thẻ <div> chứa NetV.js, nằm dưới cùng khung vẽ
+    canvas2d-layer.js     Canvas 2D vẽ chữ, nằm giữa NetV.js và PixiJS
     hit-test.js           Chọn cột / ô lưới từ vị trí chuột (tính toán)
     export.js             Xuất PNG, quay video WebM, tải file
     stage.js, fps.js      Khởi tạo PixiJS, đếm FPS
-  webgl/                WebGL 2 thuần do nhóm tự viết (không qua thư viện)
-    gl-utils.js           Context, biên dịch shader, program, buffer, đếm lệnh vẽ
-    matrix.js             Ma trận 3×3: chiếu, dời, xoay, co giãn, nghịch đảo
-    instanced-rects.js    Vẽ N hình chữ nhật bằng 1 lệnh drawArraysInstanced
+  render/               Bộ vẽ Lai theo [3] NetV.js
+    hybrid.js             Định dạng cảnh (cột, hình tròn, cạnh, chữ) + vòng đời setScene / draw(t) + đo thời gian
+    netv-part.js          Phần GPU: đổi cảnh thành nút / cạnh của thư viện NetV.js, chỉ cập nhật phần tử đổi
+    cpu-part.js           Phần CPU: vẽ chữ bằng Canvas 2D
   cs/                   Giao diện 3 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm hàng loạt), graph.js (Đồ thị, có chế độ lưới)
   dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH_DSA.md mục 2
   _template/            Bài mẫu để sao chép
@@ -67,12 +69,13 @@ tests/                  Kiểm tra bằng node --test
 Mỗi bài là một file xuất hàm `mount`. File khung của từng bài **đã có sẵn** trong `js/cs/`, phần đầu file ghi việc cần làm và gợi ý cách chia file.
 
 ```js
-export function mount({ root, app, controls, panel, width, height, createGLLayer, setCaption }) {
+export function mount({ root, app, controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
   // root:     Container của bài; vẽ gì thì root.addChild(...). Khung tự xóa khi chuyển bài.
   // controls: bảng điều khiển bên phải.
   // width, height: kích thước khung vẽ (điểm ảnh).
-  // createGLLayer(): tạo lớp WebGL thuần { gl, clear, width, height } nằm dưới PixiJS.
-  //                  Khung tự đổi kích thước và tự xóa lớp khi chuyển bài.
+  // createNetVLayer(): tạo thẻ <div> cho NetV.js nằm dưới cùng; truyền vào createNetVPart().
+  // create2DLayer():   tạo canvas 2D { ctx, ... } cho chữ; truyền vào createCpuPart().
+  //                    Khung tự đổi kích thước và tự xóa các lớp khi chuyển bài.
   // panel:    các ô quanh khung vẽ – độ phức tạp, bộ đếm, thẻ giải thích từng bước, mã giả tô
   //           dòng đang chạy, dải biến, thanh các bước để tua (xem đầu file core/panel.js).
   // setCaption(text): dòng chú thích bước ở góc trên trái khung vẽ, có trong PNG và video
@@ -117,13 +120,24 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
 
 **Quy ước thao tác chung** (mọi bài làm giống nhau để người học chỉ học một lần): bấm để chọn · **chuột trái** kéo để di chuyển · **chuột phải** kéo lên / xuống để đổi giá trị (`dragAction`; menu chuột phải đã tắt chung cho mọi bài ngay trong `index.html`; `makeDraggable` chỉ kéo bằng chuột trái; màn hình cảm ứng chọn chế độ ở bảng điều khiển) · bấm đúp chỗ trống để thêm · Delete (và một nút "Xóa" cho máy cảm ứng) để xóa · Esc để bỏ chọn hoặc hủy lúc đang kéo · lăn chuột để phóng to tại con trỏ · Space / → / R cho Play / Step / Reset. Mẫu: `js/cs/sorting.js` (chuột trái / chuột phải), `js/_template/lesson-template.js` (kéo-thả, Play/Pause).
 
-## WebGL thuần
-Bài muốn vẽ bằng WebGL tự viết thì gọi `createGLLayer()` trong `mount`, rồi dùng các hàm ở `js/webgl/`. PixiJS vẫn vẽ chữ và tay nắm kéo-thả đè lên trên.
+## Bộ vẽ Lai (NetV.js + Canvas 2D)
+Mọi bài vẽ hình bằng bộ vẽ Lai trong `js/render/`:
 
-- Mẫu: `js/cs/sorting.js` (vẽ cột bằng `instanced-rects.js`; kéo-thả cột bằng `core/hit-test.js`).
-- Sắp xếp trên GPU (sẽ thêm): dữ liệu nằm trong texture, mỗi bước của bitonic sort là một lượt vẽ vào framebuffer, đọc kết quả về bằng `readPixels`.
+```js
+const renderer = createHybridRenderer({
+  gpuPart: createNetVPart(createNetVLayer()), // NetV.js (WebGL 2) vẽ mọi hình
+  cpuPart: createCpuPart(create2DLayer().ctx), // Canvas 2D vẽ chữ
+});
+const scene = createScene({ rects: n });       // ghi hình bằng writeRectMark / writeCircleMark / writeLinkMark
+renderer.setScene(scene);                       // chỉ gọi khi cảnh đổi
+renderer.draw(t);                               // mỗi khung, t ∈ [0, 1] là tiến độ chuyển động
+```
 
-**Tương tác với phần tử vẽ bằng WebGL thuần:** đặt `root.eventMode = 'static'` và `root.hitArea = app.screen`, rồi nghe `pointerdown` / `globalpointermove` / `pointerup` trên `root` (xem `sorting.js`). Phần tử xếp đều thì tính chỉ số bằng `core/hit-test.js`.
+- Mẫu: `js/cs/sorting.js` (kéo-thả cột bằng `core/hit-test.js`).
+- NetV.js không đổi kích thước được: khung đổi cỡ thì `netv-part.js` tự tạo lại thư viện ở lần `setScene` kế tiếp.
+- PixiJS vẫn vẽ tay nắm kéo-thả, nằm trên cùng.
+
+**Tương tác với phần tử vẽ bằng NetV.js:** PixiJS nằm trên cùng nên nhận mọi sự kiện chuột; đặt `root.eventMode = 'static'` và `root.hitArea = app.screen`, rồi nghe `pointerdown` / `globalpointermove` / `pointerup` trên `root` (xem `sorting.js`). Phần tử xếp đều thì tính chỉ số bằng `core/hit-test.js`.
 
 Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG**, **Quay video** (WebM; bấm lần nữa để dừng và tải về) và **Toàn màn hình**. Ảnh và video chỉ chụp khung vẽ: thông tin bước muốn có trong đó thì đưa vào `setCaption`, không chỉ để ở bảng điều khiển.
 
