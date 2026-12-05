@@ -19,7 +19,8 @@
 //       links → cạnh nối hai nút tròn. Mọi hình strokeWidth = 0 (không viền).
 //     Cảnh đổi ít (vài cột đổi màu, đổi chỗ) → chỉ gọi hàm đặt kiểu của đúng các phần tử đó (node.fill(),
 //     node.position() …). Đổi nhiều (> 1/4 số phần tử) hoặc đổi số phần tử → nạp lại toàn bộ bằng netv.data().
-//   - draw(t): dời các hình đang trượt tới vị trí lúc t rồi gọi netv.draw().
+//   - draw(t): đặt các hình đang chuyển động về trạng thái lúc t (vị trí, độ nảy arc·sin(πt), chiều cao h0 → h1)
+//     rồi gọi netv.draw().
 //     NetV.js KHÔNG có nội suy trên GPU: mỗi khung CPU tính vị trí mới, thư viện ghi lại buffer vị trí.
 //
 // Ghi chú về thư viện:
@@ -42,13 +43,28 @@ const nextPow2 = (n) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
 const colorAt = (data, o) => ({ r: data[o], g: data[o + 1], b: data[o + 2], a: data[o + 3] });
 const sameFloats = (a, b, o, n) => { for (let k = 0; k < n; k++) if (a[o + k] !== b[o + k]) return false; return true; };
 
+// Số float mỗi mark (khớp MARK_FLOATS trong hybrid.js; test kiểm hai bên bằng nhau).
+const R = 12; // rects: x0, y0, x1, y1, w, h0, h1, arc, r, g, b, a
+const C = 10; // circles: x0, y0, x1, y1, radius, arc, r, g, b, a
+const L = 7; //  links: a, b, width, r, g, b, a
+
+// Độ nảy lúc t: lên cao nhất ở giữa chừng, t = 0 và t = 1 thì bằng 0.
+const lift = (arc, t) => (arc ? arc * Math.sin(Math.PI * t) : 0);
+// Chiều cao hình chữ nhật thứ o lúc t.
+const rectHeight = (d, o, t) => d[o + 5] + (d[o + 6] - d[o + 5]) * t;
 // Tâm hình chữ nhật thứ o lúc t (dữ liệu lưu góc trên trái).
 function rectCenter(d, o, t) {
-  return { x: d[o] + (d[o + 2] - d[o]) * t + d[o + 4] / 2, y: d[o + 1] + (d[o + 3] - d[o + 1]) * t + d[o + 5] / 2 };
+  return {
+    x: d[o] + (d[o + 2] - d[o]) * t + d[o + 4] / 2,
+    y: d[o + 1] + (d[o + 3] - d[o + 1]) * t + rectHeight(d, o, t) / 2 - lift(d[o + 7], t),
+  };
 }
 function circleCenter(d, o, t) {
-  return { x: d[o] + (d[o + 2] - d[o]) * t, y: d[o + 1] + (d[o + 3] - d[o + 1]) * t };
+  return { x: d[o] + (d[o + 2] - d[o]) * t, y: d[o + 1] + (d[o + 3] - d[o + 1]) * t - lift(d[o + 5], t) };
 }
+// Mark có chuyển động (vị trí, chiều cao hoặc độ nảy đổi theo t)?
+const rectMoves = (d, o) => d[o] !== d[o + 2] || d[o + 1] !== d[o + 3] || d[o + 5] !== d[o + 6] || d[o + 7] !== 0;
+const circleMoves = (d, o) => d[o] !== d[o + 2] || d[o + 1] !== d[o + 3] || d[o + 5] !== 0;
 
 /** Thêm preserveDrawingBuffer khi thư viện gọi getContext('webgl2') trong fn(). */
 function withPreservedBuffer(fn) {
@@ -95,33 +111,68 @@ export function createNetVPart(layer, { NetV = globalThis.NetV, minCapacity = 10
     }));
   }
 
+  // Thứ tự thêm nút = thứ tự vẽ (NetV.js vẽ mọi nút bằng một lệnh, nút sau nằm trên). Mặc định mọi hình
+  // chữ nhật rồi mọi hình tròn; circleAfter[k] = i đặt hình tròn k ngay sau hình chữ nhật i (xem hybrid.js).
+  // Trả về danh sách [kind, chỉ số].
+  function drawOrder(after, counts) {
+    const order = [];
+    const tail = [];
+    const byRect = new Map();
+    for (let k = 0; k < counts.circles; k++) {
+      const i = after ? after[k] : -1;
+      if (i >= 0 && i < counts.rects) {
+        if (!byRect.has(i)) byRect.set(i, []);
+        byRect.get(i).push(k);
+      } else tail.push(k);
+    }
+    for (let i = 0; i < counts.rects; i++) {
+      order.push(['rects', i]);
+      for (const k of byRect.get(i) ?? []) order.push(['circles', k]);
+    }
+    for (const k of tail) order.push(['circles', k]);
+    return order;
+  }
+
   // Nạp lại toàn bộ cảnh bằng netv.data().
   function rebuild(scene, counts) {
     const nodes = [];
     const { rects, circles, links } = scene;
-    for (let i = 0, o = 0; i < counts.rects; i++, o += 10) {
-      const { x, y } = rectCenter(rects, o, 1);
-      nodes.push({ id: `r${i}`, x, y, style: { shape: 'rect', width: visible(rects[o + 4]), height: visible(rects[o + 5]), fill: colorAt(rects, o + 6), strokeWidth: 0 } });
-    }
-    for (let i = 0, o = 0; i < counts.circles; i++, o += 9) {
-      const { x, y } = circleCenter(circles, o, 1);
-      nodes.push({ id: `c${i}`, x, y, style: { shape: 'circle', r: visible(circles[o + 4] * 2) / 2, fill: colorAt(circles, o + 5), strokeWidth: 0 } });
+    const order = drawOrder(scene.circleAfter, counts);
+    for (const [kind, i] of order) {
+      if (kind === 'rects') {
+        const o = i * R;
+        const { x, y } = rectCenter(rects, o, 1);
+        nodes.push({ id: `r${i}`, x, y, style: { shape: 'rect', width: visible(rects[o + 4]), height: visible(rects[o + 6]), fill: colorAt(rects, o + 8), strokeWidth: 0 } });
+      } else {
+        const o = i * C;
+        const { x, y } = circleCenter(circles, o, 1);
+        nodes.push({ id: `c${i}`, x, y, style: { shape: 'circle', r: visible(circles[o + 4] * 2) / 2, fill: colorAt(circles, o + 6), strokeWidth: 0 } });
+      }
     }
     const linkData = [];
-    for (let i = 0, o = 0; i < counts.links; i++, o += 7) {
+    for (let i = 0, o = 0; i < counts.links; i++, o += L) {
       linkData.push({ source: `c${links[o]}`, target: `c${links[o + 1]}`, style: { strokeWidth: links[o + 2], strokeColor: colorAt(links, o + 3) } });
     }
     netv.data({ nodes, links: linkData });
     const all = netv.nodes(); // cùng thứ tự đã thêm
-    rectNodes = all.slice(0, counts.rects);
-    circleNodes = all.slice(counts.rects, counts.rects + counts.circles);
+    rectNodes = new Array(counts.rects);
+    circleNodes = new Array(counts.circles);
+    order.forEach(([kind, i], at) => { (kind === 'rects' ? rectNodes : circleNodes)[i] = all[at]; });
     linkItems = linkData.map((link) => netv.getLinkByEnds(link.source, link.target));
+  }
+
+  // Thứ tự vẽ có đổi không (đổi thì phải nạp lại, NetV.js không đổi thứ tự nút được)?
+  function sameOrder(scene, counts) {
+    const a = scene.circleAfter;
+    const b = shown.circleAfter;
+    for (let k = 0; k < counts.circles; k++) if ((a ? a[k] : -1) !== (b ? b[k] : -1)) return false;
+    return true;
   }
 
   // Cảnh đổi ít: chỉ gọi hàm đặt kiểu của các phần tử khác đi. Trả về false nếu nên nạp lại toàn bộ.
   function patch(scene, counts) {
     const changed = { rects: [], circles: [], links: [] };
-    const sizes = { rects: 10, circles: 9, links: 7 };
+    const sizes = { rects: R, circles: C, links: L };
     let total = 0;
     for (const name of ['rects', 'circles', 'links']) {
       const f = sizes[name];
@@ -132,30 +183,41 @@ export function createNetVPart(layer, { NetV = globalThis.NetV, minCapacity = 10
     if (total > REBUILD_SHARE * all) return false;
     const { rects, circles, links } = scene;
     for (const i of changed.links) {
-      const o = i * 7;
+      const o = i * L;
       if (links[o] !== shown.links[o] || links[o + 1] !== shown.links[o + 1]) return false; // đổi đầu cạnh: nạp lại
     }
     for (const i of changed.rects) {
-      const o = i * 10;
+      const o = i * R;
       const node = rectNodes[i];
       if (rects[o + 4] !== shown.rects[o + 4]) node.width(visible(rects[o + 4]));
-      if (rects[o + 5] !== shown.rects[o + 5]) node.height(visible(rects[o + 5]));
-      if (!sameFloats(rects, shown.rects, o + 6, 4)) node.fill(colorAt(rects, o + 6));
+      if (rects[o + 6] !== shown.rects[o + 6]) node.height(visible(rects[o + 6]));
+      if (!sameFloats(rects, shown.rects, o + 8, 4)) node.fill(colorAt(rects, o + 8));
       node.position(rectCenter(rects, o, 1));
     }
     for (const i of changed.circles) {
-      const o = i * 9;
+      const o = i * C;
       const node = circleNodes[i];
       if (circles[o + 4] !== shown.circles[o + 4]) node.r(visible(circles[o + 4] * 2) / 2);
-      if (!sameFloats(circles, shown.circles, o + 5, 4)) node.fill(colorAt(circles, o + 5));
+      if (!sameFloats(circles, shown.circles, o + 6, 4)) node.fill(colorAt(circles, o + 6));
       node.position(circleCenter(circles, o, 1));
     }
     for (const i of changed.links) {
-      const o = i * 7;
+      const o = i * L;
       linkItems[i].strokeWidth(links[o + 2]);
       linkItems[i].strokeColor(colorAt(links, o + 3));
     }
     return true;
+  }
+
+  // Đặt hình đang chuyển động về trạng thái lúc t: vị trí, và chiều cao nếu chiều cao đổi.
+  // settle: chốt về trạng thái cuối của cảnh MỚI – luôn đặt lại chiều cao, vì hình có thể đang cao dở dang
+  // từ cảnh trước trong khi cảnh mới không còn đổi chiều cao nữa.
+  function place(kind, i, data, t, settle = false) {
+    if (kind === 'rects') {
+      const o = i * R;
+      rectNodes[i].position(rectCenter(data, o, t));
+      if (settle || data[o + 5] !== data[o + 6]) rectNodes[i].height(visible(rectHeight(data, o, t)));
+    } else circleNodes[i].position(circleCenter(data, i * C, t));
   }
 
   return {
@@ -164,31 +226,28 @@ export function createNetVPart(layer, { NetV = globalThis.NetV, minCapacity = 10
       const fresh = !netv || made.width !== layer.width || made.height !== layer.height
         || needNodes > made.nodes || counts.links > made.links;
       if (fresh) create(needNodes, counts.links);
-      const sameCounts = shown && ['rects', 'circles', 'links'].every((name) => shown[name].length === counts[name] * { rects: 10, circles: 9, links: 7 }[name]);
-      if (fresh || !sameCounts || !patch(scene, counts)) rebuild(scene, counts);
+      const sameCounts = shown && shown.rects.length === counts.rects * R
+        && shown.circles.length === counts.circles * C && shown.links.length === counts.links * L;
+      if (fresh || !sameCounts || !sameOrder(scene, counts) || !patch(scene, counts)) rebuild(scene, counts);
       else {
-        // Hình đang trượt dở ở cảnh trước mà cảnh mới không đổi dữ liệu: patch() bỏ qua, nên đặt lại về vị trí cuối.
-        for (const [kind, i] of moving) {
-          if (kind === 'rects' && i < counts.rects) rectNodes[i].position(rectCenter(scene.rects, i * 10, 1));
-          if (kind === 'circles' && i < counts.circles) circleNodes[i].position(circleCenter(scene.circles, i * 9, 1));
-        }
+        // Hình đang chuyển động dở ở cảnh trước (vị trí, chiều cao lúc t) mà patch() không đụng tới:
+        // đặt lại về trạng thái cuối của cảnh mới.
+        for (const [kind, i] of moving) if (i < counts[kind]) place(kind, i, kind === 'rects' ? scene.rects : scene.circles, 1, true);
       }
       shown = {
-        rects: scene.rects.slice(0, counts.rects * 10),
-        circles: scene.circles.slice(0, counts.circles * 9),
-        links: scene.links.slice(0, counts.links * 7),
+        rects: scene.rects.slice(0, counts.rects * R),
+        circles: scene.circles.slice(0, counts.circles * C),
+        links: scene.links.slice(0, counts.links * L),
+        circleAfter: scene.circleAfter ? scene.circleAfter.slice(0, counts.circles) : null,
       };
       moving = [];
-      for (let i = 0, o = 0; i < counts.rects; i++, o += 10) if (shown.rects[o] !== shown.rects[o + 2] || shown.rects[o + 1] !== shown.rects[o + 3]) moving.push(['rects', i]);
-      for (let i = 0, o = 0; i < counts.circles; i++, o += 9) if (shown.circles[o] !== shown.circles[o + 2] || shown.circles[o + 1] !== shown.circles[o + 3]) moving.push(['circles', i]);
+      for (let i = 0; i < counts.rects; i++) if (rectMoves(shown.rects, i * R)) moving.push(['rects', i]);
+      for (let i = 0; i < counts.circles; i++) if (circleMoves(shown.circles, i * C)) moving.push(['circles', i]);
       current = shown;
     },
     draw(t) {
       if (!netv || !current) return;
-      for (const [kind, i] of moving) {
-        if (kind === 'rects') rectNodes[i].position(rectCenter(current.rects, i * 10, t));
-        else circleNodes[i].position(circleCenter(current.circles, i * 9, t));
-      }
+      for (const [kind, i] of moving) place(kind, i, kind === 'rects' ? current.rects : current.circles, t);
       netv.draw();
     },
     finish() {

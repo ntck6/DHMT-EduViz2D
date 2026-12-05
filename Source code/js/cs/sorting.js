@@ -6,8 +6,12 @@
 //   - Mỗi bước: tô màu cặp đang so sánh (hổ phách), đổi chỗ / ghi (san hô), pivot (san hô đậm),
 //     ô đã đúng chỗ (xanh mòng két), đoạn đang xử lý (ngoài đoạn thì mờ); nhãn i / j / p dưới cột;
 //     mã giả tô dòng đang chạy; thẻ giải thích bằng lời; bộ đếm so sánh, đổi chỗ / ghi, cặp sai thứ tự.
-//   - Chuyển động: cột trượt khi đổi chỗ, chiều cao đổi mượt khi ghi, mọc lên khi có dữ liệu mới,
-//     sóng xanh khi xong.
+//   - Chuyển động: cột nhảy vòng cung sang chỗ mới khi đổi chỗ (cả khi kéo-thả ở bước 0), chiều cao đổi
+//     mượt khi ghi (merge, counting, radix), cột mọc lên khi có dữ liệu mới, sóng xanh khi xong.
+//   - n ≤ 64 vẽ theo kiểu Bài mẫu (js/_template/lesson-template.js): mỗi cột là một KHỐI (mặt trên bo tròn,
+//     mép dưới đậm hơn tạo chiều sâu), cặp đang so sánh được nhấc lên, bong bóng "92 > 21" trên cặp đó,
+//     nhãn i / j / p dạng viên, ngoặc dưới chân cột cho đoạn đang xử lý và phần đã đúng chỗ.
+//     n > 64 vẽ cột phẳng (một hình chữ nhật mỗi cột) để đo cho Ch4 không bị ảnh hưởng.
 //   - Ở bước 0 (chưa chạy) người học sửa được dữ liệu:
 //       • chuột trái kéo một cột thả lên cột khác để đổi chỗ (≤ 128 cột);
 //       • chuột phải kéo lên / xuống để đổi chiều cao, rê ngang để vẽ nhiều cột;
@@ -23,9 +27,10 @@
 // NetV.js [3] (js/render/hybrid.js):
 //   - mỗi bước của thuật toán → dựng lại CẢNH một lần (buildScene): mỗi cột là một hình chữ nhật đi từ vị trí
 //     cũ (x0) tới vị trí mới (x1); chữ (giá trị, chỉ số, i / j / p) là texts;
-//   - phần GPU (render/netv-part.js): thư viện NetV.js vẽ MỌI cột – mỗi cột là một nút shape 'rect',
+//   - phần GPU (render/netv-part.js): thư viện NetV.js vẽ MỌI hình – cột phẳng là một nút 'rect'; khối là
+//     3 nút 'rect' (mép dưới, thân, dải trên) + 2 nút 'circle' (góc bo); ngoặc là 3 nút 'rect' mảnh.
 //     WebGL 2 vẽ tất cả bằng một lệnh drawArraysInstanced (bên trong thư viện);
-//   - phần CPU (render/cpu-part.js, Canvas 2D) vẽ toàn bộ chữ;
+//   - phần CPU (render/cpu-part.js, Canvas 2D) vẽ toàn bộ chữ, kể cả nền bo tròn của bong bóng và nhãn viên;
 //   - khi cột đang trượt (đổi chỗ), mỗi khung CPU tính vị trí lúc t của các cột đang trượt rồi đưa cho NetV.js
 //     (thư viện không nội suy trên GPU); cảnh không dựng lại;
 //   - bảng bên trái hiện thời gian mỗi khung của phần NetV.js, phần chữ và cả khung (cho Ch4).
@@ -36,7 +41,7 @@ import { countInversions } from '../core/stats.js';
 import { barIndexAt, barLayout, valueAtY } from '../core/hit-test.js';
 import { dragAction } from '../core/interaction.js';
 import { createPlayback } from '../core/playback.js';
-import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
+import { MARK_FLOATS, createHybridRenderer, createScene, writeCircleMark, writeRectMark } from '../render/hybrid.js';
 import { createCpuPart } from '../render/cpu-part.js';
 import { createNetVPart } from '../render/netv-part.js';
 import { SORTS } from '../dsa/cpu/sort.js';
@@ -44,9 +49,17 @@ import { CODE, STEP_SORTS, applyStep } from '../dsa/cpu/steps.js';
 
 const SIZES = [8, 16, 32, 64, 128, 256, 1024, 4096, 16384, 65536];
 const MAX_DRAG_COUNT = 128; // cột hẹp hơn thì khó cầm, chỉ cho vẽ dữ liệu
-const LABEL_MAX = 64; // ≤ 64 cột: ghi số trên đầu cột, chỉ số và nhãn i / j / p dưới chân cột
-const LABEL_SPACE_TOP = 44; // chỗ cho số trên đầu cột cao nhất và dòng chú thích bước ở góc trên
-const LABEL_SPACE_BOTTOM = 40; // chỉ số + nhãn con trỏ
+const LABEL_MAX = 64; // ≤ 64 cột: vẽ kiểu khối, chỉ số, nhãn i / j / p, bong bóng, ngoặc
+const VALUE_MIN_W = 14; // cột hẹp hơn (px) thì không ghi số trên đầu cột (chữ đè nhau) – rê chuột để xem
+// Cột hẹp thì chỉ ghi chỉ số cách quãng (0, 4, 8 … hoặc 0, 8, 16 …) cho khỏi đè nhau.
+const indexEvery = (barW) => (barW >= 16 ? 1 : barW >= 10 ? 4 : 8);
+const LABEL_SPACE_TOP = 84; // chỗ cho dòng chú thích bước, bong bóng so sánh và số trên đầu cột cao nhất
+const LABEL_SPACE_BOTTOM = 74; // chỉ số + nhãn viên i / j / p + ngoặc đoạn
+const DEPTH_MAX = 6; // độ dày mép dưới của khối (px), như DEPTH của Bài mẫu
+const RADIUS_MAX = 8; // bán kính góc bo mặt trên khối
+const OV = 1; // px các mảnh của khối chồng lên nhau, xem bar() trong buildScene
+const CMP_LIFT = 10; // cặp đang so sánh được nhấc lên (px)
+const SWAP_ARC = [30, 16]; // độ nảy của hai cột khi đổi chỗ: cột đi sang phải nảy cao hơn để không chồng lên nhau
 const RECORD_MAX_N = 256;
 const RECORD_MAX_STEPS = 200_000;
 const SNAPSHOT_EVERY = 256;
@@ -54,6 +67,12 @@ const BASE_RATE = 3; // bước mỗi giây ở tốc độ 1×
 const ANIMATE_UNDER = 14; // chậm hơn ngần này bước/giây thì cột trượt mượt; nhanh hơn thì nhảy thẳng
 const SLIDE_SECONDS = 0.25; // thời gian một lần trượt khi đổi chỗ
 const easeOut = (x) => 1 - (1 - x) ** 3;
+// Pha màu: k = 0 giữ nguyên a, k = 1 thành b (dùng cho mép dưới đậm hơn và cột ngoài đoạn nhạt đi).
+function mix(a, b, k) {
+  const ch = (c, sh) => (c >> sh) & 255;
+  const m = (sh) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * k);
+  return (m(16) << 16) | (m(8) << 8) | m(0);
+}
 
 const PRESETS = [
   { value: 'random', label: 'Ngẫu nhiên' },
@@ -132,15 +151,19 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   // ---- Chuyển động: cột trượt từ x0 tới x1 theo t (netv-part.js dời cột tới vị trí lúc t mỗi khung) ----
   let clock = 0;
   let doneAt = -1;
-  let slide = null; // Map: chỉ số cột → độ lệch ngang (px) lúc t = 0
+  // anim: chuyển động của bước hiện tại, t đi từ 0 tới 1 trong slideFor giây.
+  //   dx:   chỉ số cột → độ lệch ngang (px) lúc t = 0 (đổi chỗ);
+  //   from: chỉ số cột → giá trị cũ lúc t = 0 (ghi, dữ liệu mới mọc lên);
+  //   hop:  chỉ số cột → độ nảy (px) giữa chừng.
+  let anim = null;
   let slideAt = 0;
   let slideFor = SLIDE_SECONDS;
   let lastPanelAt = -1;
   let lastStatsAt = -1;
-  const slideT = () => (slide ? easeOut(Math.min(1, (clock - slideAt) / slideFor)) : 1);
-  function startSlide(map, seconds = SLIDE_SECONDS) {
-    if (reducedMotion()) { slide = null; return; }
-    slide = map;
+  const slideT = () => (anim ? easeOut(Math.min(1, (clock - slideAt) / slideFor)) : 1);
+  function startSlide(dx, seconds = SLIDE_SECONDS, { from, hop } = {}) {
+    if (reducedMotion()) { anim = null; return; }
+    anim = { dx, from, hop };
     slideAt = clock;
     slideFor = seconds;
   }
@@ -170,56 +193,167 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     return COLOR.primary;
   }
 
-  // ---- Dựng cảnh cho bộ vẽ Lai (gọi khi có bước mới / dữ liệu đổi), rồi vẽ ----
+  // ---- Dựng cảnh cho bộ vẽ Lai (gọi khi có bước mới / dữ liệu đổi) ----
+  // Nội dung bong bóng trên cặp đang xét, theo loại bước (giống bong bóng "33 > 31" của Bài mẫu).
+  function bubbleOf(s) {
+    if (!s) return null;
+    const rel = (p, q) => (p > q ? '>' : p < q ? '<' : '=');
+    if (s.t === 'cmp') {
+      // merge: hai giá trị đã chép ra mảng phụ L, R → lấy từ title "L[i] = x và R[j] = y".
+      const pair = s.title ? s.title.match(/=\s*(-?[\d.]+).*=\s*(-?[\d.]+)/) : null;
+      const [p, q] = pair ? [Number(pair[1]), Number(pair[2])] : [values[s.i], values[s.j]];
+      return { text: `${p} ${rel(p, q)} ${q}`, at: [s.i, s.j], color: COLOR.orange };
+    }
+    if (s.t === 'swap') return { text: `${values[s.j]} ⇄ ${values[s.i]}`, at: [s.i, s.j], color: COLOR.accent };
+    if (s.t === 'write') return { text: `a[${s.i}] ← ${s.v}`, at: [s.i], color: COLOR.accent };
+    if (s.t === 'read') return { text: `đọc ${values[s.i]}`, at: [s.i], color: COLOR.orange };
+    if (s.t === 'pivot') return { text: `pivot ${values[s.i]}`, at: [s.i], color: COLOR.accentInk };
+    return null;
+  }
+
   function buildScene() {
     const box = layout();
     const count = n();
-    const total = count + (dragging ? 1 : 0);
-    if (scene.rects.length < total * MARK_FLOATS.rects) scene = createScene({ rects: Math.max(total, (scene.rects.length / MARK_FLOATS.rects) * 2) });
+    const rich = count <= LABEL_MAX; // vẽ khối, bong bóng, nhãn viên, ngoặc như Bài mẫu
+    const ghost = dragging ? 1 : 0;
+    // Số hình tối đa: khối = 3 hình chữ nhật + 2 hình tròn; ngoặc = 3 hình chữ nhật, mỗi đoạn liền ≤ 1 ngoặc.
+    const needRects = rich ? (count + ghost) * 3 + 3 * (count + 2) : count + ghost;
+    const needCircles = rich ? (count + ghost) * 2 : 0;
+    if (scene.rects.length < needRects * MARK_FLOATS.rects || scene.circles.length < needCircles * MARK_FLOATS.circles) {
+      scene = createScene({ rects: Math.max(needRects, 64), circles: Math.max(needCircles, 16) });
+    }
+    const R = scene.rects;
+    const C = scene.circles;
+    let nr = 0;
+    let nc = 0;
     const texts = [];
-    const gap = box.barW > 4 ? Math.min(4, box.barW * 0.18) : 0;
+    const gap = rich ? Math.min(6, box.barW * 0.18) : box.barW > 4 ? Math.min(4, box.barW * 0.18) : 0;
+    const w = box.barW - gap;
+    const depth = rich ? Math.min(DEPTH_MAX, Math.max(3, w * 0.12)) : 0;
     const target = dragging ? barIndexAt(box, dragging.x) : -1;
     const inRange = (i) => !range || (i >= range.lo && i <= range.hi);
-    const labels = count <= LABEL_MAX;
     const fontSize = Math.max(9, Math.min(15, box.barW * 0.42));
     const base = box.top + box.plotH;
+    const heightOf = (v) => Math.min(v / 100, 1.02) * box.plotH;
 
-    for (let i = 0; i < count; i++) {
-      const h = Math.min(values[i] / 100, 1.02) * box.plotH;
-      const x1 = box.left + i * box.barW;
-      const x0 = x1 + (slide?.get(i) ?? 0); // vị trí lúc t = 0 (trước khi trượt)
-      const alpha = inRange(i) || sortedMark[i] ? 1 : 0.35; // ngoài đoạn đang xử lý thì mờ
-      writeRectMark(scene.rects, i, x0 + gap / 2, base - h, x1 + gap / 2, base - h, box.barW - gap, h, barColor(i, target), alpha);
-      if (labels) {
-        texts.push({ x: x0 + box.barW / 2, x1: x1 + box.barW / 2, y: base - h - 4, text: String(values[i]), font: 'mono', size: fontSize, baseline: 'bottom', alpha: alpha < 1 ? 0.5 : 1, color: i === hover && atStart() ? COLOR.accentInk : COLOR.label });
-        texts.push({ x: x1 + box.barW / 2, y: base + 4, text: String(i), font: 'label', weight: 400, size: Math.max(9, fontSize - 2), baseline: 'top', color: COLOR.axis });
+    // Một cột: mép trái đi từ x0 tới x1, tổng chiều cao H0 → H1, nhấc lên `up` px, nảy `arc` px giữa chừng.
+    function bar(x0, x1, H0, H1, face, up, arc) {
+      const B = base - up;
+      const Hmin = Math.min(H0, H1);
+      if (!rich || Hmin <= depth + 2) {
+        writeRectMark(R, nr++, x0, B - H0, x1, B - H1, w, H1, face, 1, H0, arc);
+        return;
+      }
+      // Khối: mép dưới (màu đậm) + thân + dải trên giữa hai góc bo + 2 hình tròn ở góc (NetV.js không có
+      // hình chữ nhật bo góc). Mọi mảnh cùng nảy, cùng trượt nên luôn khít nhau.
+      // Các mảnh CHỒNG lên nhau 1 px (OV): NetV.js cắt cạnh hình chữ nhật cứng (step, không khử răng cưa), hai
+      // mảnh chỉ chạm mép thì ở tọa độ lẻ có thể hở một hàng điểm ảnh → vệt tối ngang thân cột.
+      const side = mix(face, 0x000000, 0.28);
+      const rr = Math.min(RADIUS_MAX, w * 0.3, (Hmin - depth) / 2);
+      writeRectMark(R, nr++, x0, B - depth - OV, x1, B - depth - OV, w, depth + OV, side, 1, depth + OV, arc);
+      if (rr < 1.5) {
+        writeRectMark(R, nr++, x0, B - H0, x1, B - H1, w, H1 - depth, face, 1, H0 - depth, arc);
+        return;
+      }
+      writeRectMark(R, nr++, x0, B - H0 + rr - OV, x1, B - H1 + rr - OV, w, H1 - depth - rr + OV, face, 1, H0 - depth - rr + OV, arc);
+      writeRectMark(R, nr++, x0 + rr, B - H0, x1 + rr, B - H1, w - 2 * rr, rr, face, 1, rr, arc);
+      // Hình tròn góc: NetV.js làm mờ mép tròn vào trong khoảng 2 px (smoothstep), mép đậm 50 % nằm ở r − 1.
+      // Bán kính rr + 1 đưa mép đó trùng mép hình chữ nhật → góc bo liền với cạnh, không có khấc.
+      // Vẽ ngay sau các hình chữ nhật của chính khối này (circleAfter) để khối vẽ sau che được góc của nó.
+      for (const cx of [rr, w - rr]) {
+        scene.circleAfter[nc] = nr - 1;
+        writeCircleMark(C, nc++, x0 + cx, B - H0 + rr, x1 + cx, B - H1 + rr, rr + 1, face, 1, arc);
       }
     }
-    if (dragging) {
-      const h = (values[dragging.from] / 100) * box.plotH;
-      const x = dragging.x - box.barW / 2;
-      writeRectMark(scene.rects, count, x, base - h - 10, x, base - h - 10, box.barW - gap, h, COLOR.accent, 0.9);
+
+    // Ngoặc dưới chân cột từ cột lo tới cột hi (3 hình chữ nhật mảnh) + nhãn nếu đủ chỗ.
+    function bracket(lo, hi, color, label) {
+      const xa = box.left + lo * box.barW + gap / 2;
+      const xb = box.left + (hi + 1) * box.barW - gap / 2;
+      const y = base + 50;
+      writeRectMark(R, nr++, xa, y, xa, y, xb - xa, 2, color);
+      writeRectMark(R, nr++, xa, y - 6, xa, y - 6, 2, 8, color);
+      writeRectMark(R, nr++, xb - 2, y - 6, xb - 2, y - 6, 2, 8, color);
+      if (label && xb - xa >= label.length * 6.5 + 8) texts.push({ x: (xa + xb) / 2, y: y + 6, text: label, font: 'label', weight: 600, size: 11, baseline: 'top', color });
     }
 
-    // Nhãn con trỏ i / j / p dưới chỉ số (giống video Quick Sort). Tên lấy từ bước (khớp biến trong mã giả).
-    if (labels) {
+    const picked = last && (last.t === 'cmp' || last.t === 'read') ? new Set([last.i, last.j]) : null;
+    scene.circleAfter.fill(-1);
+    const flying = [];
+    for (let i = 0; i < count; i++) {
+      const x1 = box.left + i * box.barW + gap / 2;
+      const x0 = x1 + (anim?.dx?.get(i) ?? 0); // vị trí lúc t = 0 (trước khi trượt)
+      const H1 = heightOf(values[i]);
+      const H0 = anim?.from?.has(i) ? heightOf(anim.from.get(i)) : H1;
+      const arc = anim?.hop?.get(i) ?? 0;
+      const up = rich && picked?.has(i) ? CMP_LIFT : 0;
+      const dim = !(inRange(i) || sortedMark[i]); // ngoài đoạn đang xử lý: nhạt đi (pha màu, không dùng alpha
+      let face = barColor(i, target); //            vì các mảnh của khối chồng lên nhau)
+      if (dim) face = mix(face, COLOR.muted, 0.65);
+      // Cột đang trượt / nảy vẽ SAU cùng để nằm trên các cột nó bay qua.
+      if (rich && (x0 !== x1 || arc)) flying.push([arc, x0, x1, H0, H1, face, up]);
+      else bar(x0, x1, H0, H1, face, up, arc);
+      if (rich) {
+        const cx = x1 + w / 2;
+        // Đang kéo: số của cột đích bị cột kéo che (chữ nằm ở lớp Canvas 2D, luôn trên lớp NetV.js) → ẩn đi.
+        if (box.barW >= VALUE_MIN_W && i !== target) texts.push({ x: x0 + w / 2, x1: cx, y: base - up - H0 - 4, y1: base - up - H1 - 4, arc, text: String(values[i]), font: 'mono', size: fontSize, baseline: 'bottom', alpha: dim ? 0.5 : 1, color: i === hover && atStart() ? COLOR.accentInk : COLOR.label });
+        if (i % indexEvery(box.barW) === 0) texts.push({ x: cx, y: base + 5, text: String(i), font: 'label', weight: 400, size: Math.max(9, fontSize - 3), baseline: 'top', color: COLOR.axis });
+      }
+    }
+    flying.sort((a, b) => a[0] - b[0]); // cột nảy cao hơn nằm trên
+    for (const [arc, x0, x1, H0, H1, face, up] of flying) bar(x0, x1, H0, H1, face, up, arc);
+    if (dragging) {
+      const H = heightOf(values[dragging.from]);
+      const x = dragging.x - w / 2;
+      bar(x, x, H, H, COLOR.accent, 14, 0);
+      if (rich && box.barW >= VALUE_MIN_W) texts.push({ x: dragging.x, y: base - 14 - H - 4, text: String(values[dragging.from]), font: 'mono', size: fontSize, baseline: 'bottom', color: COLOR.accentInk });
+    }
+
+    if (rich) {
+      // Ngoặc: đoạn đang xử lý (san hô) và các đoạn đã đúng chỗ (xanh), không chồng lên nhau.
+      if (range && !finished()) bracket(range.lo, range.hi, COLOR.accent, `a[${range.lo}..${range.hi}]`);
+      let runStart = -1;
+      for (let i = 0; i <= count; i++) {
+        const ok = i < count && sortedMark[i] && (!range || finished() || i < range.lo || i > range.hi);
+        if (ok && runStart < 0) runStart = i;
+        if (!ok && runStart >= 0) {
+          if (i - runStart >= 2) bracket(runStart, i - 1, COLOR.green, 'đã đúng chỗ');
+          runStart = -1;
+        }
+      }
+
+      // Nhãn viên i / j / p dưới chỉ số (tên lấy từ bước, khớp biến trong mã giả).
       const marks = [];
       if (last && (last.t === 'cmp' || last.t === 'swap')) {
         const [a, b] = last.names ?? ['i', 'j'];
-        const color = last.t === 'cmp' ? COLOR.orange : COLOR.accent;
-        marks.push([a, last.i, color], [b, last.j, color]);
+        const tone = last.t === 'cmp' ? [COLOR.orangeSoft, COLOR.orange, COLOR.label] : [COLOR.accentSoft, COLOR.accent, COLOR.accentInk];
+        marks.push([a, last.i, tone], [b, last.j, tone]);
+      } else if (last && (last.t === 'write' || last.t === 'read') && last.names) {
+        marks.push([last.names[0], last.i, [COLOR.accentSoft, COLOR.accent, COLOR.accentInk]]);
       }
-      if (pivot >= 0 && !(last?.names?.includes('p') && (last.i === pivot || last.j === pivot))) marks.push(['p', pivot, COLOR.accentInk]);
+      if (pivot >= 0 && !(last?.names?.includes('p') && (last.i === pivot || last.j === pivot))) marks.push(['p', pivot, [COLOR.accent, COLOR.accent, COLOR.onAccent]]);
       const used = new Map();
-      for (const [name, idx, color] of marks) {
+      for (const [name, idx, [fill, stroke, ink]] of marks) {
         const row = used.get(idx) ?? 0;
         used.set(idx, row + 1);
-        const x1 = box.left + idx * box.barW + box.barW / 2;
-        texts.push({ x: x1 + (slide?.get(idx) ?? 0), x1, y: base + 20 + row * 14, text: name, font: 'mono', size: 13, baseline: 'top', color });
+        const cx = box.left + idx * box.barW + box.barW / 2;
+        const from = cx + (anim?.dx?.get(idx) ?? 0);
+        texts.push({ x: from, x1: cx, y: base + 30 + row * 22, text: name, font: 'mono', size: 12, color: ink, box: { fill, stroke, padX: 7, padY: 3 } });
+      }
+
+      // Bong bóng trên cặp đang xét, nằm trên cột cao hơn.
+      const bub = finished() ? null : bubbleOf(last);
+      if (bub) {
+        const cx = bub.at.reduce((sum, i) => sum + box.left + i * box.barW + box.barW / 2, 0) / bub.at.length;
+        const top = Math.min(...bub.at.map((i) => base - heightOf(values[i]) - (picked?.has(i) ? CMP_LIFT : 0)));
+        // Giữ bong bóng trong khung (cột ở mép), đuôi vẫn chỉ đúng cột. Bề rộng ước theo chữ mono 14 px.
+        const half = (bub.text.length * 8.5 + 22) / 2;
+        const bx = Math.min(Math.max(cx, half + 6), size.width - half - 6);
+        texts.push({ x: bx, y: top - fontSize - 24, text: bub.text, font: 'mono', size: 14, color: COLOR.label, box: { fill: COLOR.surface, stroke: bub.color, lineWidth: 2, padX: 11, padY: 6, tail: true, tailX: cx } });
       }
     }
     scene.texts = texts;
-    renderer.setScene(scene, { rects: total });
+    renderer.setScene(scene, { rects: nr, circles: nc });
   }
 
   function drawBars() {
@@ -310,7 +444,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     k = target;
     last = k > 0 ? steps[k - 1] : null;
     counts = { cmp: cmpAt[k], move: moveAt[k] };
-    slide = null;
+    anim = null;
     if (k === steps.length && doneAt < 0) doneAt = clock - 1; // tua thẳng tới cuối: xanh ngay
     if (k < steps.length) doneAt = -1;
     refreshPanel(true);
@@ -331,10 +465,16 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     }
     const st = { pivot, range };
     if (s.t === 'swap') {
-      // Đổi chỗ: cột mới ở i trượt từ chỗ j sang và ngược lại – GPU nội suy theo t, không tải lại buffer.
+      // Đổi chỗ: cột mới ở i trượt từ chỗ j sang và ngược lại. Mỗi khung CPU tính vị trí lúc t rồi gọi
+      // node.position() của NetV.js (netv-part.js); cảnh không dựng lại trong lúc trượt.
       const barW = layout().barW;
-      if (animate) startSlide(new Map([[s.i, (s.j - s.i) * barW], [s.j, (s.i - s.j) * barW]]), slideFor);
-      else slide = null;
+      const [up, down] = s.i < s.j ? [s.j, s.i] : [s.i, s.j]; // cột đi sang phải nảy cao hơn
+      if (animate) startSlide(new Map([[s.i, (s.j - s.i) * barW], [s.j, (s.i - s.j) * barW]]), slideFor, { hop: new Map([[up, SWAP_ARC[0]], [down, SWAP_ARC[1]]]) });
+      else anim = null;
+    } else if (s.t === 'write') {
+      // Ghi: chiều cao đổi mượt từ giá trị cũ sang giá trị mới.
+      if (animate) startSlide(new Map(), slideFor, { from: new Map([[s.i, values[s.i]]]) });
+      else anim = null;
     }
     applyVisual(s, values, sortedMark, st);
     pivot = st.pivot;
@@ -424,7 +564,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   root.addChild(tooltipBackground, tooltip);
   function showTooltip(x, y) {
     tooltipBackground.clear();
-    tooltip.visible = hover >= 0 && !dragging && n() > LABEL_MAX;
+    tooltip.visible = hover >= 0 && !dragging && layout().barW < VALUE_MIN_W; // không có số trên đầu cột
     if (!tooltip.visible) return;
     tooltip.text = `a[${hover}] = ${values[hover]}`;
     const tx = Math.min(x + 12, size.width - tooltip.width - 8);
@@ -475,13 +615,13 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
         const from = dragging.from;
         [values[from], values[target]] = [values[target], values[from]];
         const box = layout();
-        startSlide(new Map([[target, dragging.x - box.barW / 2 - (box.left + target * box.barW)], [from, (target - from) * box.barW]]));
+        startSlide(new Map([[target, dragging.x - box.barW / 2 - (box.left + target * box.barW)], [from, (target - from) * box.barW]]), SLIDE_SECONDS, { hop: new Map([[from, SWAP_ARC[1]]]) });
         changed = true;
       }
       dragging = null;
     }
     painting = null;
-    if (changed) { const keep = slide; initial = values.slice(); prepare(); slide = keep; } // dữ liệu mới → ghi lại các bước
+    if (changed) { const keep = anim; initial = values.slice(); prepare(); anim = keep; } // dữ liệu mới → ghi lại các bước
     drawBars();
   }
   root.on('pointerup', endPointer);
@@ -500,11 +640,13 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     initial = next;
     values = initial.slice();
     hover = -1;
-    slide = null;
+    anim = null;
     modeNote(count > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: cột quá hẹp để cầm, chuột trái cũng đổi chiều cao.` : '');
-    labelNote(count > LABEL_MAX ? `Trên ${LABEL_MAX} cột: rê chuột lên cột để xem giá trị.` : '');
+    labelNote(count > 32 ? 'Cột hẹp không ghi số trên đầu cột: rê chuột lên cột để xem giá trị.' : '');
     playback?.pause();
     prepare();
+    // Dữ liệu mới: các khối mọc lên từ đáy (như Bài mẫu cho ô rơi vào).
+    if (n() <= LABEL_MAX) { startSlide(new Map(), 0.5, { from: new Map(Array.from(values, (_, i) => [i, 0])) }); drawBars(); }
   }
 
   controls.heading('Thuật toán');
@@ -534,8 +676,8 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   controls.note('Hổ phách: đang so sánh · San hô: vừa đổi chỗ / ghi · San hô đậm: pivot · Xanh mòng két đậm: đã đúng chỗ · Mờ: ngoài đoạn đang xử lý.');
 
   const playback = createPlayback(controls, {
-    onPlay: () => { if (finished()) { if (recording()) seek(0); else { resetRunState(); slide = null; } } acc = 0; },
-    onReset: () => { if (recording()) seek(0); else { resetRunState(); slide = null; refreshPanel(true); drawBars(); } },
+    onPlay: () => { if (finished()) { if (recording()) seek(0); else { resetRunState(); anim = null; } } acc = 0; },
+    onReset: () => { if (recording()) seek(0); else { resetRunState(); anim = null; refreshPanel(true); drawBars(); } },
     onStep: () => { stepForward(true); refreshPanel(true); drawBars(); },
     onBack: () => { if (recording()) seek(k - 1); },
     speed: { min: 0.25, max: 256 },
@@ -560,7 +702,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
         while (budget-- > 0 && !finished()) stepForward(animate);
         refreshPanel(finished());
       }
-      if (slide && clock - slideAt >= slideFor) { slide = null; rebuild = true; } // trượt xong: chốt x0 = x1
+      if (anim && clock - slideAt >= slideFor) { anim = null; rebuild = true; } // chuyển động xong: chốt trạng thái cuối
       // Có bước mới → dựng lại cảnh (đưa phần thay đổi vào NetV.js). Đang trượt → chỉ dời cột theo t. Mỗi khung đều vẽ để đo.
       if (rebuild) buildScene();
       renderer.draw(slideT());

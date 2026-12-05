@@ -27,15 +27,20 @@ export const READY = true;
 
 /**
  * ĐỊNH DẠNG CẢNH – số float của MỘT mark trong mỗi lớp:
- *   rects   x0, y0, x1, y1, w, h, r, g, b, a   – góc trên trái đi từ (x0, y0) tới (x1, y1) theo t
- *   circles x0, y0, x1, y1, radius, r, g, b, a – tâm đi từ (x0, y0) tới (x1, y1) theo t
+ *   rects   x0, y0, x1, y1, w, h0, h1, arc, r, g, b, a – góc trên trái đi từ (x0, y0) tới (x1, y1) theo t,
+ *           chiều cao đổi từ h0 tới h1; arc: độ nảy (px) – hình nhấc lên arc·sin(πt) rồi đáp xuống
+ *   circles x0, y0, x1, y1, radius, arc, r, g, b, a   – tâm đi từ (x0, y0) tới (x1, y1) theo t, nảy như trên
  *   links   a, b, width, r, g, b, a            – cạnh nối hình tròn thứ a với hình tròn thứ b
  * Cạnh phải nối hai hình tròn vì cạnh của NetV.js luôn nối hai nút (mã nguồn NetV.js: link có source,
  * target); cạnh tự đi theo nút khi nút di chuyển.
  * Tọa độ: điểm ảnh CSS, gốc ở góc trên trái, y hướng xuống. Màu: 0..1, chưa nhân alpha.
  * Ngoài ba lớp hình, cảnh có texts (định dạng ở cpu-part.js) – luôn do phần CPU vẽ.
+ *
+ * THỨ TỰ VẼ: NetV.js vẽ mọi nút bằng một lệnh, nút thêm sau nằm trên. Mặc định mọi hình tròn vẽ sau mọi
+ * hình chữ nhật. circleAfter[k] = i (≥ 0) cho hình tròn thứ k vẽ ngay sau hình chữ nhật thứ i – dùng khi một
+ * hình ghép từ chữ nhật + tròn (khối bo góc) phải nằm dưới hình ghép vẽ sau nó. -1 = cuối cùng như mặc định.
  */
-export const MARK_FLOATS = Object.freeze({ rects: 10, circles: 9, links: 7 });
+export const MARK_FLOATS = Object.freeze({ rects: 12, circles: 10, links: 7 });
 export const LAYERS = Object.freeze(Object.keys(MARK_FLOATS));
 
 /**
@@ -49,6 +54,7 @@ export function createScene({ rects = 0, circles = 0, links = 0 } = {}) {
     rects: new Float32Array(rects * MARK_FLOATS.rects),
     circles: new Float32Array(circles * MARK_FLOATS.circles),
     links: new Float32Array(links * MARK_FLOATS.links),
+    circleAfter: new Int32Array(circles).fill(-1),
     texts: [],
   };
 }
@@ -61,18 +67,22 @@ function writeColor(data, o, color, alpha) {
   data[o + 3] = alpha;
 }
 
-/** Ghi hình chữ nhật thứ i: góc trên trái đi từ (x0, y0) tới (x1, y1). */
-export function writeRectMark(data, i, x0, y0, x1, y1, w, h, color, alpha = 1) {
+/**
+ * Ghi hình chữ nhật thứ i: góc trên trái đi từ (x0, y0) tới (x1, y1), rộng w, cao h (lúc t = 1).
+ * h0: chiều cao lúc t = 0 (mặc định = h, không đổi); arc: độ nảy giữa chừng (px, mặc định 0).
+ */
+export function writeRectMark(data, i, x0, y0, x1, y1, w, h, color, alpha = 1, h0 = h, arc = 0) {
   const o = i * MARK_FLOATS.rects;
-  data[o] = x0; data[o + 1] = y0; data[o + 2] = x1; data[o + 3] = y1; data[o + 4] = w; data[o + 5] = h;
-  writeColor(data, o + 6, color, alpha);
+  data[o] = x0; data[o + 1] = y0; data[o + 2] = x1; data[o + 3] = y1;
+  data[o + 4] = w; data[o + 5] = h0; data[o + 6] = h; data[o + 7] = arc;
+  writeColor(data, o + 8, color, alpha);
 }
 
-/** Ghi hình tròn thứ i: tâm đi từ (x0, y0) tới (x1, y1). */
-export function writeCircleMark(data, i, x0, y0, x1, y1, radius, color, alpha = 1) {
+/** Ghi hình tròn thứ i: tâm đi từ (x0, y0) tới (x1, y1); arc như writeRectMark. */
+export function writeCircleMark(data, i, x0, y0, x1, y1, radius, color, alpha = 1, arc = 0) {
   const o = i * MARK_FLOATS.circles;
-  data[o] = x0; data[o + 1] = y0; data[o + 2] = x1; data[o + 3] = y1; data[o + 4] = radius;
-  writeColor(data, o + 5, color, alpha);
+  data[o] = x0; data[o + 1] = y0; data[o + 2] = x1; data[o + 3] = y1; data[o + 4] = radius; data[o + 5] = arc;
+  writeColor(data, o + 6, color, alpha);
 }
 
 /** Ghi cạnh thứ i nối hình tròn thứ a với hình tròn thứ b. */

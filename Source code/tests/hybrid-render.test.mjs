@@ -13,18 +13,20 @@ function sceneOf(rects, circles = 0, links = 0) {
 }
 
 test('định dạng cảnh: đúng 3 lớp (cột, tròn, cạnh), số float mỗi mark như đã chốt, không sửa được lúc chạy', () => {
-  assert.deepEqual({ ...MARK_FLOATS }, { rects: 10, circles: 9, links: 7 });
+  assert.deepEqual({ ...MARK_FLOATS }, { rects: 12, circles: 10, links: 7 });
   assert.ok(Object.isFrozen(MARK_FLOATS));
 });
 
-test('writeRectMark: ghi vị trí đầu → cuối, kích thước, màu 0..1 chưa nhân alpha', () => {
+test('writeRectMark: ghi vị trí đầu → cuối, rộng, cao đầu → cuối, độ nảy, màu 0..1 chưa nhân alpha', () => {
   const scene = sceneOf(2);
-  assert.deepEqual(Array.from(scene.rects.subarray(10, 20)), [1, 0, 2, 2, 3, 4, 1, 128 / 255, 0, 0.5].map(Math.fround));
+  assert.deepEqual(Array.from(scene.rects.subarray(12, 24)), [1, 0, 2, 2, 3, 4, 4, 0, 1, 128 / 255, 0, 0.5].map(Math.fround));
+  writeRectMark(scene.rects, 0, 0, 10, 0, 5, 3, 8, 0xffffff, 1, 3, 20);
+  assert.deepEqual(Array.from(scene.rects.subarray(0, 8)), [0, 10, 0, 5, 3, 3, 8, 20], 'h0 = 3, h1 = 8, arc = 20');
 });
 
 test('writeCircleMark, writeLinkMark: cạnh lưu chỉ số hai hình tròn ở hai đầu', () => {
   const scene = sceneOf(0, 3, 2);
-  assert.deepEqual(Array.from(scene.circles.subarray(9, 18)), [1, 1, 1, 1, 5, 0, 1, 0, 1]);
+  assert.deepEqual(Array.from(scene.circles.subarray(10, 20)), [1, 1, 1, 1, 5, 0, 0, 1, 0, 1]);
   assert.deepEqual(Array.from(scene.links.subarray(7, 14)), [0, 2, 2, 0, 0, 1, 1]);
 });
 
