@@ -38,7 +38,6 @@ const REBUILD_SHARE = 0.25; // đổi quá 1/4 số phần tử thì nạp lại
 const MIN_SIZE = 1; // điểm ảnh CSS, xem ghi chú ở đầu file
 const TRANSPARENT = { r: 0, g: 0, b: 0, a: 0 }; // nền trong suốt: thấy nền khung vẽ (CSS) bên dưới
 
-const visible = (v) => (v > 0 ? Math.max(MIN_SIZE, v) : 0);
 const nextPow2 = (n) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
 const colorAt = (data, o) => ({ r: data[o], g: data[o + 1], b: data[o + 2], a: data[o + 3] });
 const sameFloats = (a, b, o, n) => { for (let k = 0; k < n; k++) if (a[o + k] !== b[o + k]) return false; return true; };
@@ -79,10 +78,16 @@ function withPreservedBuffer(fn) {
 
 /**
  * @param {{ div: HTMLDivElement, width: number, height: number }} layer  lớp từ core/netv-layer.js
- * @param {{ NetV?: Function, minCapacity?: number }} [options]  NetV: lớp của thư viện (test truyền lớp giả)
+ * @param {{ NetV?: Function, minCapacity?: number, rebuildShare?: number, minSize?: number }} [options]
+ *   NetV: lớp của thư viện (test truyền lớp giả).
+ *   rebuildShare, minSize: chỉ trang đo (benchmark/) đổi – rebuildShare = 0 ép nạp lại toàn bộ mỗi lần cảnh đổi,
+ *   Infinity ép luôn sửa từng phần tử (Ch4, G3); minSize = 0 tắt việc nâng hình hẹp lên 1 điểm ảnh (Ch4, 4.6.1).
  */
-export function createNetVPart(layer, { NetV = globalThis.NetV, minCapacity = 1024 } = {}) {
+export function createNetVPart(layer, {
+  NetV = globalThis.NetV, minCapacity = 1024, rebuildShare = REBUILD_SHARE, minSize = MIN_SIZE,
+} = {}) {
   if (typeof NetV !== 'function') throw new Error('createNetVPart: chưa nạp lib/netv.min.js (thẻ <script> trong index.html)');
+  const visible = (v) => (v > 0 ? Math.max(minSize, v) : 0);
   let netv = null;
   let made = { width: 0, height: 0, nodes: 0, links: 0 }; // kích thước và sức chứa lúc tạo NetV.js
   let rectNodes = [];
@@ -180,7 +185,7 @@ export function createNetVPart(layer, { NetV = globalThis.NetV, minCapacity = 10
       total += changed[name].length;
     }
     const all = counts.rects + counts.circles + counts.links;
-    if (total > REBUILD_SHARE * all) return false;
+    if (total > rebuildShare * all) return false;
     const { rects, circles, links } = scene;
     for (const i of changed.links) {
       const o = i * L;
