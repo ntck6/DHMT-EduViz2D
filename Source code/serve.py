@@ -22,4 +22,9 @@ if __name__ == '__main__':
     http.server.ThreadingHTTPServer.allow_reuse_address = True
     # Chữ không dấu: cửa sổ dòng lệnh Windows (bảng mã cp1252) không in được tiếng Việt có dấu.
     print(f'EduViz2D: http://localhost:{port}  (Ctrl+C de dung)', flush=True)
-    http.server.ThreadingHTTPServer(('', port), NoCacheHandler).serve_forever()
+    # Ctrl+C sinh KeyboardInterrupt: bắt lại để dừng gọn (không in traceback) và đóng socket.
+    with http.server.ThreadingHTTPServer(('', port), NoCacheHandler) as httpd:
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print('\nEduViz2D: da dung may chu.', flush=True)
