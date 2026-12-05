@@ -55,7 +55,7 @@ KHUNG VẼ (từ dưới lên):  <div> NetV.js (WebGL 2) · Canvas 2D chữ · P
 | **Thuật toán (A)** | 9 sắp xếp (bản chạy nhanh + từng bước + mã giả), heap | **6 tìm kiếm** (`dsa/cpu/search.js`), **4 đồ thị** (`dsa/cpu/graph.js`) + test |
 | **Bộ vẽ Lai** | Dùng thư viện NetV.js (05/12); bài Sắp xếp chạy tới 65.536 cột | **B:** rà `hybrid.js` để viết Ch3. **C:** rà `netv-part.js` và mã nguồn shader của NetV.js, thử hình tròn và cạnh, thử trên máy thứ 2 |
 | **Giao diện (A)** | Bài Sắp xếp hoàn chỉnh (`status: done`) | Bài **Tìm kiếm**, **Đồ thị**: viết `buildScene` riêng, dùng lại bộ vẽ theo mẫu `sorting.js` |
-| **Đo (B)** | Số đo nhanh trên app | **Trang đo `benchmark/`** theo [2] mục 6.1 và [3] mục 5 (đồ thị: số cạnh = 20 × số nút, 1.000 … 50.000 nút như [3] Hình 6): 3 cảnh × n = 10²…10⁶; đo khởi tạo, nạp một bước (sửa từng phần tử so với `netv.data()`), mỗi khung; trung bình 30 khung, chạy 10 lần; 2 máy; xuất CSV vào `Data/` |
+| **Đo (B)** | Số đo nhanh trên app; ✅ **trang đo `benchmark/`** (05/12): E0–E4, CSV, chạy thử được | **CN 6/12: chạy trang đo trên 2 máy** (GPU rời, GPU tích hợp), n tới 10⁶ nếu máy chịu được; tải CSV vào `Data/`; điền Ch4 mục 4.2, 4.6 (cách dùng: Ch4 mục 4.5.1) |
 | **Tài liệu** | Chốt [1]–[6], PDF trong `Reference/` | – |
 | **Báo cáo** | Khung Ch0–Ch5 theo mẫu của thầy, số liệu Ch2 đã kiểm | Viết nội dung: Ch1, Ch2 §2.1, 2.2, 2.5, Ch5 (A) · Ch2 §2.3, **Ch3**, **Ch4** (B) · Ch2 §2.4, Ch3 phần shader (C) |
 | **Nộp** | – | Slide, video demo, BTLopNha, Personal Information, cập nhật `KIEM_TRA_YEU_CAU.md` |

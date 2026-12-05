@@ -57,6 +57,24 @@
   - fps.
 - **Lưu ý:** `requestAnimationFrame` không nhanh hơn tần số quét màn hình (16,7 ms ở 60 Hz), nên ghi thêm thời gian vẽ thật bằng `performance.now()`; phần GPU đo sau `gl.finish()`.
 
+### 4.5.1. Trang đo (`Source code/benchmark/`)
+
+Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchmark/. Trang gọi đúng bộ vẽ của ứng dụng (`hybrid.js`, `netv-part.js`, `cpu-part.js`), không chạy thuật toán, không dùng PixiJS; khung vẽ 1.000 × 1.000 điểm ảnh CSS như [2, mục 6.1, tr. 8]; dữ liệu sinh từ seed cố định (`benchmark/scenes.js`, kiểm bằng `tests/bench-scenes.test.mjs`) nên hai máy đo cùng một dữ liệu.
+
+| Thí nghiệm | Cảnh | Cách đo | Cột trong CSV (`metric`) | Mục kết quả |
+|---|---|---|---|---|
+| E0 độ đúng | n cột liền nhau | Đếm điểm ảnh có màu trên canvas NetV.js (`drawImage` + `getImageData`), so với tổng diện tích cột; đo với `minSize` = 1 (như ứng dụng) và 0 (tắt nâng hình hẹp) | `missing` (%, âm = vẽ dư), `painted`, `expected` | 4.6.1 |
+| E1 khởi tạo | cột; ô + đường truy vấn | Mỗi lần: tạo NetV.js mới (context WebGL 2 mới) → `setScene` → khung đầu | `init_upload`, `first_frame`, `init_total` (ms) | 4.6.2 (G1) |
+| E2 fps | đồ thị, cạnh = 20 × nút, 1.000…50.000 nút | 1 lượt khởi động (bỏ) + 10 lượt × 30 khung; tĩnh và chuyển động (mọi nút trượt tới vị trí ngẫu nhiên) | `fps_raf` (fps theo `requestAnimationFrame`), `frame`, `gpu` (ms), `init_upload` | 4.6.3 (G2) |
+| E3 một bước | n cột, 2 cột đổi chỗ + đổi màu | `setScene` + khung đầu; `patch` = sửa từng phần tử (`rebuildShare` = ∞), `rebuild` = `netv.data()` (`rebuildShare` = 0) | `step_upload`, `step_total` (ms) | 4.6.4 (G3) |
+| E4 phần chữ | n cột + k chữ (mặc định 100) | Như E2, cảnh tĩnh; tách thời gian NetV.js và Canvas 2D | `gpu`, `cpu_text`, `frame` (ms), `cpu_share` (%) | 4.6.5 (G4) |
+
+Mỗi dòng CSV gồm: thí nghiệm, cảnh, số mark, số cạnh, số chữ, biến thể, độ đo, đơn vị, trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất, số lần, tab có hiện không, tên máy, GPU, trình duyệt, DPR, cỡ khung, ngày giờ.
+
+**Lưu ý khi đo:** để tab trang đo hiện trên màn hình (tab ẩn thì trình duyệt giảm `requestAnimationFrame`, fps sai); cắm sạc; đặt "Tên máy" rồi bấm "Tải CSV", chép file vào `Data/`. Trên Windows (ANGLE / Direct3D), `gl.finish()` có thể trả về sớm nên `frame`, `gpu` chỉ dùng để so tương đối; số để so với [3, Hình 6, tr. 5] là `fps_raf`.
+
+*Chạy thử 05/12 (máy RTX 3050 Laptop, n nhỏ, 2 lượt – không dùng làm kết quả): trang chạy hết E0–E4; E0 cho thấy không nâng hình hẹp thì 20.000 cột thiếu 100 %, nâng lên 1 điểm ảnh thì vẽ dư; E3 ở 20.000 cột: sửa từng phần tử khoảng 2 ms, `netv.data()` khoảng 136 ms.*
+
 ## 4.6. Kết quả
 
 - 4.6.1. Kiểm tra tính đúng – phần trăm điểm ảnh thiếu theo n (trước và sau khi nâng kích thước tối thiểu 1 điểm ảnh). [điền]

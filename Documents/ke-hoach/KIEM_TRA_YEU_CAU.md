@@ -22,7 +22,7 @@ Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js
 | Mục | Trạng thái | Ghi chú |
 |---|---|---|
 | Ch.1 bối cảnh, động lực khoa học và thực tiễn, Input/Output, framework, đóng góp | ✅ | Hình 1.1, 1.2, Bảng 1.1. Còn: dòng groundtruth "đếm điểm ảnh" *(chưa kiểm)* – làm ở buổi đo hoặc bỏ |
-| Ch.2 công trình liên quan, quá trình phát triển, bảng so sánh | ✅ | Hình 2.1, Bảng 2.1, 2.2 (dòng "Nhóm" điền sau đo). Còn: máy đo của [2] *(chưa kiểm)* |
+| Ch.2 công trình liên quan, quá trình phát triển, bảng so sánh | ✅ | Hình 2.1, Bảng 2.1, 2.2 (dòng "Nhóm" điền sau đo), Bảng 2.3 tra nguồn (mục, hình, trang PDF). Máy đo của [2] đã điền (05/12, [2, mục 6.1, tr. 8]) |
 | Ch.3 phương pháp đã chọn: sơ đồ → nguyên lý → phương pháp → giải thuật → minh họa | 🟡 | Hình 3.1–3.4, Bảng 3.1, mã giả 3.4. Còn Hình 3.5 (bài Đồ thị) |
 | Ch.4 cài đặt, thử nghiệm, bàn luận | ❌ | Khung G1–G4; đo 6/12 |
 | Ch.5 kết luận, hướng phát triển | ❌ | Khung |

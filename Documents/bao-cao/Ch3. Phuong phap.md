@@ -3,8 +3,8 @@
 > Khung dọn lại tối 01/12/2026, **đổi bài ngày 04/12/2026**. Theo `FORMAT_PRESENTATION.md`: chọn **một** giải pháp tiên tiến, **[3] NetV.js** (Visual Informatics 2021), và trình bày theo thứ tự: sơ đồ chung → nguyên lý → phương pháp → giải thuật → minh họa. Người viết: **B** (phần shader 3.3.2: **C**).
 >
 > Vì sao chọn [3] (ghi ngắn ở đầu chương):
-> - [3] vẽ bằng **WebGL 2**. Mỗi phần tử là **một thể hiện (instance)**, nên vẽ được nhiều phần tử hơn [2]: khoảng 50.000 nút / 1 triệu cạnh, so với khoảng 10.000 nút của [2] ([3, Hình 6]; [4, mục 4.2]).
-> - [3] tách nhãn ra **plugin** ngoài lõi, mặc định vẽ bằng SVG (CPU) cho một ít phần tử (mục 3.2.5); lõi vẽ nút và cạnh bằng GPU. Nhóm dựa vào cách chia việc này (cùng ý với [2, mục 3]) để làm bộ vẽ lai: GPU vẽ hình, CPU vẽ chữ. Bài [3] không dùng chữ "lai".
+> - [3] vẽ bằng **WebGL 2**. Mỗi phần tử là **một thể hiện (instance)**, nên vẽ được nhiều phần tử hơn [2]: khoảng 50.000 nút / 1 triệu cạnh, so với khoảng 10.000 nút của [2] ([3, Hình 6, tr. 5]; [4, mục 4.2, tr. 6–7]).
+> - [3] tách nhãn ra **plugin** ngoài lõi, mặc định vẽ bằng SVG (CPU) cho một ít phần tử ([3, mục 3.2.5, tr. 4]); lõi vẽ nút và cạnh bằng GPU. Nhóm dựa vào cách chia việc này (cùng ý với [2, mục 3, tr. 3]) để làm bộ vẽ lai: GPU vẽ hình, CPU vẽ chữ. Bài [3] không dùng chữ "lai".
 > - [4] mới hơn nhưng cần WebGPU (compute shader). WebGL 2 không có phần này, và đề tài là HTML5 + WebGL.
 > - [2] Stardust chỉ dùng để so số liệu ở Ch2. Bài này viết shader theo kiểu WebGL 1 và chép mỗi mark thành nhiều đỉnh.
 >
@@ -16,16 +16,16 @@
 
 ![Hình 3.1](hinh/hinh-3-1-netv-tong-quan.svg)
 
-*Hình 3.1 – Sơ đồ chung của NetV.js, vẽ lại theo [3, Hình 1]. Viền đậm: phần ứng dụng của nhóm dùng.*
+*Hình 3.1 – Sơ đồ chung của NetV.js, vẽ lại theo [3, Hình 1, tr. 3] (file `Reference/Han-et-al-2021.pdf`; tìm `Fig. 1. Our system consists`). Chữ trong ô dịch từ mục 3.2.1–3.2.6 của [3, tr. 2–4]. Viền đậm: phần ứng dụng của nhóm dùng.*
 
 NetV.js gồm 3 phần:
-  - (a) **Graph Model Manager**: kho dữ liệu nút và cạnh, các hàm thêm, xóa, sửa, truy vấn (mục 3.2.1);
-  - (b) **Rendering Engine**: kiểu và vị trí → biến shader → buffer WebGL → GPU vẽ (mục 3.2.2);
-  - (c) **Interaction Manager**: sự kiện chuột trên nút, cạnh, canvas; chọn phần tử bằng canvas ẩn (mục 3.2.3).
-  - Plugin ngoài lõi: nhãn (SVG, CPU), chọn vùng, bố cục (mục 3.2.4–3.2.6).
+  - (a) **Graph Model Manager**: kho dữ liệu nút và cạnh, các hàm thêm, xóa, sửa, truy vấn ([3, mục 3.2.1, tr. 2]);
+  - (b) **Rendering Engine**: kiểu và vị trí → biến shader → buffer WebGL → GPU vẽ ([3, mục 3.2.2, tr. 3]);
+  - (c) **Interaction Manager**: sự kiện chuột trên nút, cạnh, canvas; chọn phần tử bằng canvas ẩn ([3, mục 3.2.3, tr. 3]).
+  - Plugin ngoài lõi: nhãn (SVG, CPU), chọn vùng, bố cục ([3, mục 3.2.4–3.2.6, tr. 4]).
 ![Hình 3.2](hinh/hinh-3-2-rendering-8-buoc.svg)
 
-*Hình 3.2 – Rendering Engine của [3] đặt vào 8 bước của [6]; nhánh CPU vẽ chữ trên lớp Canvas 2D riêng; PixiJS là lớp giao diện, không thuộc phương pháp.*
+*Hình 3.2 – Rendering Engine của [3] đặt vào 8 bước của [6]; nhánh CPU vẽ chữ trên lớp Canvas 2D riêng; PixiJS là lớp giao diện, không thuộc phương pháp. Nhóm tự vẽ. Nguồn: cột trái theo [6, ch. 2, tr. 38–39]; cột giữa theo [3, mục 3.2.2, tr. 3] và mã nguồn NetV.js (`lib/netv.min.js`: `getContext("webgl2")`, `vertexAttribDivisor`, `drawArraysInstanced`); nhánh CPU theo [3, mục 3.2.5, tr. 4] và [6, ch. 7, tr. 181–184]; vòng lặp mỗi khung theo [6, ch. 5, tr. 117–120].*
 
 Đặt Rendering Engine vào 8 bước của [6] (theo mã nguồn):
   - bước 1–2 ↔ canvas + context WebGL 2;
@@ -34,20 +34,20 @@ NetV.js gồm 3 phần:
   - bước 6 ↔ shader GLSL ES 3.00;
   - bước 7 ↔ uniform `scale`, `translate`;
   - bước 8 ↔ `drawArraysInstanced`.
-- Nhánh CPU: [3] vẽ nhãn bằng plugin SVG trên một lớp riêng (mục 3.2.5); nhóm thay bằng lớp Canvas 2D (mục 3.3.3).
+- Nhánh CPU: [3] vẽ nhãn bằng plugin SVG trên một lớp riêng ([3, mục 3.2.5, tr. 4]); nhóm thay bằng lớp Canvas 2D (mục 3.3.3).
 
 ## 3.2. Nguyên lý
 
 - **Một hình mẫu, nhiều thể hiện:** mọi nút dùng chung một hình chữ nhật 4 đỉnh. Thuộc tính riêng của từng nút (vị trí, kích thước, màu, viền) được lưu **một lần** trong buffer và được dùng chung cho cả 4 đỉnh (`vertexAttribDivisor(…, 1)`). GPU vẽ mọi nút bằng **một lệnh** (theo mã nguồn).
   - So với [2]: Stardust chép thuộc tính của mỗi mark cho từng đỉnh, kèm `emitIndex`. Instancing không cần chép nên buffer nhỏ hơn.
-- **Fragment shader cắt hình:** hình chữ nhật mẫu được cắt thành hình tròn, vuông, tam giác hoặc chữ thập. Không cần thêm đỉnh (mục 3.2.2 + mã nguồn).
-- **Cập nhật buffer bị động** (mục 3.2.2): sửa một phần tử thì chưa ghi buffer ngay, chỉ đưa phần tử vào hàng chờ. Khi vẽ lại mới ghi các phần tử trong hàng chờ vào buffer. Cách này giảm số lần gọi qua lại giữa CPU và GPU.
-- **Chia việc theo số lượng** ([3, mục 3.2.5]; cùng ý với [2, mục 3], nơi Stardust vẽ nhiều mark còn D3 lo trục và tương tác):
+- **Fragment shader cắt hình:** hình chữ nhật mẫu được cắt thành hình tròn, vuông, tam giác hoặc chữ thập. Không cần thêm đỉnh ([3, mục 3.2.2, tr. 3] + mã nguồn).
+- **Cập nhật buffer bị động** ([3, mục 3.2.2, tr. 3]): sửa một phần tử thì chưa ghi buffer ngay, chỉ đưa phần tử vào hàng chờ. Khi vẽ lại mới ghi các phần tử trong hàng chờ vào buffer. Cách này giảm số lần gọi qua lại giữa CPU và GPU.
+- **Chia việc theo số lượng** ([3, mục 3.2.5, tr. 4]; cùng ý với [2, mục 3, tr. 3], nơi Stardust vẽ nhiều mark còn D3 lo trục và tương tác):
   - phần tử **nhiều và giống nhau** (nút, cạnh) → GPU;
   - phần tử **ít, cần chi tiết** (nhãn) → CPU.
   - Lý do bài nêu: vẽ nhãn cho mọi phần tử gây rối mắt, nên chỉ vẽ cho vài phần tử.
-  - Phần CPU là **plugin, không bắt buộc**: [3, mục 4.4] cho phép vẽ nhãn bằng SVG, Canvas hoặc WebGL.
-- **Đánh đổi:** trên đồ thị cỡ vừa, [3] có fps thấp hơn [2] (Hình 6). [3] chỉ hơn ở chỗ vẽ được đồ thị lớn hơn. Khi ít phần tử, mọi cách đều đạt fps tối đa (Hình 6; [5, mục 4.1]).
+  - Phần CPU là **plugin, không bắt buộc**: [3, mục 4.4, tr. 4] cho phép vẽ nhãn bằng SVG, Canvas hoặc WebGL.
+- **Đánh đổi:** trên đồ thị cỡ vừa, [3] có fps thấp hơn [2] ([3, Hình 6, tr. 5]). [3] chỉ hơn ở chỗ vẽ được đồ thị lớn hơn. Khi ít phần tử, mọi cách đều đạt fps tối đa ([3, Hình 6, tr. 5]; [5, mục 4.1, tr. 5]).
 
 ## 3.3. Phương pháp
 
@@ -57,7 +57,7 @@ NetV.js gồm 3 phần:
   - hình chữ nhật → nút `shape: 'rect'`, tâm = góc trên trái + nửa kích thước;
   - hình tròn → nút `shape: 'circle'`;
   - cạnh → cạnh của NetV.js, nối hai nút tròn (thư viện chỉ có cạnh nối hai nút).
-- Theo ý cập nhật bị động của [3, mục 3.2.2]: chỉ đưa dữ liệu vào thư viện khi cảnh đổi, không làm ở mỗi khung.
+- Theo ý cập nhật bị động của [3, mục 3.2.2, tr. 3]: chỉ đưa dữ liệu vào thư viện khi cảnh đổi, không làm ở mỗi khung.
   - **Nhóm thêm:** cảnh đổi ít (vài cột đổi màu, đổi chỗ) thì chỉ gọi hàm sửa của đúng các phần tử đó (`node.fill()`, `node.position()`, `node.height()`); đổi hơn 1/4 số phần tử, đổi số phần tử hoặc đổi thứ tự vẽ thì nạp lại toàn bộ bằng `netv.data()`.
 - **Nhóm thêm – thứ tự vẽ:** NetV.js vẽ mọi nút bằng một lệnh, nút thêm sau nằm trên. Mặc định mọi hình tròn được thêm sau mọi hình chữ nhật; mảng `circleAfter` của cảnh cho một hình tròn đứng ngay sau hình chữ nhật chỉ định. Dùng cho khối bo góc bên dưới, và để cột đang trượt / nảy được vẽ sau cùng (nằm trên các cột nó bay qua).
 - **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4).
@@ -90,7 +90,7 @@ Phần này do thư viện làm; nhóm đọc mã nguồn để trình bày, kh�
 
 ### 3.3.3. Chia việc CPU – GPU (vẽ lai) (B)
 - Ba lớp chồng nhau: NetV.js (WebGL 2) ở dưới vẽ **mọi hình của dữ liệu**; Canvas 2D ở giữa vẽ **chữ**; PixiJS ở trên cùng lo **giao diện** (nhận chuột, tooltip, chú thích bước). "Vẽ lai" trong báo cáo chỉ gồm hai lớp dưới; PixiJS không thuộc phương pháp.
-- Theo ý chia việc của [3, mục 3.2.5] và [2, mục 3]: GPU vẽ phần tử nhiều và giống nhau, CPU vẽ chữ cho ít phần tử. [3] dùng SVG cho nhãn; nhóm dùng Canvas 2D ([6] chương 7) để cùng là canvas, xuất PNG / video được.
+- Theo ý chia việc của [3, mục 3.2.5, tr. 4] và [2, mục 3, tr. 3]: GPU vẽ phần tử nhiều và giống nhau, CPU vẽ chữ cho ít phần tử. [3] dùng SVG cho nhãn; nhóm dùng Canvas 2D ([6, ch. 7, tr. 181–184]) để cùng là canvas, xuất PNG / video được.
 - Bài có quá nhiều phần tử thì không vẽ chữ cho từng phần tử (ví dụ Sắp xếp chỉ ghi số khi n ≤ 64).
 
 ## 3.4. Giải thuật (B)
@@ -119,10 +119,10 @@ draw(t):                                // gọi mỗi khung, t ∈ [0, 1]
 
 ![Hình 3.3](hinh/hinh-3-3-bubble-doi-cho.png)
 
-*Hình 3.3 – Bài Sắp xếp, Bubble sort, n = 8, bước 5 "đổi a[2] ↔ a[3]", chụp giữa lúc chuyển động: cột 85 nảy cao hơn và được vẽ sau nên nằm trên cột 11 (lớp NetV.js); giá trị, chỉ số, nhãn i / i+1 và bóng chữ "85 ⇄ 11" nằm trên lớp Canvas 2D; dòng chú thích bước ở góc trên do PixiJS vẽ.*
+*Hình 3.3 – Bài Sắp xếp, Bubble sort, n = 8, bước 5 "đổi a[2] ↔ a[3]", chụp giữa lúc chuyển động: cột 85 nảy cao hơn và được vẽ sau nên nằm trên cột 11 (lớp NetV.js); giá trị, chỉ số, nhãn i / i+1 và bóng chữ "85 ⇄ 11" nằm trên lớp Canvas 2D; dòng chú thích bước ở góc trên do PixiJS vẽ. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm (không lấy từ bài báo).*
 
 ![Hình 3.4a](hinh/hinh-3-4a-n32.png) ![Hình 3.4b](hinh/hinh-3-4b-n65536.png)
 
-*Hình 3.4 – (a) Quick sort, n = 32, bước 100: khối bo góc, ngoặc đoạn a[1..21], nhãn j và p, bóng chữ so sánh; cột ngoài đoạn đang xét nhạt đi. (b) Merge sort, n = 65.536, đang chạy: mỗi cột là 1 nút, thư viện vẽ cả mảng bằng một lệnh, không có chữ trên từng cột; các dốc bên trái là những đoạn đã trộn xong.*
+*Hình 3.4 – (a) Quick sort, n = 32, bước 100: khối bo góc, ngoặc đoạn a[1..21], nhãn j và p, bóng chữ so sánh; cột ngoài đoạn đang xét nhạt đi. (b) Merge sort, n = 65.536, đang chạy: mỗi cột là 1 nút, thư viện vẽ cả mảng bằng một lệnh, không có chữ trên từng cột; các dốc bên trái là những đoạn đã trộn xong. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
 
 - **Hình 3.5** *(chụp khi bài Đồ thị xong)*: bài Đồ thị (nút, cạnh) để đối chiếu với kiểu hình của [3].
