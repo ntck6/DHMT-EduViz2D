@@ -19,16 +19,16 @@
 //     mảng sau mỗi 256 bước → tua tới / lùi bất kỳ bước nào.
 //   - Trực tiếp (n lớn): lấy bước từ generator ngay khi chạy, nhiều bước mỗi khung hình, không lùi được.
 //
-// CÁCH VẼ (KE_HOACH_DSA.md, sửa tối 01/12/2026): thuật toán chỉ chạy trên CPU; hoạt cảnh vẽ bằng BỘ VẼ LAI
-// theo [2] Stardust (js/render/hybrid.js):
+// CÁCH VẼ (sửa 05/12/2026): thuật toán chỉ chạy trên CPU; hoạt cảnh vẽ bằng BỘ VẼ LAI dùng THƯ VIỆN
+// NetV.js [3] (js/render/hybrid.js):
 //   - mỗi bước của thuật toán → dựng lại CẢNH một lần (buildScene): mỗi cột là một hình chữ nhật đi từ vị trí
 //     cũ (x0) tới vị trí mới (x1); chữ (giá trị, chỉ số, i / j / p) là texts;
-//   - phần GPU (render/gpu-part.js, WebGL 2) vẽ gpuShare phần cột bằng MỘT lệnh drawArraysInstanced;
-//   - phần CPU (render/cpu-part.js, Canvas 2D) vẽ phần cột còn lại + toàn bộ chữ;
-//   - khi cột đang trượt (đổi chỗ), mỗi khung CHỈ đổi t (uniform uT) – không dựng lại cảnh, không tải lại
-//     buffer (ý chính của [2] mục 4);
-//   - thanh trượt gpuShare: 0 = Canvas 2D vẽ hết (mốc CPU), 1 = cách lai của [2]; bảng bên trái hiện thời gian
-//     mỗi khung của phần GPU, phần CPU và cả khung.
+//   - phần GPU (render/netv-part.js): thư viện NetV.js vẽ MỌI cột – mỗi cột là một nút shape 'rect',
+//     WebGL 2 vẽ tất cả bằng một lệnh drawArraysInstanced (bên trong thư viện);
+//   - phần CPU (render/cpu-part.js, Canvas 2D) vẽ toàn bộ chữ;
+//   - khi cột đang trượt (đổi chỗ), mỗi khung CPU tính vị trí lúc t của các cột đang trượt rồi đưa cho NetV.js
+//     (thư viện không nội suy trên GPU); cảnh không dựng lại;
+//   - bảng bên trái hiện thời gian mỗi khung của phần NetV.js, phần chữ và cả khung (cho Ch4).
 // PixiJS chỉ còn vẽ chú thích khi rê chuột.
 import { Graphics, Text } from '../pixi.js';
 import { COLOR, LABEL_STYLE, reducedMotion } from '../core/theme.js';
@@ -38,7 +38,7 @@ import { dragAction } from '../core/interaction.js';
 import { createPlayback } from '../core/playback.js';
 import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
 import { createCpuPart } from '../render/cpu-part.js';
-import { createGpuPart } from '../render/gpu-part.js';
+import { createNetVPart } from '../render/netv-part.js';
 import { SORTS } from '../dsa/cpu/sort.js';
 import { CODE, STEP_SORTS, applyStep } from '../dsa/cpu/steps.js';
 
@@ -96,13 +96,12 @@ function stepTitle(s, a) {
   }
 }
 
-export function mount({ root, app, controls, panel, width, height, createGLLayer, create2DLayer, setCaption }) {
-  // Bộ vẽ Lai: canvas WebGL (phần GPU) nằm dưới, canvas 2D (phần CPU) nằm trên, PixiJS (chú thích) trên cùng.
-  const glLayer = createGLLayer();
+export function mount({ root, app, controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
+  // Bộ vẽ Lai: NetV.js (WebGL 2, vẽ cột) nằm dưới, canvas 2D (chữ) nằm trên, PixiJS (chú thích) trên cùng.
+  const netvLayer = createNetVLayer();
   const layer2d = create2DLayer();
-  const renderer = createHybridRenderer({ gl: glLayer.gl, gpuPart: createGpuPart(glLayer.gl), cpuPart: createCpuPart(layer2d.ctx) });
+  const renderer = createHybridRenderer({ gpuPart: createNetVPart(netvLayer), cpuPart: createCpuPart(layer2d.ctx) });
   let scene = createScene({ rects: 64 });
-  let gpuShare = 1; // phần cột giao GPU vẽ
   let size = { width, height };
   let preset = 'random';
   let algo = 'bubble';
@@ -130,7 +129,7 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
   let acc = 0; // số bước còn nợ khi chạy (phần lẻ)
   let timeline = null;
 
-  // ---- Chuyển động: cột trượt từ x0 tới x1 theo t (t do uniform uT đưa vào shader) ----
+  // ---- Chuyển động: cột trượt từ x0 tới x1 theo t (netv-part.js dời cột tới vị trí lúc t mỗi khung) ----
   let clock = 0;
   let doneAt = -1;
   let slide = null; // Map: chỉ số cột → độ lệch ngang (px) lúc t = 0
@@ -233,9 +232,8 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     if (!force && clock - lastStatsAt < 0.25) return;
     lastStatsAt = clock;
     const tm = renderer.times();
-    const gpuBars = Math.round(gpuShare * n());
-    shareNote(`GPU vẽ ${gpuBars.toLocaleString('vi-VN')} / ${n().toLocaleString('vi-VN')} cột · CPU vẽ ${(n() - gpuBars).toLocaleString('vi-VN')} cột + chữ`);
-    timeNote(`${tm.frame.toFixed(2)} ms/khung (GPU ${tm.gpu.toFixed(2)} · CPU ${tm.cpu.toFixed(2)}) · dựng cảnh ${tm.setup.toFixed(2)} ms`);
+    shareNote(`NetV.js (WebGL 2) vẽ ${n().toLocaleString('vi-VN')} cột · Canvas 2D vẽ chữ`);
+    timeNote(`${tm.frame.toFixed(2)} ms/khung (NetV.js ${tm.gpu.toFixed(2)} · chữ ${tm.cpu.toFixed(2)}) · nạp cảnh ${tm.setup.toFixed(2)} ms`);
   }
 
   // ---- Chạy thuật toán: ghi lại hoặc trực tiếp ----
@@ -515,14 +513,10 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
     playback.pause();
     prepare();
   });
-  controls.heading('Cách vẽ: bộ vẽ Lai (Stardust)');
-  controls.slider({
-    label: 'Phần cột giao GPU vẽ (gpuShare)', min: 0, max: 100, step: 5, value: gpuShare * 100, unit: '%',
-    onInput: (v) => { gpuShare = v / 100; renderer.setGpuShare(gpuShare); renderer.draw(slideT()); showStats(true); },
-  });
+  controls.heading('Cách vẽ: thư viện NetV.js');
   const shareNote = controls.readout('');
   const timeNote = controls.readout('Thời gian vẽ: ');
-  controls.note('0%: Canvas 2D (CPU) vẽ mọi cột. 100%: WebGL (GPU) vẽ mọi cột bằng một lệnh, Canvas 2D chỉ vẽ chữ – cách lai của Stardust. Cột trượt khi đổi chỗ chỉ đổi tham số t, không gửi lại dữ liệu lên GPU.');
+  controls.note('Thư viện NetV.js vẽ mọi cột bằng WebGL 2 (mỗi cột là một nút hình chữ nhật, cả mảng một lệnh vẽ); Canvas 2D vẽ chữ – cách lai của NetV.js. Khi đổi chỗ, mỗi khung CPU tính vị trí mới của các cột đang trượt rồi đưa cho NetV.js.');
   controls.heading('Dữ liệu');
   controls.select('Số phần tử', SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), String(n()), (value) => setData(preset, Number(value)));
   controls.select('Mẫu dữ liệu', PRESETS, preset, (value) => setData(value));
@@ -567,7 +561,7 @@ export function mount({ root, app, controls, panel, width, height, createGLLayer
         refreshPanel(finished());
       }
       if (slide && clock - slideAt >= slideFor) { slide = null; rebuild = true; } // trượt xong: chốt x0 = x1
-      // Có bước mới → dựng lại cảnh (tải buffer một lần). Đang trượt → chỉ đổi t. Mỗi khung đều vẽ để đo.
+      // Có bước mới → dựng lại cảnh (đưa phần thay đổi vào NetV.js). Đang trượt → chỉ dời cột theo t. Mỗi khung đều vẽ để đo.
       if (rebuild) buildScene();
       renderer.draw(slideT());
       showStats();

@@ -3,8 +3,8 @@
 //   - Video WebM: canvas.captureStream lấy luồng hình, MediaRecorder mã hóa video.
 //   - Tải về: URL.createObjectURL + thẻ <a download>.
 //
-// Ghép theo đúng thứ tự hiển thị: màu nền khung vẽ → các lớp WebGL thuần → canvas PixiJS.
-// Cả hai loại canvas đều bật preserveDrawingBuffer nên đọc lại được hình đã vẽ.
+// Ghép theo đúng thứ tự hiển thị: màu nền khung vẽ → canvas WebGL 2 của NetV.js → canvas chữ 2D → canvas PixiJS.
+// Canvas NetV.js (render/netv-part.js) và PixiJS (core/stage.js) đều bật preserveDrawingBuffer nên đọc lại được hình đã vẽ.
 // Dòng chú thích bước (setCaption trong main.js) vẽ bằng PixiJS nên có sẵn trong ảnh và video;
 // chữ HTML ở bảng điều khiển thì không.
 

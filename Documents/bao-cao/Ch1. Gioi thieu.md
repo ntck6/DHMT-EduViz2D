@@ -8,7 +8,7 @@
 - Ứng dụng web là cách phổ biến nhất để đưa hoạt cảnh tới người học: mở trình duyệt là chạy, không cài đặt.
 - Trình duyệt có hai cách vẽ chính lên phần tử `<canvas>` của HTML5:
   - **Canvas 2D** – trình duyệt vẽ từng hình một theo lệnh của JavaScript;
-  - **WebGL** – gửi dữ liệu lên GPU rồi để shader vẽ hàng loạt [5, ch. 2].
+  - **WebGL** – gửi dữ liệu lên GPU rồi để shader vẽ hàng loạt [6, ch. 2].
 - Khi số phần tử tăng (hàng nghìn tới hàng triệu cột hay ô), cách vẽ quyết định hoạt cảnh có mượt hay không. Theo [2, mục 1], D3 vẽ chuyển động thời gian thực được khoảng 2.000 điểm.
 
 *Hình 1.1 (cần vẽ): cùng một bước sắp xếp vẽ theo ba cách – Canvas 2D vẽ từng cột; WebGL vẽ mọi cột bằng một lệnh; lai: WebGL vẽ cột, Canvas 2D vẽ chữ.*
@@ -17,36 +17,36 @@
 
 **Ý nghĩa thực tiễn:**
 - Người học dùng máy cá nhân, nhiều máy chỉ có GPU tích hợp. Cần cách vẽ chạy tốt cả khi dữ liệu nhỏ (một bài giảng 32 cột) lẫn khi dữ liệu lớn (65.536 cột để thấy khác biệt giữa O(n²) và O(n log n)).
-- GPU không phải lúc nào cũng nhanh hơn: với dữ liệu nhỏ, CPU thắng vì GPU tốn chi phí khởi tạo cố định – khoảng 0,1 s để dựng context WebGL [4, mục 4.1]; Stardust cũng khởi tạo chậm hơn Canvas khi ít mark vì phải biên dịch shader [2, mục 6].
+- GPU không phải lúc nào cũng nhanh hơn: với dữ liệu nhỏ, CPU thắng vì GPU tốn chi phí khởi tạo cố định – khoảng 0,1 s để dựng context WebGL [5, mục 4.1]; Stardust cũng khởi tạo chậm hơn Canvas khi ít mark vì phải biên dịch shader [2, mục 6].
 - WebGL không có sẵn cách vẽ chữ, trong khi hoạt cảnh giáo dục cần nhiều chữ (giá trị, chỉ số, con trỏ i/j).
 
 **Ý nghĩa khoa học:**
-- Xác định **điểm chuyển**: số phần tử bao nhiêu thì nên giao việc vẽ cho GPU, trên chính ứng dụng của nhóm và trên hai loại máy.
-- Kiểm chứng lại kết quả của [2] (khung đầu nhanh khoảng 2 lần, các khung sau nhanh 10–100 lần so với Canvas, Hình 7) trong một ứng dụng khác, với WebGL 2.
+- Đo **chi phí của cách lai** trên hoạt cảnh từng bước: khởi tạo, nạp một bước (toàn bộ hay chỉ phần tử đổi), mỗi khung, phần chữ – trên chính ứng dụng của nhóm và trên hai loại máy.
+- Kiểm chứng lại các số liệu đã công bố – [2] (khung đầu nhanh khoảng 2 lần, các khung sau nhanh 10–100 lần so với Canvas, Hình 7) và [3] (fps theo số phần tử, Hình 6) – trong một ứng dụng khác, với WebGL 2.
 
 ## 1.3. Phát biểu bài toán
 
 **Input:**
 - Dữ liệu của bài học: mảng n số (sắp xếp, tìm kiếm), lưới hoặc đồ thị (đồ thị);
 - thuật toán người học chọn (1 trong 19);
-- tham số chia việc vẽ `gpuShare` ∈ [0, 1].
+- số phần tử n (đến 65.536 cột trong bài Sắp xếp).
 
 **Output:**
 - Hoạt cảnh từng bước của thuật toán trên canvas: mark (cột, ô, nút, cạnh) và chữ (giá trị, chỉ số, con trỏ);
-- số đo: thời gian khởi tạo + khung đầu, thời gian mỗi khung sau (ms), fps.
+- số đo: thời gian khởi tạo + khung đầu, thời gian nạp một bước, thời gian mỗi khung sau (ms), fps.
 
 **Output xác thực (groundtruth):**
 - Kết quả thuật toán kiểm bằng test tự động (mảng đã sắp, vị trí tìm được, khoảng cách ngắn nhất).
-- Hình vẽ: mọi `gpuShare` phải cho **cùng một ảnh** với `gpuShare` = 0, sai khác chỉ ở mép hình do khử răng cưa.
+- Hình vẽ: số điểm ảnh có màu trên canvas phải khớp tổng diện tích các hình trong cảnh (không thiếu hình), sai khác chỉ ở mép hình.
 
-**Framework chung – 8 bước dựng ứng dụng WebGL trên canvas HTML5 [5, ch. 2], áp dụng cho 2D, cộng vòng lặp chuyển động [5, ch. 5].** Mỗi bước nêu việc phải làm, chưa chọn cách làm cụ thể:
+**Framework chung – 8 bước dựng ứng dụng WebGL trên canvas HTML5 [6, ch. 2], áp dụng cho 2D, cộng vòng lặp chuyển động [6, ch. 5].** Mỗi bước nêu việc phải làm, chưa chọn cách làm cụ thể:
 
-| Bước [5] | Việc phải làm | Ẩn số cần tìm |
+| Bước [6] | Việc phải làm | Ẩn số cần tìm |
 |---|---|---|
 | 1. Tạo canvas | Đặt vùng vẽ vào trang | Dùng mấy lớp canvas, xếp lớp nào trên lớp nào |
 | 2. Lấy context | Chọn API vẽ cho từng lớp | Lớp nào dùng Canvas 2D, lớp nào dùng WebGL |
 | 3. Viewport | Khớp vùng vẽ với kích thước khung, DPR | – |
-| 4. Buffer | Đưa dữ liệu hình lên nơi vẽ | **Phần tử nào đưa lên GPU (`gpuShare`)**; mỗi phần tử gồm những số nào; khi nào phải tải lại |
+| 4. Buffer | Đưa dữ liệu hình lên nơi vẽ | Mỗi phần tử gồm những số nào; **khi nào phải tải lại, tải lại toàn bộ hay chỉ phần tử đổi** |
 | 5. Ma trận | Đổi tọa độ điểm ảnh sang tọa độ vẽ | Phép chiếu 2D |
 | 6. Shader | Quy định cách vẽ một phần tử | Hình mẫu; cách tính vị trí khi đang chuyển động |
 | 7. Tham số shader | Truyền giá trị chung cho mọi phần tử | Tham số nào đổi mỗi khung (ví dụ tiến độ chuyển động t) |
@@ -56,12 +56,12 @@
 *Hình 1.2 (cần vẽ): sơ đồ 8 bước, mũi tên từ "bước thuật toán (CPU)" vào bước 4, vòng lặp quay về bước 7.*
 
 **Độ đo** (theo MANUAL_FAULT mục 6):
-- độ đúng: sai khác ảnh giữa các `gpuShare`;
+- độ đúng: phần trăm điểm ảnh thiếu so với cảnh;
 - độ phức tạp tính toán: thời gian mỗi khung, số lệnh vẽ mỗi khung (O(n) lệnh với Canvas 2D, O(1) lệnh với WebGL instancing).
 
 ## 1.4. Đóng góp
 
-1. **Khảo sát số liệu** của 4 công trình về vẽ trên trình duyệt ([1]–[4]), trình bày theo cùng 8 bước của [5] (Ch2).
-2. **Cài đặt lại cách vẽ lai của [2] Stardust** bằng WebGL 2 thành một bộ vẽ duy nhất có tham số `gpuShare`, dùng cho 3 bài DSA: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6), đồ thị (4) (Ch3, Ch4).
-3. **Đo và tìm điểm chuyển** CPU → GPU trên ứng dụng của nhóm, trên hai loại máy, theo đúng cách đo của [2, mục 6.1] (Ch4).
+1. **Khảo sát số liệu** của 4 công trình về vẽ trên trình duyệt ([1]–[5]), trình bày theo cùng 8 bước của [6] (Ch2).
+2. **Dùng thư viện [3] NetV.js** (WebGL 2 instancing) theo cách lai của bài báo (hình trên GPU, chữ trên CPU bằng Canvas 2D) làm bộ vẽ duy nhất; nhóm tự viết phần đổi bước thuật toán thành dữ liệu của thư viện, chỉ sửa phần tử đổi, và chuyển động; dùng cho 3 bài DSA: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6), đồ thị (4) (Ch3, Ch4).
+3. **Làm lại thí nghiệm** fps theo số nút của [3, Hình 6] và đo chi phí nạp từng bước trên ứng dụng của nhóm, trên hai loại máy, theo cách đo của [2, mục 6.1] (Ch4).
 4. **Ứng dụng giáo dục EduViz2D**: hoạt cảnh từng bước, mã giả sáng dòng đang chạy, tua lại, sửa dữ liệu bằng chuột.

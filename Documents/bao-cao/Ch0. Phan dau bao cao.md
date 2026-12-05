@@ -1,6 +1,6 @@
 # Phần đầu báo cáo
 
-> Phần đứng trước Chương 1 khi ghép file Word. Ô trong ngoặc vuông điền khi có thông tin. Dọn lại tối 01/12/2026 theo hướng **vẽ lai CPU+GPU (Stardust)**.
+> Phần đứng trước Chương 1 khi ghép file Word. Ô trong ngoặc vuông điền khi có thông tin. Dọn lại tối 01/12/2026 theo hướng **vẽ lai CPU+GPU**; 04/12 đổi bài cải tiến sang **NetV.js**.
 
 ## Bìa
 
@@ -24,7 +24,7 @@ Giảng viên hướng dẫn: [họ tên]
 
 ## Tóm tắt
 
-Ứng dụng giáo dục về cấu trúc dữ liệu và giải thuật cần vẽ hoạt cảnh gồm rất nhiều phần tử (cột, ô, nút, cạnh) cùng một ít chữ giải thích, ngay trong trình duyệt. Báo cáo khảo sát số liệu của bốn công trình về cách vẽ trên trình duyệt: vẽ bằng CPU qua DOM/SVG (D3, 2011), vẽ bằng GPU qua WebGL có kết hợp với cách vẽ thông thường (Stardust, 2017), vẽ bằng GPU qua WebGPU (GraphWaGu, 2022), và đo chi phí GPU trong trình duyệt (Sengupta và cộng sự, 2025). Khung chung là 8 bước dựng ứng dụng WebGL trên canvas HTML5 của Parisi (2014), áp dụng cho 2D. Nhóm cài đặt lại cách vẽ lai của Stardust trong ứng dụng EduViz2D: phần GPU (WebGL 2) vẽ các phần tử nhiều và giống nhau bằng một lệnh vẽ, chuyển động nội suy trong shader; phần CPU (Canvas 2D) vẽ chữ và phần tử còn lại. Tham số gpuShare cho biết phần phần tử giao GPU vẽ. Ứng dụng gồm ba bài: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6 thuật toán) và đồ thị (BFS, A*, Bellman–Ford, Floyd–Warshall). Thử nghiệm đo thời gian khởi tạo và thời gian mỗi khung hình khi quét gpuShare từ 0 đến 1 và số phần tử từ 10² đến 10⁶: [kết quả chính điền sau buổi đo 6/12].
+Ứng dụng giáo dục về cấu trúc dữ liệu và giải thuật cần vẽ hoạt cảnh gồm rất nhiều phần tử (cột, ô, nút, cạnh) cùng một ít chữ giải thích, ngay trong trình duyệt. Báo cáo khảo sát số liệu của năm công trình về cách vẽ trên trình duyệt: vẽ bằng CPU qua DOM/SVG (D3, 2011), vẽ bằng GPU qua WebGL có kết hợp với cách vẽ thông thường (Stardust, 2017), vẽ bằng GPU qua WebGL 2 với instancing và nhãn vẽ trên CPU (NetV.js, 2021), vẽ bằng GPU qua WebGPU (GraphWaGu, 2022), và đo chi phí GPU trong trình duyệt (Sengupta và cộng sự, 2025). Khung chung là 8 bước dựng ứng dụng WebGL trên canvas HTML5 của Parisi (2014), áp dụng cho 2D. Nhóm dùng thư viện NetV.js trong ứng dụng EduViz2D theo cách lai của bài báo: NetV.js (WebGL 2) vẽ mọi phần tử nhiều và giống nhau bằng một lệnh vẽ instancing, Canvas 2D vẽ chữ. Nhóm tự viết phần đổi từng bước thuật toán thành dữ liệu của thư viện, chỉ sửa các phần tử thay đổi giữa hai bước, và chuyển động. Ứng dụng gồm ba bài: sắp xếp (9 thuật toán), tìm kiếm hàng loạt (6 thuật toán) và đồ thị (BFS, A*, Bellman–Ford, Floyd–Warshall). Thử nghiệm đo thời gian khởi tạo, thời gian nạp một bước và thời gian mỗi khung hình với số phần tử từ 10² đến 10⁶, và làm lại thí nghiệm fps theo số nút (mật độ 20) của NetV.js để so với số liệu đã công bố: [kết quả chính điền sau buổi đo 6/12].
 
 **Từ khóa:** đồ họa 2D, vẽ lai CPU+GPU, WebGL 2, HTML5 Canvas, trực quan hóa, cấu trúc dữ liệu và giải thuật.
 

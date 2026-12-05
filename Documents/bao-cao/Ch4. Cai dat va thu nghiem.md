@@ -4,16 +4,18 @@
 
 ## 4.1. Mục đích thử nghiệm – giả thuyết
 
+Đổi ngày 05/12/2026: nhóm dùng thư viện NetV.js nên không còn tham số chia việc `gpuShare`. Mốc so sánh CPU (D3-Canvas) và GPU WebGL 1 (Stardust) lấy từ số liệu của bài báo ở Ch2, không đo lại.
+
 | | Giả thuyết | Đối chiếu |
 |---|---|---|
-| G1 | Ít phần tử: `gpuShare` = 1 khởi động chậm hơn `gpuShare` = 0 (biên dịch shader, dựng context) | [2] mục 6 · [4] mục 4.1 |
-| G2 | Nhiều phần tử: các khung sau với `gpuShare` = 1 nhanh hơn `gpuShare` = 0 nhiều lần | [2] Hình 7 · [3] Hình 3 |
-| G3 | Nội suy chuyển động bằng uniform `t` nhanh hơn tính lại vị trí trên CPU rồi tải lại buffer | [2] mục 4, 6 |
-| G4 | Chữ do CPU vẽ tốn ít thời gian, nên `gpuShare` = 1 tốt nhất khi n lớn; trên GPU tích hợp, khoảng cách giữa hai đầu mút nhỏ lại | [2] mục 3 · [3] Hình 4 |
+| G1 | Khởi tạo (tạo NetV.js + nạp toàn bộ cảnh) tăng theo n và tốn hơn một khung vẽ nhiều lần; khi ít phần tử, phần cố định (dựng context, biên dịch shader) chiếm phần lớn | [3] mục 3.2.2 · [5] mục 4.1 · [2] Hình 7 |
+| G2 | Đồ thị mật độ 20 (số cạnh = 20 × số nút): fps giảm khi số nút tăng, cùng dạng với [3] Hình 6; ở 50.000 nút / 1 triệu cạnh, fps cùng bậc với khoảng 3 fps của [3] (khác máy) | [3] Hình 6 · [2] Hình 7 · [4] Hình 3 |
+| G3 | Mỗi bước chỉ sửa phần tử đổi (`node.fill`, `node.position`) nhanh hơn nạp lại toàn bộ bằng `netv.data()` nhiều lần khi n lớn (nhóm thêm) | [3] mục 3.2.2 |
+| G4 | Phần chữ (Canvas 2D) chỉ chiếm phần nhỏ thời gian mỗi khung khi n lớn; trên GPU tích hợp, phần NetV.js chậm hơn GPU rời | [3] mục 3.2.5 · [4] Hình 4 |
 
 ## 4.2. Môi trường cài đặt
 
-- **Phần mềm:** HTML5, JavaScript (ES module), WebGL 2 + GLSL ES 3.00, Canvas 2D; PixiJS cho giao diện (tooltip, kéo-thả); chạy bằng `python serve.py`; kiểm thử `node --test`.
+- **Phần mềm:** HTML5, JavaScript (ES module), thư viện NetV.js [3] (WebGL 2, bản 1.2.0-alpha.0, MIT) vẽ hình, Canvas 2D vẽ chữ; PixiJS cho giao diện (tooltip, kéo-thả); chạy bằng `python serve.py`; kiểm thử `node --test`.
 - **Phần cứng:**
 
 | | Máy 1 (GPU rời) | Máy 2 (GPU tích hợp) |
@@ -27,9 +29,10 @@
 |---|---|---|
 | 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả) | `js/dsa/cpu/` | A |
 | Phần CPU của bộ vẽ (Canvas 2D) | `js/render/cpu-part.js` | A |
-| Phần GPU của bộ vẽ (WebGL 2, instancing, uniform `t`) | `js/render/gpu-part.js` | C |
-| Bộ vẽ Lai: chia mark theo `gpuShare`, ghép, đo | `js/render/hybrid.js` | B |
-| 3 bài học, thanh trượt `gpuShare` | `js/cs/` | A |
+| Thư viện NetV.js (có sẵn, không sửa) | `lib/netv.min.js` | – |
+| Phần GPU: đưa cảnh vào NetV.js, chỉ sửa phần tử đổi, chuyển động | `js/render/netv-part.js` | C |
+| Bộ vẽ Lai: định dạng cảnh, vòng đời `setScene` / `draw`, đo | `js/render/hybrid.js` | B |
+| 3 bài học | `js/cs/` | A |
 | Trang đo | `benchmark/` | B |
 
 ## 4.4. Tập dữ liệu thử nghiệm
@@ -37,32 +40,33 @@
 - **3 cảnh**, dựng theo bố cục của 3 bài:
   - cột (sắp xếp);
   - ô mảng + đường đi truy vấn (tìm kiếm);
-  - lưới + nút + cạnh (đồ thị).
-- **n** = 10², 10³, 10⁴, 10⁵, 10⁶ mark; số chữ cố định [điền].
+  - nút + cạnh với số cạnh = 20 × số nút, giống [3] mục 5 (đồ thị).
+- **n** = 10², 10³, 10⁴, 10⁵, 10⁶ phần tử; với đồ thị: 1.000 … 50.000 nút như trục của [3] Hình 6; số chữ cố định [điền].
 - **Chuyển động:** giống [2] mục 6.1, mark đổi vị trí ngẫu nhiên mỗi khung (seed cố định). Trang đo không chạy thuật toán, nên đo được n lớn hơn n trong bài học.
 - **Thách thức có trong tập dữ liệu:**
-  - n nhỏ, nơi GPU có thể thua;
-  - n rất lớn, nơi Canvas 2D gần như đứng hình và WebGL có thể chạm giới hạn buffer;
+  - n nhỏ, nơi phần khởi tạo cố định chiếm phần lớn;
+  - n rất lớn, nơi hình hẹp hơn 1 điểm ảnh (NetV.js bỏ mất hình quá hẹp, xem Ch3 mục 3.3.2) và buffer lớn;
   - nhiều chữ cùng lúc.
 
 ## 4.5. Độ đo và cách đo
 
-- **Độ đúng:** với cùng cảnh, ảnh ở mọi `gpuShare` so với ảnh `gpuShare` = 0 (`getImageData`); báo số điểm ảnh lệch, cho phép lệch ở mép hình. Thuật toán: `npm test`.
+- **Độ đúng:** đếm số điểm ảnh có màu trên canvas NetV.js (`getImageData`) và so với tổng diện tích hình tính từ cảnh; báo phần trăm thiếu, cho phép lệch ở mép hình. Thuật toán và bộ vẽ: `npm test`.
 - **Hiệu năng:**
-  - thời gian khởi tạo + khung đầu (ms);
+  - thời gian khởi tạo + khung đầu (ms); thời gian nạp một bước: sửa từng phần tử so với `netv.data()` (ms);
   - thời gian mỗi khung sau (ms), lấy trung bình 30 khung, chạy 10 lần ([2] mục 6.1);
   - fps.
 - **Lưu ý:** `requestAnimationFrame` không nhanh hơn tần số quét màn hình (16,7 ms ở 60 Hz), nên ghi thêm thời gian vẽ thật bằng `performance.now()`; phần GPU đo sau `gl.finish()`.
 
 ## 4.6. Kết quả
 
-- 4.6.1. Kiểm tra tính đúng – bảng số điểm ảnh lệch theo `gpuShare`. [điền]
+- 4.6.1. Kiểm tra tính đúng – phần trăm điểm ảnh thiếu theo n (trước và sau khi nâng kích thước tối thiểu 1 điểm ảnh). [điền]
 - 4.6.2. Khởi tạo + khung đầu theo n (G1) – biểu đồ log–log như Hình 7 của [2]. [điền]
-- 4.6.3. Thời gian mỗi khung theo n và `gpuShare` (G2) – điểm chuyển CPU → GPU. [điền]
-- 4.6.4. Nội suy bằng uniform so với tải lại buffer (G3). [điền]
-- 4.6.5. Ảnh hưởng của số chữ; so sánh máy 1 và máy 2 (G4). [điền]
+- 4.6.3. fps theo số nút, mật độ 20 (G2) – vẽ chung trục với số của [3] Hình 6 (NetV, Stardust, D3-Canvas). [điền]
+- 4.6.4. Nạp một bước: sửa từng phần tử so với nạp lại toàn bộ (G3). [điền]
+- 4.6.5. Phần chữ trong thời gian khung; so sánh máy 1 và máy 2 (G4). [điền]
 
 ## 4.7. Bàn luận
 
-- Đối chiếu với số liệu Ch2: [2] Hình 7 (2× khung đầu, 10–100× các khung sau); [4] mục 4.1 (khoảng 0,1 s dựng WebGL); [3] Hình 4 (GPU tích hợp).
-- Trả lời G1–G4; nêu `gpuShare` nên chọn theo n. [điền]
+- Đối chiếu với số liệu Ch2: [2] Hình 7 (2× khung đầu, 10–100× các khung sau); [3] Hình 6 (fps theo số nút, ~3 fps ở 50.000 nút / 1 triệu cạnh); [5] mục 4.1 (khoảng 0,1 s dựng WebGL); [4] Hình 4 (GPU tích hợp).
+- Trả lời G1–G4; nêu từ n bao nhiêu thì nên nạp lại toàn bộ thay vì sửa từng phần tử. [điền]
+- Không kết luận NetV.js nhanh hơn Stardust ở mọi cỡ: theo [3] Hình 6, ở 5.000–10.000 nút Stardust có fps cao hơn.

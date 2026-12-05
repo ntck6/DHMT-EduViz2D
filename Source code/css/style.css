@@ -205,6 +205,8 @@ button, select, input { font: inherit; color: inherit; }
   background-size: 22px 22px;
 }
 .stage canvas { position: absolute; inset: 0; display: block; }
+/* Thẻ <div> chứa canvas WebGL 2 do thư viện NetV.js tự tạo (js/core/netv-layer.js). */
+.stage .netv-layer { position: absolute; inset: 0; pointer-events: none; }
 .stage:fullscreen { border-radius: 0; border: 0; }
 
 /* Thanh bước + nút điều khiển ở dưới khung vẽ */
