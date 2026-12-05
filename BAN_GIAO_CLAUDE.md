@@ -13,7 +13,7 @@ Viết ngày 04/12/2026, sửa ngày 05/12/2026 (dùng thư viện NetV.js, bỏ
 | Trước khi sửa lớn | Liệt kê sẽ sửa gì trước. |
 | Kiểm chứng | Số liệu, trích dẫn bài báo phải kiểm từ PDF trong `Reference/`; cái nào chưa kiểm ghi **"chưa kiểm"**. |
 | Riêng tư | Không đưa email hay thông tin cá nhân của người dùng ra dịch vụ ngoài. |
-| Không được nói | "Lai nhanh hơn GPU thuần" (app không có GPU thuần). "Cải tiến thuật toán" (nhóm dùng thư viện NetV.js; phần tự viết là nạp từng bước và chuyển động, không phải cải tiến thuật toán). "Stardust là bài GPU mới nhất" (GraphWaGu 2022 mới hơn). "NetV.js nhanh hơn Stardust ở mọi cỡ" (Hình 6 của [3]: cùng cỡ thì Stardust cao fps hơn). "Bài NetV.js viết về WebGL 2/instancing" (chỉ có trong mã nguồn). |
+| Không được nói | "Lai nhanh hơn GPU thuần" (app không có GPU thuần). "Cải tiến thuật toán" (nhóm dùng thư viện NetV.js; phần tự viết là nạp từng bước và chuyển động, không phải cải tiến thuật toán). "Stardust là bài GPU mới nhất" (GraphWaGu 2022 mới hơn). "NetV.js nhanh hơn Stardust ở mọi cỡ" (Hình 6 của [3]: cùng cỡ thì Stardust cao fps hơn). "Bài NetV.js viết về WebGL 2/instancing" (chỉ có trong mã nguồn). "NetV.js là thư viện vẽ lai" (bài [3] không có chữ hybrid; phần CPU chỉ là plugin nhãn). "NetV.js nhanh hơn PixiJS" (chưa đo). |
 
 ---
 
@@ -41,7 +41,7 @@ Viết ngày 04/12/2026, sửa ngày 05/12/2026 (dùng thư viện NetV.js, bỏ
 2. **Ch2** chỉ bàn **số liệu** của các bài: [1] D3 → [2] Stardust → [3] NetV.js → [4] GraphWaGu → [5] Sengupta.
 3. **Ch3** chỉ trình bày **[3] NetV.js** (đổi từ Stardust ngày 04/12/2026 theo yêu cầu người dùng). **Stardust [2] chỉ còn dùng để so số liệu ở Ch2**, cùng cách đo mục 6.1 cho Ch4.
 4. **Phần mềm chỉ có MỘT bộ vẽ lai** theo NetV.js. **Từ 05/12/2026 dùng thư viện NetV.js** (`Source code/lib/netv.min.js`, MIT, bản 1.2.0-alpha.0 nhánh `dev`) theo yêu cầu người dùng; **bỏ tham số `gpuShare`**:
-   - NetV.js (WebGL 2) vẽ **mọi** mark; Canvas 2D vẽ **chữ** (đúng cách lai của [3] mục 3.2.5);
+   - NetV.js (WebGL 2) vẽ **mọi** mark; Canvas 2D vẽ **chữ** (dựa vào cách chia việc của [3] mục 3.2.5 – nhãn là plugin SVG – và [2] mục 3; hai bài không dùng chữ "lai", đó là cách nhóm gọi);
    - **Không có** bộ vẽ CPU riêng hay GPU riêng; mốc CPU (D3-Canvas) và WebGL 1 (Stardust) lấy từ số liệu [3] Hình 6 ở Ch2, không đo lại.
    - Code WebGL tự viết cũ (`gpu-part.js`, `gl-layer.js`, `webgl/`, `splitMarks`, uniform `uT`) **đã xóa** ngày 05/12.
 5. Code cũ của hướng "sắp xếp lai" (GPUTeraSort, bitonic, k-way merge) **đã gỡ hết** ở commit a394686.
@@ -98,7 +98,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 **Nhóm không dùng:** chọn phần tử bằng canvas ẩn (mục 3.2.3, nhóm dùng PixiJS ở trên cùng), kéo / phóng to của NetV.js, plugin bố cục và chọn vùng.
 
 **Câu mẫu cho Ch3/Ch4:**
-> "Nhóm dùng thư viện NetV.js của tác giả [3] để vẽ các phần tử bằng WebGL 2 và vẽ chữ bằng Canvas 2D theo cách lai của bài; nhóm tự viết phần đổi từng bước thuật toán thành dữ liệu của thư viện (chỉ sửa phần tử thay đổi) và chuyển động."
+> "Nhóm dùng thư viện NetV.js của tác giả [3] để vẽ các phần tử bằng WebGL 2 và vẽ chữ bằng Canvas 2D theo cách chia việc của [2, mục 3] và [3, mục 3.2.5]; nhóm tự viết phần đổi từng bước thuật toán thành dữ liệu của thư viện (chỉ sửa phần tử thay đổi) và chuyển động."
 
 **Vòng lặp:** chạy bằng ticker của PixiJS (`main.js`), bên trong ticker dùng requestAnimationFrame. Khi viết báo cáo phải ghi đúng như vậy.
 
@@ -112,7 +112,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 | `js/main.js` | Khởi động PixiJS, menu bài, ticker; `addNetVLayer()` và `add2DLayer()` truyền vào `mount(context)` của mỗi bài (tên `createNetVLayer`, `create2DLayer`) |
 | `js/lessons.js` | Danh sách bài: `status: 'done' \| 'todo'`. Sắp xếp = done; Tìm kiếm, Đồ thị = todo |
 | `lib/netv.min.js` | Thư viện NetV.js (UMD, gán `window.NetV`), nạp bằng thẻ `<script>` trong `index.html` |
-| `js/render/hybrid.js` | **Bộ vẽ lai.** `MARK_FLOATS` (rects 10, circles 9, links 7), `createScene`, `writeRectMark`/`writeCircleMark`/`writeLinkMark`, `markCounts`, `createHybridRenderer({gpuPart, cpuPart})` → `{setScene(scene, counts), draw(t), times(), destroy()}` |
+| `js/render/hybrid.js` | **Bộ vẽ lai.** `MARK_FLOATS` (rects 12, circles 10, links 7; thêm h0 và arc để mọc / nảy), `createScene`, `writeRectMark`/`writeCircleMark`/`writeLinkMark`, `markCounts`, `createHybridRenderer({gpuPart, cpuPart})` → `{setScene(scene, counts), draw(t), times(), destroy()}` |
 | `js/render/netv-part.js` | `createNetVPart(layer)` → `{upload, draw(t), finish, destroy}`. Tạo / tạo lại NetV.js, `netv.data()` hoặc chỉ sửa phần tử đổi, dời hình đang trượt |
 | `js/render/cpu-part.js` | `createCpuPart(ctx)` → `{draw(texts, t), destroy}`. Định dạng chữ: `{x, y, x1?, y1?, text, color, size, align, baseline, font:'mono'\|'label', weight, alpha}` |
 | `js/core/netv-layer.js` | Thẻ `<div class="netv-layer">` chứa NetV.js, dưới cùng, `pointer-events: none` |

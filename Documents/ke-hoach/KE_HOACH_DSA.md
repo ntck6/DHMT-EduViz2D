@@ -21,7 +21,7 @@ Cập nhật 03/12/2026 · Hạn nộp **T5 10/12/2026** · Chia việc chi ti�
 
 ```
 MỖI BƯỚC THUẬT TOÁN (dựng cảnh 1 lần)
-  STEP_SORTS[algo] ──► stepForward ──► buildScene: mỗi cột = 10 số (x0,y0 → x1,y1, w, h, màu); chữ = texts
+  STEP_SORTS[algo] ──► stepForward ──► buildScene: mỗi hình chữ nhật = 12 số (x0,y0 → x1,y1, w, h0 → h1, arc, màu); chữ = texts
       ──► netvPart.upload: lần đầu / khung đổi cỡ → tạo NetV.js + netv.data(cảnh)
                            đổi ít (≤ 1/4)        → node.fill / node.position cho đúng phần tử đổi
                            đổi nhiều             → netv.data(cảnh)

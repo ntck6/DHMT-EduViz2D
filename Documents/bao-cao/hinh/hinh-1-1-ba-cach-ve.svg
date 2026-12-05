@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Hình 1.1 – Cùng một bước sắp xếp vẽ theo ba cách. Nhóm tự vẽ. -->
+  <defs>
+    <style>
+      .title { font-size: 16px; font-weight: 700; fill: #1f2937; }
+      .sub { font-size: 12px; fill: #4b5563; }
+      .val { font-size: 12px; font-weight: 700; fill: #1f2937; text-anchor: middle; }
+      .q { font-size: 13px; fill: #9ca3af; text-anchor: middle; }
+      .foot { font-size: 12px; fill: #1f2937; }
+      .cpu { fill: #f4a261; }
+      .gpu { fill: #2a9d8f; }
+      .frame { fill: #ffffff; stroke: #d1d5db; stroke-width: 1.2; }
+      .panel { fill: #f9fafb; stroke: #e5e7eb; }
+      .base { stroke: #9ca3af; stroke-width: 1; }
+      .call { font-size: 10px; fill: #b45309; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <!-- (a) Canvas 2D -->
+  <rect class="panel" x="10" y="10" width="280" height="360" rx="10"/>
+  <text class="title" x="24" y="38">(a) Canvas 2D</text>
+  <text class="sub" x="24" y="58">CPU vẽ từng cột theo lệnh JavaScript</text>
+  <rect class="frame" x="24" y="72" width="252" height="200" rx="6"/>
+  <line class="base" x1="34" y1="252" x2="266" y2="252"/>
+  <g>
+    <rect class="cpu" x="40" y="192" width="30" height="60"/><text class="val" x="55" y="186">35</text><text class="call" x="55" y="266">fillRect</text>
+    <rect class="cpu" x="78" y="132" width="30" height="120"/><text class="val" x="93" y="126">70</text><text class="call" x="93" y="266">fillRect</text>
+    <rect class="cpu" x="116" y="162" width="30" height="90"/><text class="val" x="131" y="156">52</text><text class="call" x="131" y="266">fillRect</text>
+    <rect class="cpu" x="154" y="102" width="30" height="150"/><text class="val" x="169" y="96">88</text><text class="call" x="169" y="266">fillRect</text>
+    <rect class="cpu" x="192" y="212" width="30" height="40"/><text class="val" x="207" y="206">23</text><text class="call" x="207" y="266">fillRect</text>
+    <rect class="cpu" x="230" y="142" width="30" height="110"/><text class="val" x="245" y="136">64</text><text class="call" x="245" y="266">fillRect</text>
+  </g>
+  <text class="foot" x="24" y="300">• n cột → n lệnh vẽ (O(n) mỗi khung)</text>
+  <text class="foot" x="24" y="320">• Có sẵn chữ (fillText)</text>
+  <text class="foot" x="24" y="340">• Chậm khi n lớn</text>
+
+  <!-- (b) WebGL -->
+  <rect class="panel" x="310" y="10" width="280" height="360" rx="10"/>
+  <text class="title" x="324" y="38">(b) WebGL</text>
+  <text class="sub" x="324" y="58">GPU vẽ mọi cột cùng lúc</text>
+  <rect class="frame" x="324" y="72" width="252" height="200" rx="6"/>
+  <line class="base" x1="334" y1="252" x2="566" y2="252"/>
+  <g>
+    <rect class="gpu" x="340" y="192" width="30" height="60"/><text class="q" x="355" y="186">?</text>
+    <rect class="gpu" x="378" y="132" width="30" height="120"/><text class="q" x="393" y="126">?</text>
+    <rect class="gpu" x="416" y="162" width="30" height="90"/><text class="q" x="431" y="156">?</text>
+    <rect class="gpu" x="454" y="102" width="30" height="150"/><text class="q" x="469" y="96">?</text>
+    <rect class="gpu" x="492" y="212" width="30" height="40"/><text class="q" x="507" y="206">?</text>
+    <rect class="gpu" x="530" y="142" width="30" height="110"/><text class="q" x="545" y="136">?</text>
+  </g>
+  <text x="450" y="267" font-size="10" fill="#0f766e" text-anchor="middle">1 lệnh drawArraysInstanced</text>
+  <text class="foot" x="324" y="300">• n cột → 1 lệnh vẽ (O(1) lệnh mỗi khung)</text>
+  <text class="foot" x="324" y="320">• Không có sẵn cách vẽ chữ</text>
+  <text class="foot" x="324" y="340">• Tốn chi phí khởi tạo (context, shader)</text>
+
+  <!-- (c) Lai -->
+  <rect class="panel" x="610" y="10" width="280" height="360" rx="10"/>
+  <text class="title" x="624" y="38">(c) Lai</text>
+  <text class="sub" x="624" y="58">WebGL vẽ cột, Canvas 2D vẽ chữ chồng lên</text>
+  <rect class="frame" x="624" y="72" width="252" height="200" rx="6"/>
+  <line class="base" x1="634" y1="252" x2="866" y2="252"/>
+  <g>
+    <rect class="gpu" x="640" y="192" width="30" height="60"/><text class="val" x="655" y="186" fill="#b45309" style="fill:#b45309">35</text>
+    <rect class="gpu" x="678" y="132" width="30" height="120"/><text class="val" x="693" y="126" style="fill:#b45309">70</text>
+    <rect class="gpu" x="716" y="162" width="30" height="90"/><text class="val" x="731" y="156" style="fill:#b45309">52</text>
+    <rect class="gpu" x="754" y="102" width="30" height="150"/><text class="val" x="769" y="96" style="fill:#b45309">88</text>
+    <rect class="gpu" x="792" y="212" width="30" height="40"/><text class="val" x="807" y="206" style="fill:#b45309">23</text>
+    <rect class="gpu" x="830" y="142" width="30" height="110"/><text class="val" x="845" y="136" style="fill:#b45309">64</text>
+  </g>
+  <text x="750" y="267" font-size="10" fill="#0f766e" text-anchor="middle">cột: 1 lệnh (GPU) · chữ: fillText (CPU)</text>
+  <rect x="624" y="288" width="14" height="10" class="gpu"/><text class="foot" x="644" y="298">lớp dưới: WebGL – hình, nhiều</text>
+  <rect x="624" y="308" width="14" height="10" fill="#b45309"/><text class="foot" x="644" y="318">lớp trên: Canvas 2D – chữ, ít</text>
+  <text class="foot" x="624" y="340">• Ý chia việc: [2, mục 3], [3, mục 3.2.5]</text>
+</svg>
