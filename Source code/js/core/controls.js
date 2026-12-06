@@ -109,6 +109,7 @@ export function createControls(root, transportRoot = null) {
       el.className = 'ctl-note';
       el.textContent = text;
       add(el);
+      return el; // bài có thể ẩn / hiện hoặc đổi chữ
     },
 
     // Trả về hàm để cập nhật giá trị hiển thị.
