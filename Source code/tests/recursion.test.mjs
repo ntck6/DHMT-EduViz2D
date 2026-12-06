@@ -152,6 +152,7 @@ test('mỗi dòng mã giả được đi qua (line hoặc via) – mỗi bản m
 
 test('mỗi bước rơi vào dòng mã giả đúng nội dung', () => {
   const runs = [
+    ['fact', [...factSteps(5)]],
     ['fib', [...fibSteps(5)]],
     ['fibMemo', [...fibSteps(5, { memo: true })]],
     ['queens', [...queensSteps(5)]],
@@ -159,17 +160,30 @@ test('mỗi bước rơi vào dòng mã giả đúng nội dung', () => {
   ];
   // Từ khóa phải có trên dòng của từng loại bước.
   const word = {
-    store: 'nhớ[n] ←', try: 'an toàn', conflict: 'an toàn', place: 'đặt hậu', unplace: 'gỡ hậu', solution: 'lời giải',
+    store: 'nhớ[n] ←', try: 'safe(row, col)', conflict: 'return sai', place: 'đặt hậu', unplace: 'gỡ hậu', solution: 'lời giải',
   };
   for (const [id, steps] of runs) {
     const code = CODE[id];
     for (const s of steps) {
       const text = code[s.line - 1];
       if (word[s.t]) assert.ok(text.includes(word[s.t]), `${id}: bước ${s.t} ở dòng ${s.line} "${text}"`);
-      if (s.t === 'call' && s.parent >= 0) assert.ok(/fib\(n − [12]\)|place\(row \+ 1\)/.test(text), `${id}: lời gọi con ở dòng ${s.line} "${text}"`);
-      if (s.t === 'return' && s.memo) assert.ok(text.includes('nhớ[n] có'), `${id}: tra bảng ở dòng ${s.line}`);
+      if (s.t === 'call' && s.parent >= 0) assert.ok(/fact\(n − 1\)|fib\(n − [12]\)|place\(row \+ 1\)/.test(text), `${id}: lời gọi con ở dòng ${s.line} "${text}"`);
+      if (s.t === 'return' && s.memo) assert.ok(code[s.line - 2].includes('nhớ[n] có') && text.includes('return nhớ[n]'), `${id}: tra bảng ở dòng ${s.line}`);
+      if (s.t === 'return' && s.base) assert.ok(/return/.test(text) && /trường hợp dừng/.test(code.slice(Math.max(0, s.line - 3), s.line).join(' ')), `${id}: trường hợp dừng ở dòng ${s.line} "${text}"`);
       if (s.t === 'return' && !s.base && !s.memo) assert.ok(text.includes('return'), `${id}: trả về ở dòng ${s.line} "${text}"`);
     }
     if (id === 'fib') assert.ok(code.every((l) => !l.includes('nhớ')), 'fib không nhớ: mã giả không được nhắc bảng nhớ');
   }
+});
+
+test('N quân hậu: đặt sẵn hậu đầu (first) – hàng 0 chỉ thử cột đó', () => {
+  const steps = [...queensSteps(4, { first: 1 })];
+  const row0 = steps.filter((s) => s.t === 'try' && s.row === 0);
+  assert.deepEqual(row0.map((s) => s.col), [1]);
+  assert.deepEqual(steps.find((s) => s.t === 'solution').cols, [1, 3, 0, 2]);
+  // Cột 0 ở N = 4 không có lời giải → place(0) trả về sai, không lỗi.
+  const none = [...queensSteps(4, { first: 0 })];
+  assert.equal(none.filter((s) => s.t === 'solution').length, 0);
+  assert.equal(none.at(-1).t, 'return');
+  assert.equal(none.at(-1).value, false);
 });

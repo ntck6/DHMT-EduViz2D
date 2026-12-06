@@ -15,41 +15,74 @@
 export const CODE = {
   fact: [
     'fact(n):',
-    '    if n ≤ 1: return 1                  // trường hợp dừng',
+    '    if n ≤ 1:                          // trường hợp dừng',
+    '        return 1',
     '    return n × fact(n − 1)',
   ],
   fib: [
     'fib(n):',
-    '    if n ≤ 1: return n                  // trường hợp dừng',
-    '    return fib(n − 1) + fib(n − 2)      // gọi 2 lần → nhiều lời gọi bị lặp',
+    '    if n ≤ 1:                          // trường hợp dừng',
+    '        return n',
+    '    return fib(n − 1) + fib(n − 2)     // gọi 2 lần → nhiều lời gọi bị lặp',
   ],
   fibMemo: [ // bật "Có nhớ"
+    'fibMemo(n):',
+    '    nhớ[0..n] ← rỗng',
+    '    return fib(n)',
     'fib(n):',
-    '    if n ≤ 1: return n                  // trường hợp dừng',
-    '    if nhớ[n] có: return nhớ[n]         // đã tính rồi → tra bảng',
+    '    if n ≤ 1:                          // trường hợp dừng',
+    '        return n',
+    '    if nhớ[n] có:                      // đã tính rồi → tra bảng',
+    '        return nhớ[n]',
     '    nhớ[n] ← fib(n − 1) + fib(n − 2)',
     '    return nhớ[n]',
   ],
   queens: [
+    'solveNQueens(N):',
+    '    cols[0..N − 1] ← −1                // chưa hàng nào có hậu',
+    '    place(0)',
     'place(row):',
-    '    if row = N: ghi lời giải; return đúng   // trường hợp dừng',
+    '    if row = N:                        // trường hợp dừng',
+    '        ghi lời giải cols',
+    '        return đúng',
     '    for col ← 0 to N − 1:',
-    '        if (row, col) an toàn:',
-    '            đặt hậu ở (row, col)',
-    '            if place(row + 1): return đúng',
-    '            gỡ hậu ở (row, col)              // quay lui',
+    '        if safe(row, col):',
+    '            cols[row] ← col            // đặt hậu',
+    '            if place(row + 1):',
+    '                return đúng',
+    '            cols[row] ← −1             // gỡ hậu: quay lui',
     '    return sai',
+    'safe(row, col):',
+    '    for r ← 0 to row − 1:',
+    '        if cols[r] = col:              // cùng cột',
+    '            return sai',
+    '        if |cols[r] − col| = row − r:  // cùng đường chéo',
+    '            return sai',
+    '    return đúng',
   ],
   queensAll: [ // bật "Tìm mọi lời giải": tìm được vẫn thử tiếp
+    'solveNQueens(N):',
+    '    cols[0..N − 1] ← −1                // chưa hàng nào có hậu',
+    '    place(0)',
     'place(row):',
-    '    if row = N: ghi lời giải; return đúng   // trường hợp dừng',
+    '    if row = N:                        // trường hợp dừng',
+    '        ghi lời giải cols',
+    '        return đúng',
     '    có ← sai',
     '    for col ← 0 to N − 1:',
-    '        if (row, col) an toàn:',
-    '            đặt hậu ở (row, col)',
-    '            if place(row + 1): có ← đúng     // không dừng, thử tiếp cột sau',
-    '            gỡ hậu ở (row, col)              // quay lui',
+    '        if safe(row, col):',
+    '            cols[row] ← col            // đặt hậu',
+    '            if place(row + 1):',
+    '                có ← đúng              // không dừng, thử tiếp cột sau',
+    '            cols[row] ← −1             // gỡ hậu: quay lui',
     '    return có',
+    'safe(row, col):',
+    '    for r ← 0 to row − 1:',
+    '        if cols[r] = col:              // cùng cột',
+    '            return sai',
+    '        if |cols[r] − col| = row − r:  // cùng đường chéo',
+    '            return sai',
+    '    return đúng',
   ],
 };
 
@@ -65,12 +98,12 @@ export function* factSteps(n) {
     const c = call(parent, depth, `fact(${k})`, { n: k }, line);
     yield c;
     if (k <= 1) {
-      yield { t: 'return', id: c.id, depth, value: 1, line: 2, base: true };
+      yield { t: 'return', id: c.id, depth, value: 1, line: 3, via: [2], base: true };
       return 1;
     }
-    const sub = yield* go(k - 1, c.id, depth + 1, 3);
+    const sub = yield* go(k - 1, c.id, depth + 1, 4);
     const value = k * sub;
-    yield { t: 'return', id: c.id, depth, value, line: 3 };
+    yield { t: 'return', id: c.id, depth, value, line: 4 };
     return value;
   }
   if (n >= 1) yield* go(n, -1, 1, 1);
@@ -79,69 +112,84 @@ export function* factSteps(n) {
 export function* fibSteps(n, { memo = false } = {}) {
   const call = counter();
   const table = new Map();
-  function* go(k, parent, depth, line) {
-    const c = call(parent, depth, `fib(${k})`, { n: k }, line);
+  function* go(k, parent, depth, line, via) {
+    const c = call(parent, depth, `fib(${k})`, { n: k }, line, via);
     yield c;
+    // CODE.fibMemo có thêm hàm bọc fibMemo (dòng 1–3) → thân fib lệch 3 dòng (o).
+    const o = memo ? 3 : 0;
     if (k <= 1) {
-      yield { t: 'return', id: c.id, depth, value: k, line: 2, base: true };
+      yield { t: 'return', id: c.id, depth, value: k, line: 3 + o, via: [2 + o], base: true };
       return k;
     }
     if (memo && table.has(k)) {
-      yield { t: 'return', id: c.id, depth, value: table.get(k), line: 3, via: [2], memo: true };
+      yield { t: 'return', id: c.id, depth, value: table.get(k), line: 8, via: [5, 7], memo: true };
       return table.get(k);
     }
-    // Không nhớ: lời gọi con và return cùng ở dòng 3 (CODE.fib); có nhớ: dòng 4 rồi trả ở dòng 5 (CODE.fibMemo).
-    const callLine = memo ? 4 : 3;
+    // Không nhớ: lời gọi con và return cùng ở dòng 4 (CODE.fib); có nhớ: dòng 9 rồi trả ở dòng 10 (CODE.fibMemo).
+    const callLine = memo ? 9 : 4;
     const a = yield* go(k - 1, c.id, depth + 1, callLine);
     const b = yield* go(k - 2, c.id, depth + 1, callLine);
     const value = a + b;
     if (memo) {
       table.set(k, value);
-      yield { t: 'store', id: c.id, n: k, value, line: 4 };
+      yield { t: 'store', id: c.id, n: k, value, line: 9 };
     }
-    yield { t: 'return', id: c.id, depth, value, line: memo ? 5 : 3 };
+    yield { t: 'return', id: c.id, depth, value, line: memo ? 10 : 4 };
     return value;
   }
-  if (n >= 0) yield* go(n, -1, 1, 1);
+  if (n >= 0) yield* go(n, -1, 1, memo ? 4 : 1, memo ? [1, 2, 3] : undefined);
 }
 
-export function* queensSteps(N, { all = false } = {}) {
+// first ≥ 0: người học đặt sẵn hậu hàng 0 ở cột first → place(0) chỉ thử cột đó.
+export function* queensSteps(N, { all = false, first = -1 } = {}) {
   const call = counter();
   const cols = [];
   const attacker = (row, col) => {
     for (let r = 0; r < row; r++) if (cols[r] === col || Math.abs(cols[r] - col) === row - r) return [r, cols[r]];
     return null;
   };
-  function* place(row, parent, depth, line) {
-    const c = call(parent, depth, `place(${row})`, { row, col: row > 0 ? cols[row - 1] : -1 }, line); // col: hậu vừa đặt ở hàng trên
+  // Dòng mã giả (CODE.queens; CODE.queensAll có thêm "có ← sai" ở dòng 8 → từ đó trở đi lệch 1 (o)).
+  const o = all ? 1 : 0;
+  const L = {
+    head: 4, stop: 5, record: 6, yes: 7, has: 8, loop: 8 + o, ifSafe: 9 + o, put: 10 + o, recur: 11 + o,
+    retTrue: 12, gotOne: 13, undo: 13 + o, fail: 14 + o,
+    safe: 15 + o, rLoop: 16 + o, sameCol: 17 + o, colNo: 18 + o, diag: 19 + o, diagNo: 20 + o, ok: 21 + o,
+  };
+  function* place(row, parent, depth, line, via) {
+    const c = call(parent, depth, `place(${row})`, { row, col: row > 0 ? cols[row - 1] : -1 }, line, via); // col: hậu vừa đặt ở hàng trên
     yield c;
     if (row === N) {
-      yield { t: 'solution', id: c.id, cols: cols.slice(), line: 2 };
-      yield { t: 'return', id: c.id, depth, value: true, line: 2, base: true };
+      yield { t: 'solution', id: c.id, cols: cols.slice(), line: L.record, via: [L.stop] };
+      yield { t: 'return', id: c.id, depth, value: true, line: L.yes, base: true };
       return true;
     }
-    // CODE.queensAll có thêm dòng 3 "có ← sai" → từ dòng 3 trở đi lệch 1 (o).
-    const o = all ? 1 : 0;
     let found = false;
-    for (let col = 0; col < N; col++) {
-      yield { t: 'try', id: c.id, row, col, line: 4 + o, via: all && col === 0 ? [3, 4] : [3 + o] };
+    const only = row === 0 && first >= 0 && first < N;
+    for (let col = only ? first : 0; col < (only ? first + 1 : N); col++) {
+      const firstTry = col === (only ? first : 0);
+      yield { t: 'try', id: c.id, row, col, line: L.ifSafe, via: all && firstTry ? [L.has, L.loop] : [L.loop] };
       const by = attacker(row, col);
-      if (by) { yield { t: 'conflict', id: c.id, row, col, by, line: 4 + o }; continue; }
+      if (by) {
+        // safe(row, col) dừng ở hậu (r, c) đầu tiên ăn ô này: cùng cột → dòng sameCol, ngược lại → đường chéo.
+        const viaSafe = by[1] === col ? [L.safe, L.rLoop, L.sameCol] : [L.safe, L.rLoop, L.sameCol, L.diag];
+        yield { t: 'conflict', id: c.id, row, col, by, line: by[1] === col ? L.colNo : L.diagNo, via: viaSafe };
+        continue;
+      }
       cols[row] = col;
-      yield { t: 'place', id: c.id, row, col, line: 5 + o };
-      const ok = yield* place(row + 1, c.id, depth + 1, 6 + o);
+      yield { t: 'place', id: c.id, row, col, line: L.put, via: [L.safe, L.rLoop, L.ok, L.ifSafe] };
+      const ok = yield* place(row + 1, c.id, depth + 1, L.recur);
       if (ok && !all) {
-        yield { t: 'return', id: c.id, depth, value: true, line: 6 };
+        yield { t: 'return', id: c.id, depth, value: true, line: L.retTrue, via: [L.recur] };
         return true;
       }
       found ||= ok;
       cols.length = row;
-      yield { t: 'unplace', id: c.id, row, col, line: 7 + o };
+      yield { t: 'unplace', id: c.id, row, col, line: L.undo, via: ok ? [L.recur, L.gotOne] : [L.recur] };
     }
-    yield { t: 'return', id: c.id, depth, value: found, line: 8 + o, via: [3 + o] };
+    yield { t: 'return', id: c.id, depth, value: found, line: L.fail, via: [L.loop] };
     return found;
   }
-  yield* place(0, -1, 1, 1);
+  yield* place(0, -1, 1, L.head, [1, 2, 3]);
 }
 
 /**

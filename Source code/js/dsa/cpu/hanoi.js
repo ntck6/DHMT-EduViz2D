@@ -14,10 +14,12 @@
 export const CODE = {
   hanoi: [
     'hanoi(n, from, to, via):',
-    '    if n = 1: chuyển đĩa 1: from → to; return     // trường hợp dừng',
-    '    hanoi(n − 1, from, via, to)          // dời n − 1 đĩa sang cọc trung gian',
-    '    chuyển đĩa n: from → to              // đĩa lớn nhất về đích',
-    '    hanoi(n − 1, via, to, from)          // dời n − 1 đĩa về đích',
+    '    if n = 1:                          // trường hợp dừng',
+    '        chuyển đĩa 1: from → to',
+    '        return',
+    '    hanoi(n − 1, from, via, to)        // dời n − 1 đĩa sang cọc trung gian',
+    '    chuyển đĩa n: from → to            // đĩa lớn nhất về đích',
+    '    hanoi(n − 1, via, to, from)        // dời n − 1 đĩa về đích',
   ],
 };
 
@@ -27,14 +29,14 @@ export function* hanoiSteps(n, from = 'A', to = 'C', via = 'B') {
     const id = next++;
     yield { t: 'call', id, parent, n: k, from: a, to: b, via: c, depth, line };
     if (k === 1) {
-      yield { t: 'move', id, disk: 1, from: a, to: b, base: true, line: 2, msg: `Trường hợp dừng: chuyển đĩa 1: ${a} → ${b}` };
-      yield { t: 'return', id, n: k, depth, line: 2, base: true };
+      yield { t: 'move', id, disk: 1, from: a, to: b, base: true, line: 3, via: [2], msg: `Trường hợp dừng: chuyển đĩa 1: ${a} → ${b}` };
+      yield { t: 'return', id, n: k, depth, line: 4, base: true };
       return;
     }
-    yield* go(k - 1, a, c, b, id, depth + 1, 3);
-    yield { t: 'move', id, disk: k, from: a, to: b, base: false, line: 4, msg: `Chuyển đĩa ${k}: ${a} → ${b}` };
-    yield* go(k - 1, c, b, a, id, depth + 1, 5);
-    yield { t: 'return', id, n: k, depth, line: 5 };
+    yield* go(k - 1, a, c, b, id, depth + 1, 5);
+    yield { t: 'move', id, disk: k, from: a, to: b, base: false, line: 6, msg: `Chuyển đĩa ${k}: ${a} → ${b}` };
+    yield* go(k - 1, c, b, a, id, depth + 1, 7);
+    yield { t: 'return', id, n: k, depth, line: 7 };
   }
   if (n >= 1) yield* go(n, from, to, via, -1, 1, 1);
 }

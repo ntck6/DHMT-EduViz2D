@@ -26,43 +26,95 @@ export const GRAPH_ALGOS = [
 
 export const CODE = {
   bfs: [
-    'BFS(s):',
-    '    đánh dấu s; cho s vào cuối hàng đợi Q',
+    'BFS(s, t):                              // t: đỉnh đích',
+    '    cha[mọi đỉnh] ← −1',
+    '    đánh dấu s',
+    '    Q ← hàng đợi chỉ có s',
     '    while Q không rỗng:',
     '        v ← lấy đầu Q',
-    '        if v = đích: dừng, dựng đường đi',
+    '        if v = t:',
+    '            return đường(t)',
     '        for mỗi w kề v:',
-    '            if w chưa đánh dấu: đánh dấu w; cha[w] ← v; cho w vào cuối Q',
+    '            if w chưa đánh dấu:',
+    '                đánh dấu w',
+    '                cha[w] ← v',
+    '                cho w vào cuối Q',
+    '    return không tới được t',
+    'đường(t):                              // dựng đường đi từ cha[]',
+    '    P ← rỗng',
+    '    while t ≠ −1:',
+    '        thêm t vào đầu P',
+    '        t ← cha[t]',
+    '    return P',
   ],
   dfs: [
-    'DFS(s):',
-    '    cho s vào đỉnh ngăn xếp S',
+    'DFS(s, t):                              // t: đỉnh đích',
+    '    cha[mọi đỉnh] ← −1',
+    '    S ← ngăn xếp chỉ có (s, −1)',
     '    while S không rỗng:',
-    '        v ← lấy đỉnh S',
-    '        if v đã thăm: bỏ qua                // quay lại dòng 3',
+    '        (v, p) ← lấy đỉnh S',
+    '        if v đã thăm:',
+    '            continue                    // thẻ cũ, bỏ qua',
     '        đánh dấu v đã thăm',
-    '        if v = đích: dừng, dựng đường đi',
-    '        for mỗi w kề v (đảo thứ tự): if w chưa thăm: cho (w, cha v) vào S',
+    '        cha[v] ← p',
+    '        if v = t:',
+    '            return đường(t)',
+    '        for mỗi w kề v, thứ tự ngược:   // w đầu tiên ra trước',
+    '            if w chưa thăm:',
+    '                cho (w, v) vào S',
+    '    return không tới được t',
+    'đường(t):                              // dựng đường đi từ cha[]',
+    '    P ← rỗng',
+    '    while t ≠ −1:',
+    '        thêm t vào đầu P',
+    '        t ← cha[t]',
+    '    return P',
   ],
   dijkstra: [
-    'Dijkstra(s):',
-    '    d[mọi đỉnh] ← ∞; d[s] ← 0; cho (s, 0) vào heap H',
+    'Dijkstra(s, t):',
+    '    d[mọi đỉnh] ← ∞',
+    '    cha[mọi đỉnh] ← −1',
+    '    d[s] ← 0',
+    '    H ← heap chỉ có (s, 0)',
     '    while H không rỗng:',
-    '        (v, k) ← lấy khóa nhỏ nhất khỏi H',
-    '        if k > d[v]: bỏ qua                  // thẻ cũ',
-    '        if v = đích: dừng, dựng đường đi',
+    '        (v, k) ← lấy nhỏ nhất khỏi H',
+    '        if k > d[v]:',
+    '            continue                    // thẻ cũ, bỏ qua',
+    '        if v = t:',
+    '            return đường(t)',
     '        for mỗi cạnh (v, w, c):',
-    '            if d[v] + c < d[w]: d[w] ← d[v] + c; cha[w] ← v; cho (w, d[w]) vào H',
+    '            if d[v] + c < d[w]:         // nới cạnh',
+    '                d[w] ← d[v] + c',
+    '                cha[w] ← v',
+    '                cho (w, d[w]) vào H',
+    '    return d',
+    'đường(t):                              // dựng đường đi từ cha[]',
+    '    P ← rỗng',
+    '    while t ≠ −1:',
+    '        thêm t vào đầu P',
+    '        t ← cha[t]',
+    '    return P',
   ],
   prim: [
     'Prim(s):',
-    '    khóa[mọi đỉnh] ← ∞; khóa[s] ← 0; cho (s, 0) vào heap H',
+    '    khóa[mọi đỉnh] ← ∞',
+    '    cha[mọi đỉnh] ← −1',
+    '    khóa[s] ← 0',
+    '    H ← heap chỉ có (s, 0)',
     '    while H không rỗng:',
-    '        (v, k) ← lấy khóa nhỏ nhất khỏi H',
-    '        if v đã trong cây: bỏ qua             // thẻ cũ',
-    '        đưa v vào cây (thêm cạnh cha[v] – v)',
-    '        for mỗi cạnh (v, w, c), w chưa trong cây:',
-    '            if c < khóa[w]: khóa[w] ← c; cha[w] ← v; cho (w, c) vào H',
+    '        (v, k) ← lấy nhỏ nhất khỏi H',
+    '        if v đã trong cây:',
+    '            continue                    // thẻ cũ, bỏ qua',
+    '        đưa v vào cây',
+    '        if cha[v] ≠ −1:',
+    '            thêm cạnh (cha[v], v) vào cây',
+    '        for mỗi cạnh (v, w, c):',
+    '            if w chưa trong cây:',
+    '                if c < khóa[w]:',
+    '                    khóa[w] ← c',
+    '                    cha[w] ← v',
+    '                    cho (w, c) vào H',
+    '    return cây',
   ],
 };
 
@@ -109,21 +161,21 @@ function* bfsSteps(g, s, t = -1) {
   const dist = new Array(g.n).fill(Infinity);
   const parent = new Int32Array(g.n).fill(-1);
   dist[s] = 0;
-  yield { t: 'push', v: s, from: -1, key: 0, line: 2, via: [1] };
+  yield { t: 'push', v: s, from: -1, key: 0, line: 4, via: [1, 2, 3] };
   const q = [s];
   for (let head = 0; head < q.length; head++) {
     const v = q[head];
-    yield { t: 'pop', v, from: parent[v], key: dist[v], line: 4, via: [3] };
-    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: dist[t], line: 5 }; return; }
+    yield { t: 'pop', v, from: parent[v], key: dist[v], line: 6, via: [5] };
+    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: dist[t], line: 8, via: [7, 15, 16, 17, 18, 19, 20] }; return; }
     for (const { to } of g.adj[v]) {
       if (dist[to] !== Infinity) continue;
       dist[to] = dist[v] + 1;
       parent[to] = v;
       q.push(to);
-      yield { t: 'push', v: to, from: v, key: dist[to], line: 7, via: [6] };
+      yield { t: 'push', v: to, from: v, key: dist[to], line: 13, via: [7, 9, 10, 11, 12] };
     }
   }
-  yield { t: 'end', line: 3 };
+  yield { t: 'end', line: 14, via: [5] };
 }
 
 function* dfsSteps(g, s, t = -1) {
@@ -131,24 +183,24 @@ function* dfsSteps(g, s, t = -1) {
   const parent = new Int32Array(g.n).fill(-1);
   const depth = new Array(g.n).fill(Infinity);
   const stack = [{ v: s, from: -1, key: 0 }];
-  yield { t: 'push', v: s, from: -1, key: 0, line: 2, via: [1] };
+  yield { t: 'push', v: s, from: -1, key: 0, line: 3, via: [1, 2] };
   while (stack.length) {
     const { v, from, key } = stack.pop();
-    if (seen[v]) { yield { t: 'skip', v, key, line: 5, via: [3, 4] }; continue; }
+    if (seen[v]) { yield { t: 'skip', v, key, line: 7, via: [4, 5, 6] }; continue; }
     seen[v] = 1;
     parent[v] = from;
     depth[v] = key;
-    yield { t: 'pop', v, from, key, line: 6, via: [3, 4, 5] }; // dòng 5 đã kiểm: chưa thăm → đi tiếp
-    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: key, line: 7 }; return; }
+    yield { t: 'pop', v, from, key, line: 8, via: [4, 5, 6] }; // "if v đã thăm" sai → đi tiếp
+    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: key, line: 11, via: [9, 10, 16, 17, 18, 19, 20, 21] }; return; }
     const list = g.adj[v];
     for (let i = list.length - 1; i >= 0; i--) {
       const to = list[i].to;
       if (seen[to]) continue;
       stack.push({ v: to, from: v, key: key + 1 });
-      yield { t: 'push', v: to, from: v, key: key + 1, line: 8 };
+      yield { t: 'push', v: to, from: v, key: key + 1, line: 14, via: [9, 10, 12, 13] };
     }
   }
-  yield { t: 'end', line: 3 };
+  yield { t: 'end', line: 15, via: [4] };
 }
 
 const byKey = (a, b) => a.key - b.key || a.v - b.v;
@@ -160,13 +212,13 @@ function* dijkstraSteps(g, s, t = -1) {
   const heap = createMinHeap(byKey);
   dist[s] = 0;
   heap.push({ v: s, key: 0 });
-  yield { t: 'push', v: s, from: -1, key: 0, line: 2, via: [1] };
+  yield { t: 'push', v: s, from: -1, key: 0, line: 5, via: [1, 2, 3, 4] };
   while (heap.size) {
     const { v, key } = heap.pop();
-    if (key > dist[v] || done[v]) { yield { t: 'skip', v, key, line: 5, via: [3, 4] }; continue; }
+    if (key > dist[v] || done[v]) { yield { t: 'skip', v, key, line: 9, via: [6, 7, 8] }; continue; }
     done[v] = 1;
-    yield { t: 'pop', v, from: parent[v], key, line: 4, via: [3] };
-    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: dist[t], line: 6 }; return; }
+    yield { t: 'pop', v, from: parent[v], key, line: 7, via: [6] };
+    if (v === t) { yield { t: 'found', v, path: pathTo(parent, t), cost: dist[t], line: 11, via: [8, 10, 18, 19, 20, 21, 22, 23] }; return; }
     for (const { to, w } of g.adj[v]) {
       if (done[to]) continue;
       const nd = dist[v] + w;
@@ -175,13 +227,13 @@ function* dijkstraSteps(g, s, t = -1) {
         dist[to] = nd;
         parent[to] = v;
         heap.push({ v: to, key: nd });
-        yield { t: 'push', v: to, from: v, key: nd, ...(old < Infinity ? { old } : {}), line: 8, via: [7] };
+        yield { t: 'push', v: to, from: v, key: nd, ...(old < Infinity ? { old } : {}), line: 16, via: [8, 10, 12, 13, 14, 15] };
       } else {
-        yield { t: 'keep', v: to, from: v, key: nd, old, line: 8, via: [7] };
+        yield { t: 'keep', v: to, from: v, key: nd, old, line: 13, via: [12] };
       }
     }
   }
-  yield { t: 'end', line: 3 };
+  yield { t: 'end', line: 17, via: [6] };
 }
 
 function* primSteps(g, s) {
@@ -193,14 +245,14 @@ function* primSteps(g, s) {
   let total = 0;
   key[s] = 0;
   heap.push({ v: s, key: 0 });
-  yield { t: 'push', v: s, from: -1, key: 0, line: 2, via: [1] };
+  yield { t: 'push', v: s, from: -1, key: 0, line: 5, via: [1, 2, 3, 4] };
   while (heap.size) {
     const top = heap.pop();
     const v = top.v;
-    if (inTree[v]) { yield { t: 'skip', v, key: top.key, line: 5, via: [3, 4] }; continue; }
+    if (inTree[v]) { yield { t: 'skip', v, key: top.key, line: 9, via: [6, 7, 8] }; continue; }
     inTree[v] = 1;
     if (parent[v] >= 0) { edges.push([parent[v], v, key[v]]); total += key[v]; }
-    yield { t: 'pop', v, from: parent[v], key: key[v], line: 6, via: [3, 4], ...(parent[v] >= 0 ? { tree: true } : {}) };
+    yield { t: 'pop', v, from: parent[v], key: key[v], ...(parent[v] >= 0 ? { tree: true, line: 12, via: [6, 7, 8, 10, 11] } : { line: 10, via: [6, 7, 8] }) };
     for (const { to, w } of g.adj[v]) {
       if (inTree[to]) continue;
       const old = key[to];
@@ -208,13 +260,13 @@ function* primSteps(g, s) {
         key[to] = w;
         parent[to] = v;
         heap.push({ v: to, key: w });
-        yield { t: 'push', v: to, from: v, key: w, ...(old < Infinity ? { old } : {}), line: 8, via: [7] };
+        yield { t: 'push', v: to, from: v, key: w, ...(old < Infinity ? { old } : {}), line: 18, via: [13, 14, 15, 16, 17] };
       } else {
-        yield { t: 'keep', v: to, from: v, key: w, old, line: 8, via: [7] };
+        yield { t: 'keep', v: to, from: v, key: w, old, line: 15, via: [13, 14] };
       }
     }
   }
-  yield { t: 'end', line: 3, total, edges };
+  yield { t: 'end', line: 19, via: [6], total, edges };
 }
 
 export const STEP_GRAPHS = { bfs: bfsSteps, dfs: dfsSteps, dijkstra: dijkstraSteps, prim: primSteps };

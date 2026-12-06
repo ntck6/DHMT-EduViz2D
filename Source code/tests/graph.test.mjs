@@ -222,6 +222,24 @@ test('mỗi dòng mã giả được đi qua (line hoặc via)', () => {
   }
 });
 
+test('mỗi bước rơi vào dòng mã giả đúng nội dung', () => {
+  const rand = rng(9);
+  const rule = {
+    push: /cho .* vào|chỉ có/, pop: /lấy|đánh dấu v|đưa v|thêm cạnh/, skip: /continue/, found: /return đường/,
+    end: /return/, keep: /[<]/,
+  };
+  for (const id of ['bfs', 'dfs', 'dijkstra', 'prim']) {
+    for (let r = 0; r < 10; r++) {
+      const n = 4 + Math.floor(rand() * 6);
+      const g = edgeGraph(n, randomEdges(rand, n, n));
+      for (const s of [...run(id, g, 0, id === 'prim' ? -1 : n - 1), ...run(id, g, 0)]) {
+        const text = CODE[id][s.line - 1];
+        if (rule[s.t]) assert.match(text, rule[s.t], `${id}: bước ${s.t} ở dòng ${s.line} "${text}"`);
+      }
+    }
+  }
+});
+
 test('mazeWalls: mọi ô trống liên thông, góc trên trái và góc dưới phải trống', () => {
   for (const [cols, rows] of [[16, 10], [32, 20], [128, 80], [15, 9]]) {
     const walls = mazeWalls(cols, rows, rng(cols));

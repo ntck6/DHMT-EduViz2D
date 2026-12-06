@@ -18,18 +18,23 @@ export const CODE = {
   sequential: [
     'sequentialSearch(a, x):',
     '    for i ← 0 to n − 1:',
-    '        if a[i] = x: return i',
-    '    return −1                              // không có x',
+    '        if a[i] = x:',
+    '            return i',
+    '    return −1                          // không có x',
   ],
   binary: [
-    'binarySearch(a, x):                         // a đã sắp tăng dần',
-    '    lo ← 0, hi ← n − 1',
+    'binarySearch(a, x):                    // a đã sắp tăng dần',
+    '    lo ← 0',
+    '    hi ← n − 1',
     '    while lo ≤ hi:',
     '        mid ← ⌊(lo + hi) / 2⌋',
-    '        if a[mid] = x: return mid',
-    '        if a[mid] < x: lo ← mid + 1        // bỏ nửa trái',
-    '        else: hi ← mid − 1                 // bỏ nửa phải',
-    '    return −1                              // không có x',
+    '        if a[mid] = x:',
+    '            return mid',
+    '        else if a[mid] < x:',
+    '            lo ← mid + 1               // bỏ nửa trái',
+    '        else:',
+    '            hi ← mid − 1               // bỏ nửa phải',
+    '    return −1                          // không có x',
   ],
 };
 
@@ -43,9 +48,9 @@ function* sequentialSteps(a, x) {
   for (let i = 0; i < a.length; i++) {
     const hit = a[i] === x;
     yield { t: 'probe', i, line: 3, via: i === 0 ? [1, 2] : [2], msg: `a[${i}] = ${a[i]} ${hit ? '=' : '≠'} ${x}${hit ? ' → tìm thấy' : ' → dò ô kế tiếp'}` };
-    if (hit) { yield { t: 'found', i, line: 3 }; return; }
+    if (hit) { yield { t: 'found', i, line: 4 }; return; }
   }
-  yield { t: 'miss', line: 4, via: a.length ? [2] : [1, 2] };
+  yield { t: 'miss', line: 5, via: a.length ? [2] : [1, 2] };
 }
 
 function* binarySteps(a, x) {
@@ -56,17 +61,17 @@ function* binarySteps(a, x) {
     const mid = Math.floor((lo + hi) / 2);
     const v = a[mid];
     if (v === x) {
-      yield { t: 'probe', i: mid, lo, hi, line: 5, via: [3, 4], msg: `a[${mid}] = ${v} = ${x} → tìm thấy` };
-      yield { t: 'found', i: mid, line: 5 };
+      yield { t: 'probe', i: mid, lo, hi, line: 6, via: [4, 5], msg: `a[${mid}] = ${v} = ${x} → tìm thấy` };
+      yield { t: 'found', i: mid, line: 7 };
       return;
     }
     const right = v < x;
-    yield { t: 'probe', i: mid, lo, hi, line: 5, via: [3, 4], msg: `a[${mid}] = ${v} ${right ? '<' : '>'} ${x} → bỏ nửa ${right ? 'trái' : 'phải'}` };
+    yield { t: 'probe', i: mid, lo, hi, line: 8, via: [4, 5, 6], msg: `a[${mid}] = ${v} ${right ? '<' : '>'} ${x} → bỏ nửa ${right ? 'trái' : 'phải'}` };
     if (right) lo = mid + 1;
     else hi = mid - 1;
-    yield { t: 'range', lo, hi, line: right ? 6 : 7 };
+    yield { t: 'range', lo, hi, line: right ? 9 : 11, via: right ? [] : [10] };
   }
-  yield { t: 'miss', line: 8, via: [3] };
+  yield { t: 'miss', line: 12, via: [4] };
 }
 
 export const STEP_SEARCHES = { sequential: sequentialSteps, binary: binarySteps };
