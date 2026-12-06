@@ -2,7 +2,7 @@
 //   owner:   người phụ trách
 //   icon:    tên biểu tượng trong core/icons.js
 //   summary: dòng phụ ngắn dưới tên bài trong menu
-//   task:    bài minh họa gì (khớp 3 bài trong Documents/ke-hoach/KE_HOACH_DSA.md)
+//   task:    bài minh họa gì (khớp 4 bài trong Documents/ke-hoach/KE_HOACH_DSA.md)
 //   status:  'todo' = mới có file khung, 'done' = đã chạy được (tính vào thanh tiến độ)
 //   devOnly: chỉ hiện khi mở trang với ?dev (dùng cho bài mẫu, không nộp)
 export const lessons = [
@@ -13,15 +13,21 @@ export const lessons = [
     load: () => import('./cs/sorting.js'),
   },
   {
-    id: 'search', group: 'Giải thuật', title: 'Tìm kiếm hàng loạt', icon: 'search', summary: '6 thuật toán · nhiều truy vấn',
-    owner: 'A', status: 'todo',
-    task: '6 thuật toán tìm kiếm trên mảng đã sắp xếp, nhiều truy vấn cùng lúc; vẽ bằng thư viện NetV.js (ô) + Canvas 2D (chữ)',
+    id: 'search', group: 'Giải thuật', title: 'Tìm kiếm', icon: 'search', summary: 'Tuần tự, nhị phân',
+    owner: 'A', status: 'done',
+    task: 'Tìm kiếm tuần tự và nhị phân chạy từng bước trên CPU; vẽ bằng thư viện NetV.js (ô) + Canvas 2D (chữ); tua tới / lùi',
     load: () => import('./cs/search.js'),
   },
   {
-    id: 'graph', group: 'Giải thuật', title: 'Đồ thị', icon: 'graph', summary: '4 thuật toán · vẽ lai CPU+GPU',
+    id: 'recursion', group: 'Giải thuật', title: 'Đệ quy', icon: 'tower', summary: 'Giai thừa, Fibonacci, Hà Nội, N hậu',
+    owner: 'A', status: 'done',
+    task: '4 thuật toán từ dễ đến khó (giai thừa, Fibonacci có / không nhớ, Tháp Hà Nội, N quân hậu) chạy từng bước: hình riêng của bài, ngăn xếp lời gọi, cây đệ quy; vẽ bằng thư viện NetV.js (đĩa, thẻ, nút, cạnh) + Canvas 2D (chữ)',
+    load: () => import('./cs/recursion.js'),
+  },
+  {
+    id: 'graph', group: 'Giải thuật', title: 'Đồ thị', icon: 'graph', summary: 'BFS, DFS, Dijkstra, Prim',
     owner: 'A', status: 'todo',
-    task: '4 thuật toán đồ thị chạy từng bước (BFS, A*, Bellman–Ford, Floyd–Warshall); vẽ bằng thư viện NetV.js (nút, cạnh) + Canvas 2D (chữ)',
+    task: '4 thuật toán đồ thị chạy từng bước (BFS, DFS, Dijkstra, Prim); vẽ bằng thư viện NetV.js (nút, cạnh) + Canvas 2D (chữ)',
     load: () => import('./cs/graph.js'),
   },
   {
