@@ -87,6 +87,7 @@ export function createControls(root, transportRoot = null) {
       input.addEventListener('change', () => onChange(input.checked));
       el.append(input, ` ${label}`);
       add(el);
+      return el; // bài có thể ẩn / hiện (el.hidden) hoặc đọc el.querySelector('input')
     },
 
     // options: [{ value: 'bfs', label: 'BFS' }, ...]
@@ -100,6 +101,7 @@ export function createControls(root, transportRoot = null) {
       input.addEventListener('change', () => onChange(input.value));
       el.append(label, input);
       add(el);
+      return el; // bài có thể ẩn / hiện (el.hidden)
     },
 
     note(text) {
