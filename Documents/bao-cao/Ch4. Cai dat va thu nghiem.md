@@ -27,13 +27,13 @@
 
 | Thành phần | File | Người làm |
 |---|---|---|
-| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả): sắp xếp `sort.js`, `steps.js`; tìm kiếm `search.js`; đệ quy `recursion.js` (giai thừa, Fibonacci, N quân hậu) và `hanoi.js` (Tháp Hà Nội); đồ thị *(đang làm)* | `js/dsa/cpu/` | A |
+| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả): sắp xếp `sort.js`, `steps.js`; tìm kiếm `search.js`; đệ quy `recursion.js` (giai thừa, Fibonacci, N quân hậu) và `hanoi.js` (Tháp Hà Nội); đồ thị `graph.js` (BFS, DFS, Dijkstra, Prim; lưới và đồ thị cạnh có trọng số) | `js/dsa/cpu/` | A |
 | Phần CPU của bộ vẽ (Canvas 2D) | `js/render/cpu-part.js` | A |
 | Khối bo góc dùng chung (cột, ô, đĩa) | `js/render/block.js` | A |
 | Thư viện NetV.js (có sẵn, không sửa) | `lib/netv.min.js` | – |
 | Phần GPU: đưa cảnh vào NetV.js, chỉ sửa phần tử đổi, chuyển động | `js/render/netv-part.js` | C |
 | Bộ vẽ Lai: định dạng cảnh, vòng đời `setScene` / `draw`, đo | `js/render/hybrid.js` | B |
-| 4 bài học: `sorting.js`, `search.js`, `recursion.js` (khung chung `recursion/frame.js` và 4 mặt riêng `recursion/*-view.js`), `graph.js` *(đang làm)* | `js/cs/` | A |
+| 4 bài học: `sorting.js`, `search.js`, `recursion.js` (khung chung `recursion/frame.js` và 4 mặt riêng `recursion/*-view.js`), `graph.js` (chế độ lưới `graph/grid-view.js`, đồ thị nhỏ `graph/net-view.js`, khung hàng đợi / ngăn xếp / heap `graph/ds-view.js`) | `js/cs/` | A |
 | Trang đo | `benchmark/` | B |
 
 ## 4.4. Tập dữ liệu thử nghiệm

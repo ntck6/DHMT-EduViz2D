@@ -141,4 +141,10 @@ draw(t):                                // gọi mỗi khung, t ∈ [0, 1]
 
 *Hình 3.8 – Bài Đệ quy, N quân hậu, N = 6, bước 172: place(4) thử ô (4, 1), ô bị hậu ở (3, 2) ăn theo đường chéo (khung san hô, bóng chữ giải thích); các ô mờ san hô ở hàng 4–5 là ô bị các hậu đã đặt khống chế. Ngăn xếp có 5 thẻ place(0)…place(4), mỗi thẻ ghi cột đang thử. Trên cây, nút san hô nhạt là nhánh đã trả về SAI (ngõ cụt) – quay lui; nút xám là lời gọi chưa tới. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
 
-- **Hình 3.9** *(chụp khi bài Đồ thị xong)*: bài Đồ thị (nút, cạnh) để đối chiếu với kiểu hình của [3].
+![Hình 3.9](hinh/hinh-3-9-bfs-luoi.png)
+
+*Hình 3.9 – Bài Đồ thị, BFS trên lưới mẫu 20 × 32 = 640 ô, bước 264 / 880: "sóng" lan đều từ S – ô xanh đã xong, ô cam đang chờ trong hàng đợi, ô san hô đang lấy ra (cách S 9 bước). Bức tường giữa chặn đường thẳng; khe dưới lấp bùn (BFS coi bùn như ô thường). Phải: hàng đợi 18 thẻ, thẻ trên cùng ra trước; mọi thẻ "cách S 9" đứng trước mọi thẻ "cách S 10". Mỗi ô là một hình chữ nhật của NetV.js, chữ trên lớp Canvas 2D. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
+
+![Hình 3.10](hinh/hinh-3-10-dijkstra.png)
+
+*Hình 3.10 – Bài Đồ thị, Dijkstra trên đồ thị mẫu 8 đỉnh, 13 cạnh (S = A, Đ = G), bước 6 "d[B]: 4 → 3": đi qua C ngắn hơn (2 + 1 = 3 < 4) nên sửa d[B]; cạnh cha A–C và C–B đậm hơn, trọng số cạnh vừa xét có viền san hô. Phải: heap 2 thẻ – thẻ mới (B : 3) ở trên, thẻ cũ (B : 4) gạch ngang, khi lấy ra sẽ bị bỏ qua. Đỉnh và cạnh là nút tròn và cạnh của NetV.js, cùng kiểu hình với [3, Hình 1, tr. 3]; chữ cái, trọng số và "d = …" trên lớp Canvas 2D. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*

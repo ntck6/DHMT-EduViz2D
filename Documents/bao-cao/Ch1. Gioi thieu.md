@@ -81,7 +81,7 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 | | Công cụ | Node.js (chạy test), Python (máy chủ tĩnh `serve.py`), Git |
 | | Dữ liệu thử | Sắp xếp: mảng n số, n từ 8 đến 65.536; 5 mẫu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp, nhiều số trùng. Tìm kiếm: cùng cỡ n; 4 mẫu: ngẫu nhiên đã sắp, cách đều, nhiều số trùng, chưa sắp; x có hoặc không có trong mảng. Đệ quy: giai thừa và Fibonacci n = 1–10 (Fibonacci có / không nhớ), Tháp Hà Nội 1–8 đĩa, N quân hậu N = 4–8 (tìm mọi lời giải khi N ≤ 6) |
 | **Output** | Sản phẩm | Website **EduViz2D**: 1 trang `index.html` + các module JS; mở trên trình duyệt có WebGL 2, không cần máy chủ xử lý |
-| | Chức năng | 4 bài: Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị *(đang làm)*; hoạt cảnh từng bước (mục 1.3.1); Play / Tiếp / Lùi / Làm lại, tốc độ 0,25×–256× (Đệ quy tới 64×); sửa dữ liệu bằng chuột; tooltip; chủ đề sáng / tối |
+| | Chức năng | 4 bài: Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị; hoạt cảnh từng bước (mục 1.3.1); Play / Tiếp / Lùi / Làm lại, tốc độ 0,25×–256× (Đệ quy tới 64×); sửa dữ liệu bằng chuột; tooltip; chủ đề sáng / tối |
 | | File xuất | Ảnh **PNG**, video **WebM**; số đo **CSV** (trang đo `benchmark/`, Ch4 mục 4.5.1) |
 | | Số đo | FPS, thời gian vẽ mỗi khung (ms) |
 | | Kiểm chứng | 121 test tự động (`npm test`) |
@@ -120,6 +120,6 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 ## 1.4. Đóng góp
 
 1. **Khảo sát số liệu** của 5 công trình về vẽ trên trình duyệt ([1]–[5]), trình bày theo cùng 8 bước của [6] (Ch2).
-2. **Dùng thư viện [3] NetV.js** (WebGL 2 instancing) làm bộ vẽ duy nhất cho mọi hình; chữ vẽ bằng Canvas 2D trên một lớp riêng, dựa vào cách [3, mục 3.2.5, tr. 4] tách nhãn ra plugin vẽ bằng SVG cho ít phần tử (nhóm gọi cách chia này là **vẽ lai**: GPU vẽ hình, CPU vẽ chữ); nhóm tự viết phần đổi bước thuật toán thành dữ liệu của thư viện, chỉ sửa phần tử đổi, và chuyển động; dùng cho 4 bài DSA với 19 thuật toán: sắp xếp (9), tìm kiếm (tuần tự, nhị phân), đệ quy (giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), đồ thị (BFS, DFS, Dijkstra, Prim) (Ch3, Ch4). *(⚠ trước khi nộp: chỉ giữ bài đã cài đặt – hiện đã xong Sắp xếp, Tìm kiếm, Đệ quy; Đồ thị đang làm)*
+2. **Dùng thư viện [3] NetV.js** (WebGL 2 instancing) làm bộ vẽ duy nhất cho mọi hình; chữ vẽ bằng Canvas 2D trên một lớp riêng, dựa vào cách [3, mục 3.2.5, tr. 4] tách nhãn ra plugin vẽ bằng SVG cho ít phần tử (nhóm gọi cách chia này là **vẽ lai**: GPU vẽ hình, CPU vẽ chữ); nhóm tự viết phần đổi bước thuật toán thành dữ liệu của thư viện, chỉ sửa phần tử đổi, và chuyển động; dùng cho 4 bài DSA với 19 thuật toán: sắp xếp (9), tìm kiếm (tuần tự, nhị phân), đệ quy (giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), đồ thị (BFS, DFS, Dijkstra, Prim) (Ch3, Ch4).
 3. **Làm lại thí nghiệm** fps theo số nút của [3, Hình 6, tr. 5] và đo chi phí nạp từng bước trên ứng dụng của nhóm, trên hai loại máy, theo cách đo của [2, mục 6.1, tr. 8] (Ch4).
 4. **Ứng dụng giáo dục EduViz2D**: hoạt cảnh từng bước, mã giả sáng dòng đang chạy, tua lại, sửa dữ liệu bằng chuột; bài Đệ quy (4 thuật toán) hiện cùng lúc hình riêng của bài (dãy thẻ, bảng nhớ, cọc và đĩa, bàn cờ), ngăn xếp lời gọi và cây đệ quy.
