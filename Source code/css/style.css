@@ -277,6 +277,7 @@ button, select, input { font: inherit; color: inherit; }
 .code .num { color: var(--code-num); }
 .code .op { color: var(--code-kw); font-weight: 700; }
 .code .cm { color: var(--code-muted); font-style: italic; }
+.code .cm-below { display: block; font-size: 11.5px; line-height: 1.35; padding-bottom: 2px; }
 /* Dòng đang chạy: nền nhấn + viền trái + mũi tên ▶ thay số dòng; dòng vừa chạy: vệt mờ. */
 .code li.hl::before { content: "▶"; color: var(--code-hl-edge); font-size: 10px; }
 .code li.hl .src { color: #fff; }
@@ -301,9 +302,21 @@ button, select, input { font: inherit; color: inherit; }
 .ctl-buttons button:disabled { opacity: 0.45; cursor: default; }
 .ctl-check { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 14px; cursor: pointer; }
 .ctl-check input { accent-color: var(--accent); width: 16px; height: 16px; }
+/* Thuộc tính hidden phải thắng display: flex của các ô điều khiển (ô chọn của bài khác, ô "Tự nhập…"). */
+[hidden] { display: none !important; }
 .ctl-select { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 14px; }
 .ctl-select select { min-height: 34px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); }
 .ctl-note { margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.ctl-text-row { display: flex; gap: 6px; }
+.ctl-text-row input { flex: 1; min-width: 0; min-height: 34px; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
+.ctl-text-error { color: var(--danger); font-size: 13px; }
+.ctl-text-error:empty { display: none; }
+/* Ô nhập nổi trên khung vẽ (js/core/value-input.js): (left, top) là tâm phần tử được bấm đúp. */
+.value-input { position: absolute; z-index: 50; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.value-input input { width: 76px; padding: 6px 8px; border: 2px solid var(--accent); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 600 15px var(--mono); text-align: center; box-shadow: var(--shadow); }
+.value-input-note { max-width: 260px; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: 12px; text-align: center; box-shadow: var(--shadow); }
+.value-input-note:empty { display: none; }
+.value-input-note.is-error { color: var(--danger); font-weight: 600; }
 .ctl-readout { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 14px; }
 .ctl-readout output { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 

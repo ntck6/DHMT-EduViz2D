@@ -112,6 +112,36 @@ export function createControls(root, transportRoot = null) {
       return el; // bài có thể ẩn / hiện hoặc đổi chữ
     },
 
+    // Ô gõ chữ + nút Áp dụng (Enter cũng áp dụng). onApply(text) → chuỗi lỗi (hiện dưới ô) hoặc null.
+    textInput(label, placeholder, onApply) {
+      const el = document.createElement('label');
+      el.className = 'ctl-select ctl-text';
+      const row = document.createElement('div');
+      row.className = 'ctl-text-row';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.placeholder = placeholder;
+      const apply = document.createElement('button');
+      apply.type = 'button';
+      apply.className = 'btn';
+      apply.textContent = 'Áp dụng';
+      const error = document.createElement('span');
+      error.className = 'ctl-text-error';
+      const run = () => {
+        const msg = onApply(input.value);
+        error.textContent = msg ?? '';
+      };
+      apply.addEventListener('click', run);
+      input.addEventListener('keydown', (e) => {
+        e.stopPropagation(); // Space, ←, → trong ô không điều khiển bài
+        if (e.key === 'Enter') run();
+      });
+      row.append(input, apply);
+      el.append(label, row, error);
+      add(el);
+      return el; // bài có thể ẩn / hiện (el.hidden)
+    },
+
     // Trả về hàm để cập nhật giá trị hiển thị.
     readout(label) {
       const el = document.createElement('div');

@@ -21,7 +21,7 @@ import { icon } from './icons.js';
 // (padding + đường gióng) thay vì giữ dấu cách → dòng dài xuống dòng vẫn thẳng hàng với lệnh của nó.
 // Từ khóa tô màu nhấn, phần "// chú thích" tô mờ – giống trình soạn mã, mắt quét nhanh hơn.
 // Loại chữ trong mã giả: từ khóa | tên hàm (đứng trước dấu "(") | số | phép gán ←.
-const TOKENS = /\b(for|to|downto|while|if|else|return|repeat|times|in|parallel|and|or|not|XOR|AND|mod|true|false|break)\b|([A-Za-z_][A-Za-z0-9_]*)(?=\()|\b(\d+)\b|(←)/g;
+const TOKENS = /\b(for|to|downto|while|if|else|return|repeat|times|in|parallel|and|or|not|XOR|AND|mod|true|false|break|continue)\b|([A-Za-z_][A-Za-z0-9_]*)(?=\()|\b(\d+)\b|(←)/g;
 const TOKEN_CLASS = ['kw', 'fn', 'num', 'op'];
 function codeLine(line) {
   const li = document.createElement('li');
@@ -45,8 +45,10 @@ function codeLine(line) {
   src.append(text.slice(at));
   if (comment) {
     const cm = document.createElement('span');
-    cm.className = 'cm';
-    cm.textContent = ` ${comment}`;
+    // Chú thích sau lệnh xuống một hàng nhỏ ngay dưới lệnh (cùng số dòng): cột mã hẹp ~38 ký tự,
+    // để chung một hàng thì chú thích bị ngắt giữa chừng.
+    cm.className = text ? 'cm cm-below' : 'cm';
+    cm.textContent = comment;
     src.append(cm);
   }
   li.append(src);
