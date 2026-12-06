@@ -62,6 +62,7 @@ NetV.js gồm 3 phần:
 - **Nhóm thêm – thứ tự vẽ:** NetV.js vẽ mọi nút bằng một lệnh, nút thêm sau nằm trên. Mặc định mọi hình tròn được thêm sau mọi hình chữ nhật; mảng `circleAfter` của cảnh cho một hình tròn đứng ngay sau hình chữ nhật chỉ định. Dùng cho khối bo góc bên dưới, và để cột đang trượt / nảy được vẽ sau cùng (nằm trên các cột nó bay qua).
 - **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4). Cách ghép này nằm ở `js/render/block.js` và dùng chung cho cột (Sắp xếp), ô (Tìm kiếm), đĩa và thẻ ngăn xếp lời gọi (Đệ quy), thẻ hàng đợi / ngăn xếp / heap (Đồ thị).
 - **Nhóm thêm – cạnh dừng ở mép nút** (bài Đồ thị): trong ứng dụng của nhóm, cạnh của NetV.js hiện đè lên nút tròn nên che chữ cái của đỉnh. Mỗi cạnh vì thế nối hai hình tròn rất nhỏ, trong suốt, đặt ở mép hai đỉnh, thay vì nối thẳng hai đỉnh (`js/cs/graph/net-view.js`).
+- **Nhóm thêm – đường nối bằng chấm** (bài N quân hậu): trong ứng dụng của nhóm, cạnh của NetV.js bị các ô bàn cờ (hình chữ nhật) che, còn hình tròn thì hiện trên ô. Đường nối từ quân hậu tới ô nó ăn vì thế vẽ bằng một chuỗi hình tròn nhỏ cách nhau 9 điểm ảnh (`js/cs/recursion/queens-view.js`).
 
 **Bảng 3.1 – Phần thư viện làm và phần nhóm tự viết:**
 

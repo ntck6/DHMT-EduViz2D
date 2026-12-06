@@ -49,7 +49,7 @@ Mục 4 (training phase) không áp dụng: đồ án không có mô hình học
 | Slide (.ppt + .pdf) | ❌ | Làm 9/12; dùng lại Hình 1.1, 2.1, 3.1–3.4 |
 | Reference | ✅ | Đủ 6 PDF [1]–[6] trong `Reference/` |
 | Data | ❌ | CSV đo 6/12 |
-| Source code | ✅ | 4 bài Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị xong (NetV.js + Canvas 2D + PixiJS giao diện), trang đo xong, 145 test |
+| Source code | ✅ | 4 bài Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị xong (NetV.js + Canvas 2D + PixiJS giao diện), trang đo xong, 152 test |
 | Video clip | ❌ | Quay 9/12 (nút "Quay video" có sẵn trong ứng dụng) |
 | Personal Information | ❌ | Họ tên, MSSV, bảng phân công |
 | Nộp: Google Drive + email `[K2024-CLC-DHMT-TEN NHOM]` | ❌ | **Chốt tên nhóm**; nộp đúng ngày thi lý thuyết |
