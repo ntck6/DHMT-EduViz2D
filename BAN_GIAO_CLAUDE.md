@@ -30,7 +30,7 @@ Viết ngày 04/12/2026, sửa ngày 05/12/2026 (dùng thư viện NetV.js, bỏ
 | Sắp xếp | 9 thuật toán | ✅ xong, dùng bộ vẽ lai |
 | Tìm kiếm | 2: tuần tự, nhị phân (`js/dsa/cpu/search.js`, `js/cs/search.js`) | ✅ xong 06/12 |
 | Đệ quy | 4 thuật toán từ dễ đến khó: giai thừa n!, Fibonacci (công tắc "Có nhớ"), Tháp Hà Nội, N quân hậu (quay lui); chung khung ngăn xếp lời gọi + cây đệ quy (`js/dsa/cpu/recursion.js`, `hanoi.js`; `js/cs/recursion.js`, `js/cs/recursion/`) | ✅ xong 06/12 |
-| Đồ thị | 4: BFS, DFS, Dijkstra, Prim | ⏳ mới có file khung (`js/cs/graph.js`) |
+| Đồ thị | 4: BFS, DFS, Dijkstra, Prim | ✅ `js/cs/graph.js` + `js/cs/graph/` (lưới, đồ thị nhỏ, khung hàng đợi / ngăn xếp / heap); Hình 3.9–3.10 |
 
 - **Thuật toán chạy trên CPU.** Phần nghiên cứu là **cách vẽ** hoạt cảnh (rendering), không phải thuật toán.
 
@@ -111,7 +111,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 |---|---|
 | `index.html`, `serve.py` | Chạy bằng `python serve.py` hoặc preview `eduviz2d` (cổng 5173, khai báo trong `.claude/launch.json` ở thư mục gốc Project) |
 | `js/main.js` | Khởi động PixiJS, menu bài, ticker; `addNetVLayer()` và `add2DLayer()` truyền vào `mount(context)` của mỗi bài (tên `createNetVLayer`, `create2DLayer`) |
-| `js/lessons.js` | Danh sách bài: `status: 'done' \| 'todo'`. Sắp xếp = done; Tìm kiếm, Đồ thị = todo |
+| `js/lessons.js` | Danh sách bài: `status: 'done' \| 'todo'`. cả 4 bài = done |
 | `lib/netv.min.js` | Thư viện NetV.js (UMD, gán `window.NetV`), nạp bằng thẻ `<script>` trong `index.html` |
 | `js/render/hybrid.js` | **Bộ vẽ lai.** `MARK_FLOATS` (rects 12, circles 10, links 7; thêm h0 và arc để mọc / nảy), `createScene`, `writeRectMark`/`writeCircleMark`/`writeLinkMark`, `markCounts`, `createHybridRenderer({gpuPart, cpuPart})` → `{setScene(scene, counts), draw(t), times(), destroy()}` |
 | `js/render/netv-part.js` | `createNetVPart(layer)` → `{upload, draw(t), finish, destroy}`. Tạo / tạo lại NetV.js, `netv.data()` hoặc chỉ sửa phần tử đổi, dời hình đang trượt |
@@ -123,7 +123,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 | `js/dsa/cpu/sort.js`, `steps.js`, `heap.js` | Thuật toán sắp xếp (bản nhanh + bản từng bước + mã giả), heap |
 | `js/_template/lesson-template.js` | Bài mẫu, mở bằng `?dev#template` |
 | `benchmark/env.js` | Chỉ có thông tin môi trường; **trang đo chưa làm** |
-| `tests/` | `npm test` (node --test): **131/131 đạt** (06/12/2026); `netv-part.test.mjs` dùng lớp NetV giả |
+| `tests/` | `npm test` (node --test): **145/145 đạt** (06/12/2026); `netv-part.test.mjs` dùng lớp NetV giả |
 
 **Khung vẽ (từ dưới lên):** `<div>` NetV.js (WebGL 2, mọi hình) · Canvas 2D (chữ) · PixiJS (trên, tooltip, tay nắm kéo-thả, nhận chuột).
 
@@ -132,7 +132,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 - 1.024 – 65.536 cột đều hiện đủ (sau khi nâng hình hẹp lên 1 điểm ảnh).
 - 65.536 cột: nạp cảnh lần đầu ~550 ms; mỗi bước ~5 ms; mỗi khung ~2–5 ms.
 - Số 02/12 (45,8 ms so với 0,8 ms) là của code tự viết cũ, **không dùng nữa**.
-- Chưa thử: màn hình DPR 2 (NetV.js tự nhân `devicePixelRatio`), máy thứ 2, bài Tìm kiếm / Đồ thị (chưa có giao diện).
+- Chưa thử: màn hình DPR 2 (NetV.js tự nhân `devicePixelRatio`), máy thứ 2, màn hình nhỏ hơn 1280 px cho bài Đồ thị.
 
 ---
 
@@ -161,7 +161,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 |---|---|---|---|
 | 1 | ✅ Bài Tìm kiếm (tuần tự, nhị phân) và bài Đệ quy (Tháp Hà Nội), 121 test – xong 06/12; Đệ quy mở rộng lên 4 thuật toán (thêm giai thừa, Fibonacci, N quân hậu), 131 test, Hình 3.7–3.8 | A | – |
 | 2 | `js/dsa/cpu/graph.js`: BFS, DFS, Dijkstra, Prim; `gridToGraph`; kèm test | A | CN 6/12 – T2 7/12 |
-| 3 | Giao diện bài Đồ thị: viết `buildScene` riêng, dùng lại `createHybridRenderer` theo mẫu `sorting.js`; đổi `status` thành `'done'` trong `lessons.js` | A | T7 5/12 (**dừng thêm tính năng cuối ngày**) |
+| 3 | ✅ Bài Đồ thị (BFS, DFS, Dijkstra, Prim; lưới + đồ thị nhỏ), 145 test, Hình 3.9–3.10 – xong 06/12 | A | – |
 | 4 | Trang đo `benchmark/` theo [2] mục 6.1 và [3] mục 5 (đồ thị: số cạnh = 20 × số nút, 1.000 … 50.000 nút như [3] Hình 6): 3 cảnh (cột, ô mảng, nút/cạnh) × n = 10²…10⁶; đo khởi tạo, nạp một bước (sửa từng phần tử / `netv.data()`), mỗi khung; trung bình 30 khung × 10 lần; đo bằng `performance.now()` + `gl.finish()` (fps bị chặn ở 60); xuất CSV vào `Data/render/` | B | T7 5/12; đo 2 máy CN 6/12 |
 | 5 | Rà `netv-part.js` và mã nguồn shader NetV.js; thử hình tròn và cạnh với n lớn (50.000 nút / 1 triệu cạnh); thử máy thứ 2 | C | T6 4/12 – CN 6/12 |
 | 6 | Báo cáo: Ch1, Ch2 §2.1, 2.2, 2.6, 2.7, Ch5 (A) · Ch2 §2.3, 2.4, **Ch3 (NetV.js), Ch4** (B) · Ch2 §2.5, Ch3 phần shader (C) | cả nhóm | T2–T3 7–8/12 |

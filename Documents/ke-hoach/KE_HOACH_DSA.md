@@ -4,7 +4,7 @@ Cập nhật 03/12/2026 · Hạn nộp **T5 10/12/2026** · Chia việc chi ti�
 
 ## 1. Đồ án làm gì
 
-- **Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh (đổi ngày 06/12, xem `THIET_KE_TIM_KIEM_DE_QUY.md`, `THIET_KE_DE_QUY.md`). Có 4 bài: Sắp xếp (9 thuật toán) ✅, Tìm kiếm (tuần tự, nhị phân) ✅, Đệ quy (4: giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu) ✅, Đồ thị (4: BFS, DFS, Dijkstra, Prim) ⏳.
+- **Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh (đổi ngày 06/12, xem `THIET_KE_TIM_KIEM_DE_QUY.md`, `THIET_KE_DE_QUY.md`). Có 4 bài: Sắp xếp (9 thuật toán) ✅, Tìm kiếm (tuần tự, nhị phân) ✅, Đệ quy (4: giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu) ✅, Đồ thị (4: BFS, DFS, Dijkstra, Prim) ✅.
 - **Thuật toán chạy trên CPU.** Phần nghiên cứu là **cách vẽ** hoạt cảnh.
 - **Chỉ có một bộ vẽ Lai**, theo bài [3] NetV.js (Visual Informatics 2021) – đổi từ Stardust ngày 04/12; **từ 05/12 dùng thư viện NetV.js** (`lib/netv.min.js`, MIT) và bỏ tham số `gpuShare`:
   - thư viện NetV.js (WebGL 2, instancing) vẽ mọi mark (cột, ô, nút, cạnh), mỗi loại một lệnh;

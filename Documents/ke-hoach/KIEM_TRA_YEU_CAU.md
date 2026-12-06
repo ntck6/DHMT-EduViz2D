@@ -7,7 +7,7 @@ Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js
 ## 1. TUTORIAL.md – các bước làm đồ án
 | Mục | Yêu cầu | Trạng thái | Bằng chứng / còn thiếu |
 |---|---|---|---|
-| 1 | Đọc, hiểu, cài đặt lại | 🟡 | Dùng thư viện NetV.js [3] vẽ bài Sắp xếp (9 thuật toán), Tìm kiếm (2), Đệ quy (4), chữ bằng Canvas 2D; còn bài Đồ thị |
+| 1 | Đọc, hiểu, cài đặt lại | ✅ | Dùng thư viện NetV.js [3] vẽ bài Sắp xếp (9 thuật toán), Tìm kiếm (2), Đệ quy (4), Đồ thị (4), chữ bằng Canvas 2D |
 | 2.3 | Tài liệu từ hội nghị/tạp chí uy tín | ✅ | [1] IEEE TVCG 2011, [2] Computer Graphics Forum 2017, [3] Visual Informatics 2021, [4] EGPGV 2022, [5] ACM IMC 2025, [6] sách O'Reilly (Parisi 2014) – đủ PDF trong `Reference/` |
 | 2.3 | Luận văn Thạc sĩ / luận án Tiến sĩ | ❌ | Chưa có. Đã thấy một luận văn cử nhân so D3 với PixiJS (core.ac.uk/display/287837047) nhưng chưa mở được – cần tải tay nếu muốn dùng |
 | 2.4 | Phát biểu bài toán: Input, Output | ✅ | `../bao-cao/Ch1. Gioi thieu.md` mục 1.3 (Input, Output, groundtruth, Bảng 1.1 framework + ẩn số, Hình 1.2) |
@@ -23,7 +23,7 @@ Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js
 |---|---|---|
 | Ch.1 bối cảnh, động lực khoa học và thực tiễn, Input/Output, framework, đóng góp | ✅ | Hình 1.1, 1.2, Bảng 1.1. Còn: dòng groundtruth "đếm điểm ảnh" *(chưa kiểm)* – làm ở buổi đo hoặc bỏ |
 | Ch.2 công trình liên quan, quá trình phát triển, bảng so sánh | ✅ | Hình 2.1, Bảng 2.1, 2.2 (dòng "Nhóm" điền sau đo), Bảng 2.3 tra nguồn (mục, hình, trang PDF). Máy đo của [2] đã điền (05/12, [2, mục 6.1, tr. 8]) |
-| Ch.3 phương pháp đã chọn: sơ đồ → nguyên lý → phương pháp → giải thuật → minh họa | 🟡 | Hình 3.1–3.8, Bảng 3.1, mã giả 3.4. Còn Hình 3.9 (bài Đồ thị) |
+| Ch.3 phương pháp đã chọn: sơ đồ → nguyên lý → phương pháp → giải thuật → minh họa | ✅ | Hình 3.1–3.10, Bảng 3.1, mã giả 3.4 |
 | Ch.4 cài đặt, thử nghiệm, bàn luận | ❌ | Khung G1–G4; đo 6/12 |
 | Ch.5 kết luận, hướng phát triển | ❌ | Khung |
 
@@ -49,7 +49,7 @@ Mục 4 (training phase) không áp dụng: đồ án không có mô hình học
 | Slide (.ppt + .pdf) | ❌ | Làm 9/12; dùng lại Hình 1.1, 2.1, 3.1–3.4 |
 | Reference | ✅ | Đủ 6 PDF [1]–[6] trong `Reference/` |
 | Data | ❌ | CSV đo 6/12 |
-| Source code | 🟡 | Bài Sắp xếp, Tìm kiếm, Đệ quy xong (NetV.js + Canvas 2D + PixiJS giao diện), trang đo xong, 121 test; còn Đồ thị |
+| Source code | ✅ | 4 bài Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị xong (NetV.js + Canvas 2D + PixiJS giao diện), trang đo xong, 145 test |
 | Video clip | ❌ | Quay 9/12 (nút "Quay video" có sẵn trong ứng dụng) |
 | Personal Information | ❌ | Họ tên, MSSV, bảng phân công |
 | Nộp: Google Drive + email `[K2024-CLC-DHMT-TEN NHOM]` | ❌ | **Chốt tên nhóm**; nộp đúng ngày thi lý thuyết |
