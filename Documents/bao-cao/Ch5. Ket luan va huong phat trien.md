@@ -5,7 +5,7 @@
 ## 5.1. Kết luận
 
 - Đã khảo sát số liệu 4 công trình về vẽ trên trình duyệt ([1]–[5]) theo cùng khung 8 bước của [6].
-- Đã dùng thư viện [3] NetV.js theo cách chia việc của [2], [3] (WebGL 2 instancing vẽ hình, Canvas 2D vẽ chữ) làm bộ vẽ cho 3 bài DSA với 19 thuật toán; nhóm tự viết phần nạp từng bước và chuyển động.
+- Đã dùng thư viện [3] NetV.js theo cách chia việc của [2], [3] (WebGL 2 instancing vẽ hình, Canvas 2D vẽ chữ) làm bộ vẽ cho 4 bài DSA với 19 thuật toán (sắp xếp 9, tìm kiếm 2, đệ quy 4, đồ thị 4); nhóm tự viết phần nạp từng bước và chuyển động.
 - Kết quả đo: trả lời G1–G4; so fps theo số nút với [3] Hình 6 trên máy 1 và máy 2. [điền]
 
 ## 5.2. Hạn chế
@@ -19,4 +19,5 @@
 
 - **WebGPU:** chuyển cả việc tính bố cục sang GPU như [4]; [5] cho thấy WebGPU nhanh hơn WebGL khi dữ liệu lớn.
 - Nội suy vị trí ngay trong shader (cần sửa thư viện) để chuyển động không phải ghi lại buffer vị trí mỗi khung.
-- Thêm thuật toán đồ thị: Dijkstra, Prim, DFS, sắp xếp tô-pô.
+- Thêm thuật toán tìm kiếm: nhảy bước, mũ, nội suy, băm; so nhiều truy vấn cùng lúc.
+- Thêm thuật toán đồ thị: A*, Bellman–Ford, Floyd–Warshall, sắp xếp tô-pô.

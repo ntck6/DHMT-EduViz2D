@@ -27,19 +27,20 @@
 
 | Thành phần | File | Người làm |
 |---|---|---|
-| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả) | `js/dsa/cpu/` | A |
+| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả): sắp xếp `sort.js`, `steps.js`; tìm kiếm `search.js`; đệ quy `recursion.js` (giai thừa, Fibonacci, N quân hậu) và `hanoi.js` (Tháp Hà Nội); đồ thị *(đang làm)* | `js/dsa/cpu/` | A |
 | Phần CPU của bộ vẽ (Canvas 2D) | `js/render/cpu-part.js` | A |
+| Khối bo góc dùng chung (cột, ô, đĩa) | `js/render/block.js` | A |
 | Thư viện NetV.js (có sẵn, không sửa) | `lib/netv.min.js` | – |
 | Phần GPU: đưa cảnh vào NetV.js, chỉ sửa phần tử đổi, chuyển động | `js/render/netv-part.js` | C |
 | Bộ vẽ Lai: định dạng cảnh, vòng đời `setScene` / `draw`, đo | `js/render/hybrid.js` | B |
-| 3 bài học | `js/cs/` | A |
+| 4 bài học: `sorting.js`, `search.js`, `recursion.js` (khung chung `recursion/frame.js` và 4 mặt riêng `recursion/*-view.js`), `graph.js` *(đang làm)* | `js/cs/` | A |
 | Trang đo | `benchmark/` | B |
 
 ## 4.4. Tập dữ liệu thử nghiệm
 
-- **3 cảnh**, dựng theo bố cục của 3 bài:
-  - cột (sắp xếp);
-  - ô mảng + đường đi truy vấn (tìm kiếm);
+- **3 cảnh**, dựng theo bố cục của các bài:
+  - cột (sắp xếp, tìm kiếm);
+  - ô lưới + đường đi (chế độ lưới của bài đồ thị);
   - nút + cạnh với số cạnh = 20 × số nút, giống [3] mục 5 (đồ thị).
 - **n** = 10², 10³, 10⁴, 10⁵, 10⁶ phần tử; với đồ thị: 1.000 … 50.000 nút như trục của [3] Hình 6; số chữ cố định [điền].
 - **Chuyển động:** giống [2] mục 6.1, mark đổi vị trí ngẫu nhiên mỗi khung (seed cố định). Trang đo không chạy thuật toán, nên đo được n lớn hơn n trong bài học.
@@ -64,7 +65,7 @@ Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchm
 | Thí nghiệm | Cảnh | Cách đo | Cột trong CSV (`metric`) | Mục kết quả |
 |---|---|---|---|---|
 | E0 độ đúng | n cột liền nhau | Đếm điểm ảnh có màu trên canvas NetV.js (`drawImage` + `getImageData`), so với tổng diện tích cột; đo với `minSize` = 1 (như ứng dụng) và 0 (tắt nâng hình hẹp) | `missing` (%, âm = vẽ dư), `painted`, `expected` | 4.6.1 |
-| E1 khởi tạo | cột; ô + đường truy vấn | Mỗi lần: tạo NetV.js mới (context WebGL 2 mới) → `setScene` → khung đầu | `init_upload`, `first_frame`, `init_total` (ms) | 4.6.2 (G1) |
+| E1 khởi tạo | cột; ô lưới + đường đi | Mỗi lần: tạo NetV.js mới (context WebGL 2 mới) → `setScene` → khung đầu | `init_upload`, `first_frame`, `init_total` (ms) | 4.6.2 (G1) |
 | E2 fps | đồ thị, cạnh = 20 × nút, 1.000…50.000 nút | 1 lượt khởi động (bỏ) + 10 lượt × 30 khung; tĩnh và chuyển động (mọi nút trượt tới vị trí ngẫu nhiên) | `fps_raf` (fps theo `requestAnimationFrame`), `frame`, `gpu` (ms), `init_upload` | 4.6.3 (G2) |
 | E3 một bước | n cột, 2 cột đổi chỗ + đổi màu | `setScene` + khung đầu; `patch` = sửa từng phần tử (`rebuildShare` = ∞), `rebuild` = `netv.data()` (`rebuildShare` = 0) | `step_upload`, `step_total` (ms) | 4.6.4 (G3) |
 | E4 phần chữ | n cột + k chữ (mặc định 100) | Như E2, cảnh tĩnh; tách thời gian NetV.js và Canvas 2D | `gpu`, `cpu_text`, `frame` (ms), `cpu_share` (%) | 4.6.5 (G4) |

@@ -60,7 +60,7 @@ NetV.js gồm 3 phần:
 - Theo ý cập nhật bị động của [3, mục 3.2.2, tr. 3]: chỉ đưa dữ liệu vào thư viện khi cảnh đổi, không làm ở mỗi khung.
   - **Nhóm thêm:** cảnh đổi ít (vài cột đổi màu, đổi chỗ) thì chỉ gọi hàm sửa của đúng các phần tử đó (`node.fill()`, `node.position()`, `node.height()`); đổi hơn 1/4 số phần tử, đổi số phần tử hoặc đổi thứ tự vẽ thì nạp lại toàn bộ bằng `netv.data()`.
 - **Nhóm thêm – thứ tự vẽ:** NetV.js vẽ mọi nút bằng một lệnh, nút thêm sau nằm trên. Mặc định mọi hình tròn được thêm sau mọi hình chữ nhật; mảng `circleAfter` của cảnh cho một hình tròn đứng ngay sau hình chữ nhật chỉ định. Dùng cho khối bo góc bên dưới, và để cột đang trượt / nảy được vẽ sau cùng (nằm trên các cột nó bay qua).
-- **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4).
+- **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4). Cách ghép này nằm ở `js/render/block.js` và dùng chung cho cột (Sắp xếp), ô (Tìm kiếm) và đĩa (Đệ quy).
 
 **Bảng 3.1 – Phần thư viện làm và phần nhóm tự viết:**
 
@@ -125,4 +125,20 @@ draw(t):                                // gọi mỗi khung, t ∈ [0, 1]
 
 *Hình 3.4 – (a) Quick sort, n = 32, bước 100: khối bo góc, ngoặc đoạn a[1..21], nhãn j và p, bóng chữ so sánh; cột ngoài đoạn đang xét nhạt đi. (b) Merge sort, n = 65.536, đang chạy: mỗi cột là 1 nút, thư viện vẽ cả mảng bằng một lệnh, không có chữ trên từng cột; các dốc bên trái là những đoạn đã trộn xong. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
 
-- **Hình 3.5** *(chụp khi bài Đồ thị xong)*: bài Đồ thị (nút, cạnh) để đối chiếu với kiểu hình của [3].
+![Hình 3.5](hinh/hinh-3-5-tim-kiem.png)
+
+*Hình 3.5 – Bài Tìm kiếm, tìm kiếm nhị phân, n = 32, x = 12, bước 6: đoạn còn xét a[0..6] (ngoặc và nhãn lo / hi), ô giữa a[3] = 13 được nhấc lên và tô cam, bóng chữ "a[3] = 13 > 12" → bỏ nửa phải; các ô ngoài đoạn nhạt đi và hạ xuống. Ô là khối bo góc của NetV.js, chữ trên lớp Canvas 2D, tam giác chọn x do PixiJS vẽ. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
+
+![Hình 3.6](hinh/hinh-3-6-thap-ha-noi.png)
+
+*Hình 3.6 – Bài Đệ quy, Tháp Hà Nội 3 đĩa, bước 8 "trường hợp dừng: chuyển đĩa 1: C → B": trái là cọc và đĩa; phải là ngăn xếp lời gọi (3 thẻ, thẻ trên cùng là lời gọi đang chạy hanoi(1, C→B qua A)); dưới là cây đệ quy – nút san hô đang chạy, nút cam đang chờ trên ngăn xếp, nút xanh đã xong, nút xám chưa gọi. Cây dùng nút tròn và cạnh của NetV.js, cùng kiểu hình với [3, Hình 1, tr. 3]. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
+
+![Hình 3.7](hinh/hinh-3-7-fibonacci.png)
+
+*Hình 3.7 – Bài Đệ quy, Fibonacci n = 6, chạy xong; trái: không nhớ, phải: bật "Có nhớ". Không nhớ: 25 lời gọi, dưới bảng F(k) ghi "gọi ×c" – F(2) bị tính 5 lần, F(3) 3 lần (số san hô); cây đủ nhánh. Có nhớ: 11 lời gọi (= 2n − 1), các lần sau chỉ tra bảng ("tra bảng ×1"); nút tra bảng nhỏ hơn, cây chỉ còn một sống chính. Hai cây cùng dùng nút tròn và cạnh của NetV.js, chữ trên lớp Canvas 2D. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
+
+![Hình 3.8](hinh/hinh-3-8-n-quan-hau.png)
+
+*Hình 3.8 – Bài Đệ quy, N quân hậu, N = 6, bước 172: place(4) thử ô (4, 1), ô bị hậu ở (3, 2) ăn theo đường chéo (khung san hô, bóng chữ giải thích); các ô mờ san hô ở hàng 4–5 là ô bị các hậu đã đặt khống chế. Ngăn xếp có 5 thẻ place(0)…place(4), mỗi thẻ ghi cột đang thử. Trên cây, nút san hô nhạt là nhánh đã trả về SAI (ngõ cụt) – quay lui; nút xám là lời gọi chưa tới. Nguồn: ảnh chụp ứng dụng EduViz2D của nhóm.*
+
+- **Hình 3.9** *(chụp khi bài Đồ thị xong)*: bài Đồ thị (nút, cạnh) để đối chiếu với kiểu hình của [3].

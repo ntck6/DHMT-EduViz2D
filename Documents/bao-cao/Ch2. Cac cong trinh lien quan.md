@@ -144,7 +144,7 @@ Thư viện WebGL dùng chung như PixiJS, P5 cũng vẽ được nhiều phần
 
 - **Đã làm:** chứng minh GPU vẽ nhanh hơn CPU khi nhiều phần tử ([1] → [2] → [3] → [4]); chia việc – GPU vẽ nhiều mark, CPU (D3, SVG) lo trục, nhãn cho ít phần tử [2, mục 3, tr. 3], [3, mục 3.2.5, tr. 4]; WebGL 2 instancing nâng giới hạn từ khoảng 10.000 lên 50.000 nút [3, Hình 6, tr. 5]; đo được chi phí khởi tạo GPU trong trình duyệt [5].
 - **Còn thiếu:** [2] và [3] đo trên đồ thị với chuyển động ngẫu nhiên; chưa có số liệu cho hoạt cảnh giáo dục DSA, nơi cảnh đổi theo từng bước thuật toán (mỗi bước chỉ vài phần tử đổi), vừa có nhiều mark vừa có chữ; số liệu của [3] chỉ đo trên một máy GPU rời.
-- **Nhóm làm:** dùng thư viện [3] vẽ mọi hình trên GPU, chữ vẽ bằng Canvas 2D trên CPU theo cách chia việc của [2], [3] (nhóm gọi là vẽ lai) cho 3 bài DSA; làm lại thí nghiệm Hình 6 của [3] và đo chi phí nạp từng bước trên 2 loại máy (Ch3, Ch4).
+- **Nhóm làm:** dùng thư viện [3] vẽ mọi hình trên GPU, chữ vẽ bằng Canvas 2D trên CPU theo cách chia việc của [2], [3] (nhóm gọi là vẽ lai) cho 4 bài DSA (sắp xếp, tìm kiếm, đệ quy, đồ thị); làm lại thí nghiệm Hình 6 của [3] và đo chi phí nạp từng bước trên 2 loại máy (Ch3, Ch4).
 
 ## 2.8. Bảng tra nguồn
 
