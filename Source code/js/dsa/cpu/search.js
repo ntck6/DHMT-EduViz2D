@@ -1,5 +1,5 @@
 // 2 thuật toán tìm kiếm – bản TỪNG BƯỚC để minh họa (bài Tìm kiếm, js/cs/search.js). Viết 06/12/2026 theo
-// Documents/ke-hoach/THIET_KE_TIM_KIEM_DE_QUY.md (phương án A: tuần tự, nhị phân). Không dùng DOM → node --test.
+// Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 2 (tuần tự, nhị phân). Không dùng DOM → node --test.
 //
 // Mỗi hàm là generator nhận mảng a (không sửa) và số cần tìm x, yield các bước:
 //   { t: 'probe', i, line, via?, msg, lo?, hi? }  so a[i] với x (một lần so sánh)

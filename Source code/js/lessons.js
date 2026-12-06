@@ -2,7 +2,7 @@
 //   owner:   người phụ trách
 //   icon:    tên biểu tượng trong core/icons.js
 //   summary: dòng phụ ngắn dưới tên bài trong menu
-//   task:    bài minh họa gì (khớp 4 bài trong Documents/ke-hoach/KE_HOACH_DSA.md)
+//   task:    bài minh họa gì (khớp 4 bài trong Documents/ke-hoach/KE_HOACH.md)
 //   status:  'todo' = mới có file khung, 'done' = đã chạy được (tính vào thanh tiến độ)
 //   devOnly: chỉ hiện khi mở trang với ?dev (dùng cho bài mẫu, không nộp)
 export const lessons = [

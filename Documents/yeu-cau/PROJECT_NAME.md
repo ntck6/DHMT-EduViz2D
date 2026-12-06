@@ -4,5 +4,5 @@
 
 Nhóm đã chốt hướng giáo dục thay cho hướng thiết kế logo của đề gốc 1.2, và ngày 27/11/2026 chuyển nội dung từ Tin học + Vật lý sang **chỉ DSA**, tối 01/12/2026 chuyển phần nghiên cứu từ "tính toán lai" sang "vẽ lai". **Nên giữ lại xác nhận của thầy** (email hoặc tin nhắn) về các lần đổi hướng này.
 
-- 4 bài (Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị), bài báo, chia việc, timeline: `../ke-hoach/KE_HOACH_DSA.md`.
-- Bản đồ báo cáo: `../ke-hoach/DAN_Y_BAO_CAO.md`; nội dung từng chương: `../bao-cao/`.
+- 4 bài (Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị), bài báo, chia việc, timeline: `../ke-hoach/KE_HOACH.md`.
+- Bản đồ báo cáo: `../ke-hoach/KE_HOACH.md` mục 3; nội dung từng chương: `../bao-cao/`.

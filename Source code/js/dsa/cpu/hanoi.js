@@ -1,5 +1,5 @@
 // Tháp Hà Nội – bản TỪNG BƯỚC cho bài Đệ quy (js/cs/recursion.js). Viết 06/12/2026 theo
-// Documents/ke-hoach/THIET_KE_TIM_KIEM_DE_QUY.md mục 6. Không dùng DOM → node --test.
+// Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 3. Không dùng DOM → node --test.
 //
 // Trường hợp dừng là n = 1 (chuyển thẳng đĩa 1) – mỗi lời gọi chuyển đúng một đĩa nên số lời gọi = số lần
 // chuyển = 2ⁿ − 1, không có lời gọi rỗng (n = 0) làm dài hoạt cảnh.

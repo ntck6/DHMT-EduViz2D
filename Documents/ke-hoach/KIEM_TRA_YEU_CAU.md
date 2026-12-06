@@ -1,6 +1,6 @@
 # Đối chiếu với yêu cầu của thầy
 
-Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js** (04/12) và dùng thư viện NetV.js (05/12). Kế hoạch và timeline: `KE_HOACH_DSA.md`. Bản trước (28/11) còn ghi hướng cũ "sắp xếp lai, Gowanlock & Karsin 2019", nay bỏ.
+Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js** (04/12) và dùng thư viện NetV.js (05/12). Kế hoạch và lịch: `KE_HOACH.md`. Bản trước (28/11) còn ghi hướng cũ "sắp xếp lai, Gowanlock & Karsin 2019", nay bỏ.
 
 ✅ đã có · 🟡 đang làm · ❌ chưa có
 
@@ -16,7 +16,7 @@ Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js
 | 2.6 | Chọn phương pháp đã công bố để trình bày lại | ✅ | [3] NetV.js (Han và cộng sự, Visual Informatics 2021) – Ch3 |
 | 2.7 | Môi trường, bảng kết quả | ❌ | Đo CN 6/12 (G1–G4 ở Ch4) |
 | 2.8 | Viết báo cáo, slide | 🟡 | Ch1–Ch3 có nội dung, đủ hình và bảng (05/12); Ch4, Ch5 khung; chưa có slide |
-| 2.9 | Bảng phân công có mốc thời gian | ✅ | `KE_HOACH_DSA.md`, `PLAN_PHAN_CONG.md` |
+| 2.9 | Bảng phân công có mốc thời gian | ✅ | `KE_HOACH.md` mục 2 |
 
 ## 2. FORMAT_PRESENTATION.md – dàn ý 5 chương
 | Mục | Trạng thái | Ghi chú |
@@ -33,7 +33,7 @@ Làm lại ngày 05/12/2026, sau khi đổi bài cải tiến sang **[3] NetV.js
 | 1. Framework gắn sẵn phương pháp | Ch1: framework = 8 bước của [6] + vòng lặp; mỗi bước chỉ nêu việc phải làm, chưa nói dùng NetV.js hay Canvas 2D (Bảng 1.1, Hình 1.2) |
 | 2. Ẩn số từng công đoạn | Bảng 1.1 cột "ẩn số": mấy lớp canvas, lớp nào 2D / WebGL, mỗi phần tử mấy số, nạp lại toàn bộ hay phần đổi, mấy lệnh vẽ mỗi khung … |
 | 3. So sánh trên cùng tiêu chí | Ch2: mọi bài theo cùng dàn (a) 8 bước, (b) điều kiện đo, (c) số liệu, (d) khuyết điểm; Bảng 2.1 cột = bước của [6]; Bảng 2.2 cùng cột cho mọi bài |
-| 4. Groundtruth | Kết quả thuật toán kiểm bằng `node --test` (121 test, 06/12); hình vẽ: đếm điểm ảnh *(chưa làm)* |
+| 4. Groundtruth | Kết quả thuật toán kiểm bằng `node --test` (152 test, 06/12); hình vẽ: đếm điểm ảnh *(chưa làm)* |
 | 5. Tiến trình hệ thống | Ch3: Hình 3.1 (sơ đồ NetV.js), Hình 3.2 (8 bước + nhánh CPU + 3 lớp), mã giả mục 3.4 |
 | 6. Độ đo chính xác và độ phức tạp | Ch1 mục 1.3: độ đúng (điểm ảnh thiếu), độ phức tạp (ms mỗi khung, số lệnh vẽ O(n) và O(1)); Ch3 mục 3.4: độ phức tạp từng phần |
 | 7. Mô tả dữ liệu | Ch4 mục 4.4: n, phân bố, mật độ đồ thị 20, số lần chạy, máy đo |

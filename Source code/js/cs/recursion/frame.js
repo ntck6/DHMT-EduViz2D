@@ -1,5 +1,5 @@
 // Phần DÙNG CHUNG của bài Đệ quy (js/cs/recursion.js): bố cục khung, ngăn xếp lời gọi, cây đệ quy.
-// Viết 06/12/2026 theo Documents/ke-hoach/THIET_KE_DE_QUY.md mục 5. Cả 4 thuật toán (giai thừa, Fibonacci,
+// Viết 06/12/2026 theo Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 3. Cả 4 thuật toán (giai thừa, Fibonacci,
 // Tháp Hà Nội, N quân hậu) vẽ ngăn xếp và cây bằng đúng các hàm này, nên người học chỉ phải làm quen một lần.
 //
 // Quy ước màu (giống nhau ở thẻ ngăn xếp, nút cây, cạnh cây):

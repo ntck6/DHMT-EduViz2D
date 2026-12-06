@@ -1,5 +1,5 @@
 // 4 thuật toán đồ thị – bản TỪNG BƯỚC cho bài Đồ thị (js/cs/graph.js). Viết 06/12/2026 theo
-// Documents/ke-hoach/THIET_KE_DO_THI.md và KE_HOACH_DO_THI.md Task 1. Không dùng DOM → node --test.
+// Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 4. Không dùng DOM → node --test.
 //
 // Đồ thị: { n, adj } với adj[v] = [{ to, w }]. Hai cách tạo:
 //   gridGraph({ cols, rows, walls, mud })  lưới đi 4 hướng (lên, phải, xuống, trái), đỉnh = row · cols + col,

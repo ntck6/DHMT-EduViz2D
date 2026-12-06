@@ -2,7 +2,7 @@
 // Bản từng bước để minh họa nằm ở steps.js. Không dùng DOM / PixiJS → kiểm tra bằng node --test.
 //
 // Mọi hàm: nhận mảng số (Array hoặc TypedArray), KHÔNG sửa mảng vào, trả về Float32Array tăng dần.
-// Xếp theo Big O từ nhỏ đến lớn (KE_HOACH_DSA.md, bài 1).
+// Xếp theo Big O từ nhỏ đến lớn (Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 1).
 
 // ---- Counting sort – O(n + k), chỉ cho khóa nguyên trong [min, max] (k = max − min + 1) ----
 export function countingSort(input) {

@@ -1,5 +1,5 @@
-// Đồ thị – bài 4 của đồ án: BFS, DFS, Dijkstra, Prim (06/12/2026, theo Documents/ke-hoach/THIET_KE_DO_THI.md
-// và KE_HOACH_DO_THI.md). Mỗi thuật toán chỉ thêm MỘT ý mới so với cái trước:
+// Đồ thị – bài 4 của đồ án: BFS, DFS, Dijkstra, Prim (06/12/2026, theo Documents/ke-hoach/THIET_KE_BAI_HOC.md
+// mục 4). Mỗi thuật toán chỉ thêm MỘT ý mới so với cái trước:
 //   BFS (hàng đợi, lan từng lớp) → DFS (ngăn xếp, đi sâu rồi quay lui) → Dijkstra (heap, cạnh có trọng số)
 //   → Prim (heap, cây khung nhỏ nhất – cùng khung mã với Dijkstra, chỉ đổi khóa).
 //

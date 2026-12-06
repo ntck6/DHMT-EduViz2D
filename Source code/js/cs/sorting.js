@@ -1,4 +1,4 @@
-// Sắp xếp – bài 1 của đồ án (xem Documents/ke-hoach/KE_HOACH_DSA.md).
+// Sắp xếp – bài 1 của đồ án (xem Documents/ke-hoach/KE_HOACH.md).
 //
 // ĐÃ CÓ:
 //   - 9 thuật toán trên CPU (js/dsa/cpu/): bản chạy nhanh (sort.js) và bản từng bước (steps.js).

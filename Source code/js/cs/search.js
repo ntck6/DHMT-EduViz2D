@@ -1,5 +1,5 @@
 // Tìm kiếm – bài 2 của đồ án (tuần tự, nhị phân). Viết 06/12/2026 theo
-// Documents/ke-hoach/THIET_KE_TIM_KIEM_DE_QUY.md (phương án A) và KE_HOACH_TIM_KIEM_DE_QUY.md Task 4.
+// Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 2.
 //
 // ĐÃ CÓ:
 //   - 2 thuật toán từng bước trên CPU (js/dsa/cpu/search.js): tìm kiếm tuần tự, tìm kiếm nhị phân.

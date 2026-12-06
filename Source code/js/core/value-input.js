@@ -1,4 +1,4 @@
-// Người học tự nhập dữ liệu (06/12/2026, Documents/ke-hoach/THIET_KE_NHAP_GIA_TRI.md):
+// Người học tự nhập dữ liệu (06/12/2026, Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 5):
 //   - hàm thuần (node --test): parseList, parseIntIn, sortedSlot, firstDescent;
 //   - openValueInput: một ô <input> HTML nổi đúng chỗ phần tử trên canvas (bấm đúp phần tử thì mở).
 //     Enter = lưu, Esc hoặc bấm ra ngoài = bỏ. onCommit(text) trả chuỗi lỗi thì ô vẫn mở và hiện lỗi.

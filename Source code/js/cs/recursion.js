@@ -1,5 +1,5 @@
 // Đệ quy – bài 3 của đồ án: 4 thuật toán xếp từ dễ đến khó, mỗi cái một kiểu đệ quy (06/12/2026, theo
-// Documents/ke-hoach/THIET_KE_DE_QUY.md):
+// Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 3):
 //   Giai thừa n! (đệ quy đơn) · Fibonacci (bài toán con trùng nhau, có / không nhớ) · Tháp Hà Nội (chia để trị)
 //   · N quân hậu (quay lui).
 //

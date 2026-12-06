@@ -59,7 +59,7 @@ js/
     netv-part.js          Phần GPU: đổi cảnh thành nút / cạnh của thư viện NetV.js, chỉ cập nhật phần tử đổi
     cpu-part.js           Phần CPU: vẽ chữ bằng Canvas 2D
   cs/                   Giao diện 4 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm), recursion.js + recursion/ (Đệ quy – giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), graph.js (Đồ thị, có chế độ lưới)
-  dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH_DSA.md mục 2
+  dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH.md mục 1
   _template/            Bài mẫu để sao chép
 benchmark/env.js        Ghi tên GPU, trình duyệt, kích thước khung vẽ vào mỗi lần đo
 tests/                  Kiểm tra bằng node --test
@@ -142,7 +142,7 @@ renderer.draw(t);                               // mỗi khung, t ∈ [0, 1] là
 Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG**, **Quay video** (WebM; bấm lần nữa để dừng và tải về) và **Toàn màn hình**. Ảnh và video chỉ chụp khung vẽ: thông tin bước muốn có trong đó thì đưa vào `setCaption`, không chỉ để ở bảng điều khiển.
 
 ## Đo cho Ch.4
-Kế hoạch đo nằm ở `Documents/ke-hoach/KE_HOACH_DSA.md`, mục 2 (ngày CN 6/12): ba cách sắp xếp với n = 2¹⁰ … 2²², tách thời gian sắp xếp, chép CPU↔GPU và trộn; chọn số khối k; đo tìm kiếm hàng loạt. Mỗi CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.
+Kế hoạch đo nằm ở `Documents/ke-hoach/KE_HOACH.md`, mục 2 (ngày CN 6/12): ba cách sắp xếp với n = 2¹⁰ … 2²², tách thời gian sắp xếp, chép CPU↔GPU và trộn; chọn số khối k; đo tìm kiếm hàng loạt. Mỗi CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.
 
 Khi đo phải để cửa sổ hiện trên màn hình và đóng các tab khác. Máy có 2 GPU thì kiểm tra cột tên GPU.
 

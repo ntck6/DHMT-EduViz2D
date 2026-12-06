@@ -1,5 +1,5 @@
 // Đệ quy – giai thừa, Fibonacci (có / không nhớ), N quân hậu: bản TỪNG BƯỚC cho bài Đệ quy
-// (js/cs/recursion.js). Viết 06/12/2026 theo Documents/ke-hoach/THIET_KE_DE_QUY.md. Không dùng DOM → node --test.
+// (js/cs/recursion.js). Viết 06/12/2026 theo Documents/ke-hoach/THIET_KE_BAI_HOC.md mục 3. Không dùng DOM → node --test.
 // Tháp Hà Nội nằm riêng ở hanoi.js nhưng dùng cùng kiểu bước call / return, nên callState chạy được cho cả 4.
 //
 // Bước chung:
