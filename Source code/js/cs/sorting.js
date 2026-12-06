@@ -39,7 +39,8 @@ import { Graphics, Text } from '../pixi.js';
 import { COLOR, LABEL_STYLE, reducedMotion } from '../core/theme.js';
 import { countInversions } from '../core/stats.js';
 import { barIndexAt, barLayout, valueAtY } from '../core/hit-test.js';
-import { dragAction } from '../core/interaction.js';
+import { createDoubleTap, dragAction } from '../core/interaction.js';
+import { closeValueInput, openValueInput, parseIntIn, parseList } from '../core/value-input.js';
 import { createPlayback } from '../core/playback.js';
 import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
 import { mixColor, writeBlock } from '../render/block.js';
@@ -54,7 +55,7 @@ const LABEL_MAX = 64; // ≤ 64 cột: vẽ kiểu khối, chỉ số, nhãn i /
 const VALUE_MIN_W = 14; // cột hẹp hơn (px) thì không ghi số trên đầu cột (chữ đè nhau) – rê chuột để xem
 // Cột hẹp thì chỉ ghi chỉ số cách quãng (0, 4, 8 … hoặc 0, 8, 16 …) cho khỏi đè nhau.
 const indexEvery = (barW) => (barW >= 16 ? 1 : barW >= 10 ? 4 : 8);
-const LABEL_SPACE_TOP = 84; // chỗ cho dòng chú thích bước, bong bóng so sánh và số trên đầu cột cao nhất
+const LABEL_SPACE_TOP = 94; // chỗ cho dòng chú thích bước, bong bóng so sánh và số trên đầu cột cao nhất
 const LABEL_SPACE_BOTTOM = 74; // chỉ số + nhãn viên i / j / p + ngoặc đoạn
 const DEPTH_MAX = 6; // độ dày mép dưới của khối (px), như DEPTH của Bài mẫu
 const RADIUS_MAX = 8; // bán kính góc bo mặt trên khối
@@ -300,24 +301,44 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
         marks.push([last.names[0], last.i, [COLOR.accentSoft, COLOR.accent, COLOR.accentInk]]);
       }
       if (pivot >= 0 && !(last?.names?.includes('p') && (last.i === pivot || last.j === pivot))) marks.push(['p', pivot, [COLOR.accent, COLOR.accent, COLOR.onAccent]]);
+      // Cùng một cột → nhãn sau xuống hàng dưới (như cũ). Hai cột sát nhau (cột hẹp) mà nhãn chồng ngang
+      // → đẩy hai nhãn ra hai bên cho vừa khít (không xuống hàng vì hàng dưới là ngoặc đoạn).
       const used = new Map();
-      for (const [name, idx, [fill, stroke, ink]] of marks) {
+      const items = marks.map(([name, idx, tone]) => {
         const row = used.get(idx) ?? 0;
         used.set(idx, row + 1);
         const cx = box.left + idx * box.barW + box.barW / 2;
-        const from = cx + (anim?.dx?.get(idx) ?? 0);
-        texts.push({ x: from, x1: cx, y: base + 30 + row * 22, text: name, font: 'mono', size: 12, color: ink, box: { fill, stroke, padX: 7, padY: 3 } });
+        return { name, idx, tone, row, cx, x: cx, half: (name.length * 7.3 + 14) / 2 + 1 };
+      });
+      for (const row of new Set(items.map((m) => m.row))) {
+        const line = items.filter((m) => m.row === row).sort((p, q) => p.cx - q.cx);
+        for (let q = 1; q < line.length; q++) {
+          const [l, r] = [line[q - 1], line[q]];
+          const overlap = l.x + l.half - (r.x - r.half);
+          if (overlap > 0) { l.x -= overlap / 2; r.x += overlap / 2; }
+        }
+      }
+      for (const { name, idx, tone: [fill, stroke, ink], row, x } of items) {
+        const from = x + (anim?.dx?.get(idx) ?? 0);
+        texts.push({ x: from, x1: x, y: base + 30 + row * 22, text: name, font: 'mono', size: 12, color: ink, box: { fill, stroke, padX: 7, padY: 3 } });
       }
 
       // Bong bóng trên cặp đang xét, nằm trên cột cao hơn.
       const bub = finished() ? null : bubbleOf(last);
       if (bub) {
-        const cx = bub.at.reduce((sum, i) => sum + box.left + i * box.barW + box.barW / 2, 0) / bub.at.length;
-        const top = Math.min(...bub.at.map((i) => base - heightOf(values[i]) - (picked?.has(i) ? CMP_LIFT : 0)));
+        // Hai ô xa nhau (quick sort: j và pivot) → bong bóng chỉ vào ô đầu, không nằm giữa che cột khác.
+        const near = Math.abs(bub.at[0] - bub.at.at(-1)) <= 2;
+        const xs = bub.at.map((i) => box.left + i * box.barW + box.barW / 2);
+        const cx = near ? xs.reduce((sum, v) => sum + v, 0) / xs.length : xs[0];
         // Giữ bong bóng trong khung (cột ở mép), đuôi vẫn chỉ đúng cột. Bề rộng ước theo chữ mono 14 px.
         const half = (bub.text.length * 8.5 + 22) / 2;
         const bx = Math.min(Math.max(cx, half + 6), size.width - half - 6);
-        texts.push({ x: bx, y: top - fontSize - 24, text: bub.text, font: 'mono', size: 14, color: COLOR.label, box: { fill: COLOR.surface, stroke: bub.color, lineWidth: 2, padX: 11, padY: 6, tail: true, tailX: cx } });
+        // Đặt cao hơn mọi cột nằm dưới bong bóng (kể cả số trên đầu cột).
+        const lo = Math.max(0, Math.floor((bx - half - box.left) / box.barW));
+        const hi = Math.min(count - 1, Math.floor((bx + half - box.left) / box.barW));
+        let top = Math.min(...bub.at.map((i) => base - heightOf(values[i]) - (picked?.has(i) ? CMP_LIFT : 0)));
+        for (let i = lo; i <= hi; i++) top = Math.min(top, base - heightOf(values[i]) - (picked?.has(i) ? CMP_LIFT : 0));
+        texts.push({ x: bx, y: top - fontSize - 34, text: bub.text, font: 'mono', size: 14, color: COLOR.label, box: { fill: COLOR.surface, stroke: bub.color, lineWidth: 2, padX: 11, padY: 6, tail: true, tailX: cx } });
       }
     }
     scene.texts = texts;
@@ -553,11 +574,34 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     painting.last = index;
   }
 
+  // Bấm đúp một cột (n ≤ 64) → gõ giá trị 1–100. Đang chạy giữa chừng thì về bước 0 rồi mới sửa.
+  const isDouble = createDoubleTap();
+  function editBar(index) {
+    const box = layout();
+    const v = initial[index];
+    openValueInput({
+      canvas: app.canvas,
+      x: box.left + (index + 0.5) * box.barW,
+      y: box.top + box.plotH * (1 - Math.min(v / 100, 1)) - 22,
+      value: v,
+      hint: `a[${index}]: số nguyên 1–100 · Enter lưu, Esc bỏ`,
+      onCommit: (text) => {
+        const r = parseIntIn(text, 1, 100);
+        if (r.error) return r.error;
+        const next = initial.slice();
+        next[index] = r.value;
+        useValues(next, { grow: [index] });
+        return null;
+      },
+    });
+  }
+
   root.on('pointerdown', (event) => {
     if (dragging || painting) return;
-    if (!atStart()) { flashLocked(); return; }
     const { x, y } = event.global;
     const index = barIndexAt(layout(), x);
+    if (index >= 0 && n() <= LABEL_MAX && isDouble(x, y, performance.now())) { editBar(index); return; }
+    if (!atStart()) { flashLocked(); return; }
     if (index < 0) return;
     let action = dragAction(event, touchMode);
     if (!action) return;
@@ -597,30 +641,42 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   root.on('pointercancel', endPointer);
 
   function flashLocked() {
-    panel.explain({ tag: 'Đang chạy', title: 'Muốn sửa dữ liệu?', text: 'Bấm Làm lại (R) để về bước 0, rồi kéo cột để đổi chỗ hoặc đổi chiều cao.' });
+    panel.explain({ tag: 'Đang chạy', title: 'Muốn sửa dữ liệu?', text: 'Bấm Làm lại (R) để về bước 0, rồi kéo cột để đổi chỗ hoặc đổi chiều cao. Bấm đúp một cột thì sửa được ngay (bài tự về bước 0).' });
   }
 
   // ---- Bảng tùy chỉnh ----
   function setData(nextPreset, count = n()) {
     preset = nextPreset;
     let next = makeValues(preset, count);
-    if (algo === 'bitonic' && !isPow2(count)) next = makeValues(preset, 2 ** Math.round(Math.log2(count)));
-    initial = next;
+    if (algo === 'bitonic' && !isPow2(count)) {
+      next = makeValues(preset, 2 ** Math.round(Math.log2(count)));
+      dataNote.textContent = `Bitonic sort cần n là lũy thừa của 2 → dùng n = ${next.length} thay cho ${count}.`;
+    } else dataNote.textContent = '';
+    useValues(next);
+  }
+
+  // Dữ liệu mới ở bước 0. grow: chỉ số các cột mọc lại từ đáy (mặc định: mọi cột).
+  function useValues(next, { grow } = {}) {
+    closeValueInput();
+    initial = Float32Array.from(next);
     values = initial.slice();
+    syncSize();
     hover = -1;
     anim = null;
-    modeNote(count > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: cột quá hẹp để cầm, chuột trái cũng đổi chiều cao.` : '');
-    labelNote(count > 32 ? 'Cột hẹp không ghi số trên đầu cột: rê chuột lên cột để xem giá trị.' : '');
+    modeNote(n() > MAX_DRAG_COUNT ? `Trên ${MAX_DRAG_COUNT} cột: cột quá hẹp để cầm, chuột trái cũng đổi chiều cao.` : '');
+    labelNote(n() > 32 ? 'Cột hẹp không ghi số trên đầu cột: rê chuột lên cột để xem giá trị.' : '');
     playback?.pause();
     prepare();
     // Dữ liệu mới: các khối mọc lên từ đáy (như Bài mẫu cho ô rơi vào).
-    if (n() <= LABEL_MAX) { startSlide(new Map(), 0.5, { from: new Map(Array.from(values, (_, i) => [i, 0])) }); drawBars(); }
+    if (n() <= LABEL_MAX) { startSlide(new Map(), 0.5, { from: new Map((grow ?? Array.from(values, (_, i) => i)).map((i) => [i, 0])) }); drawBars(); }
   }
 
   controls.heading('Thuật toán');
   controls.select('Cách sắp xếp', SORTS.map((s) => ({ value: s.id, label: `${s.name} – ${s.avg}` })), algo, (value) => {
     algo = value;
     playback.pause();
+    if (algo === 'bitonic' && !isPow2(n())) { setData(preset === 'custom' ? 'random' : preset, n()); return; } // n tự nhập không phải 2^k
+    dataNote.textContent = '';
     prepare();
   });
   controls.heading('Cách vẽ: thư viện NetV.js');
@@ -628,9 +684,38 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   const timeNote = controls.readout('Thời gian vẽ: ');
   controls.note('Thư viện NetV.js vẽ mọi cột bằng WebGL 2 (mỗi cột là một nút hình chữ nhật, cả mảng một lệnh vẽ); Canvas 2D vẽ chữ – cách lai của NetV.js. Khi đổi chỗ, mỗi khung CPU tính vị trí mới của các cột đang trượt rồi đưa cho NetV.js.');
   controls.heading('Dữ liệu');
-  controls.select('Số phần tử', SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), String(n()), (value) => setData(preset, Number(value)));
+  const sizeSel = controls.select('Số phần tử', [...SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), { value: 'custom', label: 'Tự nhập…' }], String(n()), (value) => {
+    sizeEl.hidden = value !== 'custom';
+    if (value !== 'custom') setData(preset === 'custom' ? 'random' : preset, Number(value));
+  });
+  const sizeEl = controls.textInput('Số phần tử n (2–65.536)', 'ví dụ 20', (text) => {
+    const r = parseIntIn(text, 2, 65536);
+    if (r.error) return r.error;
+    setData(preset === 'custom' ? 'random' : preset, r.value);
+    return null;
+  });
   controls.select('Mẫu dữ liệu', PRESETS, preset, (value) => setData(value));
-  controls.button('Tạo lại', () => setData(preset));
+  controls.button('Tạo lại', () => setData(preset === 'custom' ? 'random' : preset));
+  controls.textInput('Nhập dãy (số nguyên 1–100)', 'ví dụ 5, 12, 8, 3', (text) => {
+    const r = parseList(text, { min: 1, max: 100 });
+    if (r.error) return r.error;
+    if (r.values.length > 65536) return 'Tối đa 65.536 số';
+    if (algo === 'bitonic' && !isPow2(r.values.length)) return `Bitonic sort cần số phần tử là lũy thừa của 2 (4, 8, 16, …): dãy có ${r.values.length} số`;
+    preset = 'custom';
+    dataNote.textContent = '';
+    useValues(r.values);
+    return null;
+  });
+  const dataNote = controls.note('');
+  controls.note(`Bấm đúp một cột (n ≤ ${LABEL_MAX}) để gõ giá trị.`);
+  // Ô chọn n khớp với n thật (n tự nhập / dãy tự nhập → "Tự nhập…").
+  function syncSize() {
+    if (!sizeSel) return;
+    const custom = !SIZES.includes(n());
+    sizeSel.querySelector('select').value = custom ? 'custom' : String(n());
+    sizeEl.hidden = !custom;
+    if (custom) sizeEl.querySelector('input').value = String(n());
+  }
   const labelNote = controls.readout('');
   controls.heading('Thao tác chuột (ở bước 0)');
   controls.note('Chuột trái: kéo một cột thả lên cột khác để đổi chỗ.');

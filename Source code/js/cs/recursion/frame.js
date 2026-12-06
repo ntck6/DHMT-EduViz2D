@@ -83,11 +83,15 @@ export function writeStack(ctx, R, cs, { card, maxDepth, fall = false }) {
  * Cây đệ quy. node(id) → chữ trong nút (ngắn); value(id) → chữ dưới nút khi đã trả về (hoặc null);
  * doneColor(id) → màu nút đã trả về (mặc định xanh); last: bước vừa áp; fly: cho giá trị trả về bay lên nút cha.
  */
+const SLOT_MAX = 90; // px tối đa giữa hai nút kề nhau trên cây
+
 export function writeTree(ctx, R, cs, tree, { node, value = () => null, doneColor = () => COLOR.green, last = null, fly = false, title = 'Cây đệ quy' }) {
   const { scene, at, texts } = ctx;
   const { slot, slots, depth, cut } = tree;
   const levelH = depth > 1 ? (R.bottom - R.top) / (depth - 1) : 0;
-  const slotW = (R.right - R.left) / slots;
+  // Cây nhỏ (giai thừa: một chuỗi) không kéo dài hết bề ngang: mỗi ô tối đa SLOT_MAX, cây đặt giữa vùng.
+  const slotW = Math.min(SLOT_MAX, (R.right - R.left) / slots);
+  const left = R.left + ((R.right - R.left) - slotW * slots) / 2;
   const r = Math.max(3, Math.min(14, slotW * 0.38, depth > 1 ? levelH * 0.3 : 14));
   const inStack = new Set(cs.stack);
   const running = cs.stack.at(-1);
@@ -100,7 +104,7 @@ export function writeTree(ctx, R, cs, tree, { node, value = () => null, doneColo
   for (const [id, f] of cs.flags) { if (f.memo) memoIds.add(id); if (f.base) baseIds.add(id); }
   for (const [id, x] of slot) {
     const c = ctx.callOf(id);
-    const cx = R.left + (x + 0.5) * slotW;
+    const cx = left + (x + 0.5) * slotW;
     const cy = depth > 1 ? R.top + (c.depth - 1) * levelH : (R.top + R.bottom) / 2;
     pos.set(id, [cx, cy]);
     const done = cs.done.has(id);
@@ -109,7 +113,7 @@ export function writeTree(ctx, R, cs, tree, { node, value = () => null, doneColo
     if (baseIds.has(id)) writeCircleMark(scene.circles, at.nc++, cx, cy, cx, cy, rr + 2.5, COLOR.label); // vòng đậm: trường hợp dừng
     circleOf.set(id, at.nc);
     writeCircleMark(scene.circles, at.nc++, cx, cy, cx, cy, rr, color);
-    if (r >= 8) texts.push({ x: cx, y: cy, text: node(id), font: 'mono', weight: 700, size: Math.min(12, rr), color: id === running || done ? COLOR.onAccent : inStack.has(id) ? COLOR.shadow : COLOR.label });
+    if (r >= 8) texts.push({ x: cx, y: cy, text: node(id), font: 'mono', weight: 700, size: Math.min(12, rr), baseline: 'middle', color: id === running || done ? COLOR.onAccent : inStack.has(id) ? COLOR.shadow : COLOR.label });
     const v = done ? value(id) : null;
     if (v !== null && r >= 8 && slotW >= 26) texts.push({ x: cx, y: cy + rr + 3, text: v, font: 'mono', size: 10, baseline: 'top', color: COLOR.axis });
   }

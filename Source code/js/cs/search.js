@@ -17,6 +17,8 @@ import { Graphics } from '../pixi.js';
 import { COLOR, reducedMotion } from '../core/theme.js';
 import { barLayout } from '../core/hit-test.js';
 import { makeDraggable } from '../core/drag.js';
+import { createDoubleTap } from '../core/interaction.js';
+import { closeValueInput, firstDescent, openValueInput, parseIntIn, parseList, sortedSlot } from '../core/value-input.js';
 import { createPlayback } from '../core/playback.js';
 import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
 import { mixColor, writeBlock } from '../render/block.js';
@@ -27,6 +29,8 @@ import { CODE, SEARCHES, STEP_SEARCHES, worstCompares } from '../dsa/cpu/search.
 const SIZES = [8, 16, 32, 64, 128, 256, 1024, 4096, 16384, 65536];
 const LABEL_MAX = 64; // ≤ 64 ô: khối, số, chỉ số
 const DRAG_MAX = 128; // ô hẹp hơn thì khó kéo tam giác
+const VALUE_MAX = 999; // số người học gõ vào ô (máy sinh tới max(99, 3n))
+const X_MAX = 1000;
 const VALUE_MIN_W = 14;
 const SPACE_TOP = 96; // chú thích + bong bóng + số trên đầu ô cao nhất
 const SPACE_BOTTOM = 112; // chỉ số + nhãn viên + ngoặc + tam giác
@@ -70,7 +74,7 @@ function missingValue(a) {
   return sorted[i] + 1 + Math.floor(Math.random() * (sorted[i + 1] - sorted[i] - 1));
 }
 
-export function mount({ root, controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
+export function mount({ root, app, controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
   const renderer = createHybridRenderer({ gpuPart: createNetVPart(createNetVLayer()), cpuPart: createCpuPart(create2DLayer().ctx) });
   let scene = createScene({ rects: 64, circles: 16 });
   let size = { width, height };
@@ -78,7 +82,8 @@ export function mount({ root, controls, panel, width, height, createNetVLayer, c
   let preset = 'random';
   let values = makeValues(preset, 32);
   let x = values[0];
-  let autoSorted = false; // nhị phân trên mẫu "chưa sắp": bài đã sắp lại mảng
+  let autoSorted = false; // nhị phân trên mảng chưa sắp: bài đã sắp lại mảng
+  let typed = null; // dãy người học tự nhập / sửa (giữ đúng thứ tự gõ, cho tìm tuần tự)
 
   // ---- Các bước (ghi lại hết) và trạng thái ở bước k ----
   let steps = [];
@@ -262,6 +267,64 @@ export function mount({ root, controls, panel, width, height, createNetVLayer, c
     },
   });
 
+  // ---- Bấm đúp: ô → sửa giá trị; tam giác → gõ x. Sửa giữa chừng thì về bước 0. ----
+  const isDouble = createDoubleTap();
+  root.eventMode = 'static';
+  root.hitArea = app.screen;
+  function editCell(i, box) {
+    const maxV = values.reduce((m, v) => (v > m ? v : m), 1);
+    const H = Math.max(4, (values[i] / maxV) * box.plotH);
+    openValueInput({
+      canvas: app.canvas,
+      x: box.left + (i + 0.5) * box.barW,
+      y: box.top + box.plotH - H - 26,
+      value: values[i],
+      hint: algo === 'binary' ? `a[${i}]: từ ${i > 0 ? values[i - 1] : 1} đến ${i + 1 < n() ? values[i + 1] : VALUE_MAX} (mảng tăng dần)` : `a[${i}]: số nguyên 1–${VALUE_MAX}`,
+      onCommit: (text) => {
+        const r = parseIntIn(text, 1, VALUE_MAX);
+        if (r.error) return r.error;
+        if (algo === 'binary') {
+          const [lo, hi] = sortedSlot(values, i);
+          if (r.value < lo || r.value > hi) {
+            return `Tìm nhị phân cần mảng tăng dần: a[${i}] phải từ ${Math.max(1, lo)} đến ${Math.min(VALUE_MAX, hi)}`;
+          }
+        }
+        typed = values.slice();
+        typed[i] = r.value;
+        if (preset === 'unsorted') preset = 'random'; // dữ liệu giờ là của người học
+        useValues(typed);
+        prepare();
+        return null;
+      },
+    });
+  }
+  function editTarget() {
+    openValueInput({
+      canvas: app.canvas,
+      x: handle.position.x,
+      y: handle.position.y + 40,
+      value: x,
+      hint: `x: số nguyên 0–${X_MAX}`,
+      onCommit: (text) => {
+        const r = parseIntIn(text, 0, X_MAX);
+        if (r.error) return r.error;
+        setTarget(r.value);
+        return null;
+      },
+    });
+  }
+  root.on('pointerdown', (event) => {
+    const { x: px, y: py } = event.global;
+    if (!isDouble(px, py, performance.now())) return;
+    const box = layout();
+    const onHandle = handle.visible && Math.abs(px - handle.position.x) <= 16 && py >= handle.position.y - 6 && py <= handle.position.y + 24;
+    if (onHandle) { editTarget(); return; }
+    if (n() > LABEL_MAX) return;
+    const i = Math.floor((px - box.left) / box.barW);
+    if (i < 0 || i >= n() || py < box.top - 40 || py > box.top + box.plotH + 40) return;
+    editCell(i, box);
+  });
+
   // ---- Đi bước ----
   function draw() {
     buildScene();
@@ -295,19 +358,23 @@ export function mount({ root, controls, panel, width, height, createNetVLayer, c
 
   // Dữ liệu cho thuật toán đang chọn: nhị phân cần mảng đã sắp → mẫu "chưa sắp" được sắp lại.
   function setData(nextPreset = preset, count = n()) {
-    preset = nextPreset;
-    values = makeValues(preset, count);
-    autoSorted = false;
-    fixOrder();
+    preset = nextPreset === 'custom' ? 'random' : nextPreset;
+    typed = null;
+    useValues(makeValues(preset, count));
     x = values[Math.floor(Math.random() * count)];
-    playback?.pause();
     prepare();
   }
-  function fixOrder() {
-    if (algo === 'binary' && preset === 'unsorted') {
+  // Mảng mới ở bước 0 (giữ x). Nhị phân mà mảng chưa tăng dần → sắp lại + ghi chú.
+  function useValues(next) {
+    closeValueInput();
+    values = next.slice();
+    autoSorted = false;
+    if (algo === 'binary' && firstDescent(values) >= 0) {
       values.sort((p, q) => p - q);
       autoSorted = true;
     }
+    syncSize();
+    playback?.pause();
   }
 
   // ---- Bảng bên phải ----
@@ -362,6 +429,7 @@ export function mount({ root, controls, panel, width, height, createNetVLayer, c
   controls.select('Cách tìm', SEARCHES.map((s) => ({ value: s.id, label: `${s.name} – ${s.worst}` })), algo, (value) => {
     algo = value;
     if (preset === 'unsorted') { setData(preset); return; } // tuần tự: mảng chưa sắp thật
+    if (typed) useValues(typed); // dãy tự nhập: tuần tự dùng đúng thứ tự gõ, nhị phân sắp lại
     playback.pause();
     prepare();
   });
@@ -369,13 +437,50 @@ export function mount({ root, controls, panel, width, height, createNetVLayer, c
   const shareNote = controls.readout('');
   const timeNote = controls.readout('Thời gian vẽ: ');
   controls.heading('Dữ liệu');
-  controls.select('Số phần tử', SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), String(n()), (value) => setData(preset, Number(value)));
+  const sizeSel = controls.select('Số phần tử', [...SIZES.map((v) => ({ value: String(v), label: v.toLocaleString('vi-VN') })), { value: 'custom', label: 'Tự nhập…' }], String(n()), (value) => {
+    sizeEl.hidden = value !== 'custom';
+    if (value !== 'custom') setData(preset, Number(value));
+  });
+  const sizeEl = controls.textInput('Số phần tử n (2–65.536)', 'ví dụ 20', (text) => {
+    const r = parseIntIn(text, 2, 65536);
+    if (r.error) return r.error;
+    setData(preset, r.value);
+    return null;
+  });
   controls.select('Mẫu dữ liệu', PRESETS, preset, (value) => setData(value));
   controls.button('Tạo lại', () => setData(preset));
+  controls.textInput(`Nhập dãy (số nguyên 1–${VALUE_MAX})`, 'ví dụ 3, 8, 12, 20', (text) => {
+    const r = parseList(text, { min: 1, max: VALUE_MAX });
+    if (r.error) return r.error;
+    if (r.values.length > 65536) return 'Tối đa 65.536 số';
+    if (algo === 'binary') {
+      const bad = firstDescent(r.values);
+      if (bad >= 0) return `Tìm nhị phân cần dãy tăng dần: số thứ ${bad + 1} (${r.values[bad]}) nhỏ hơn số trước nó (${r.values[bad - 1]}). Sắp lại dãy, hoặc chọn Tìm tuần tự.`;
+    }
+    typed = r.values;
+    useValues(typed);
+    if (!values.includes(x)) x = values[0];
+    prepare();
+    return null;
+  });
+  // Ô chọn n khớp với n thật (n tự nhập / dãy tự nhập → "Tự nhập…").
+  function syncSize() {
+    if (!sizeSel) return;
+    const custom = !SIZES.includes(n());
+    sizeSel.querySelector('select').value = custom ? 'custom' : String(n());
+    sizeEl.hidden = !custom;
+    if (custom) sizeEl.querySelector('input').value = String(n());
+  }
   controls.heading('Số cần tìm x');
   controls.button('Số có trong mảng', () => setTarget(values[Math.floor(Math.random() * n())]));
   controls.button('Số không có', () => setTarget(missingValue(values)));
-  controls.note(`≤ ${DRAG_MAX} ô: kéo tam giác dưới mảng để chọn x.`);
+  controls.textInput(`Gõ x (0–${X_MAX})`, 'ví dụ 42', (text) => {
+    const r = parseIntIn(text, 0, X_MAX);
+    if (r.error) return r.error;
+    setTarget(r.value);
+    return null;
+  });
+  controls.note(`≤ ${DRAG_MAX} ô: kéo tam giác dưới mảng để chọn x. Bấm đúp tam giác để gõ x, bấm đúp một ô (≤ ${LABEL_MAX} ô) để sửa giá trị.`);
   controls.heading('Màu');
   controls.note('Hổ phách: ô đang so sánh · Xanh mòng két: tìm thấy · Mờ, hạ xuống: ô đã bị loại.');
 

@@ -26,7 +26,7 @@ const SAMPLE = {
 };
 const KEY = { bfs: (d) => `cách ${d}`, dfs: (d) => `sâu ${d}`, dijkstra: (d) => `d = ${d}`, prim: (d) => `khóa ${d}` };
 
-export function createNetView() {
+export function createNetView({ ask } = {}) {
   let nodes = []; // { name, x, y } với x, y trong 0..1
   let edges = []; // { a, b, w } – a, b là chỉ số trong nodes
   let sourceName = 'A';
@@ -145,7 +145,7 @@ export function createNetView() {
         (selT = c.select('Đỉnh đích (Đ)', [], targetName, (value) => { targetName = value; changed(); onData(); })),
         c.button('Đồ thị mẫu', () => { load(SAMPLE); onData(); }),
         c.button('Ngẫu nhiên', () => { random(); onData(); }),
-        c.note(`Bấm đúp chỗ trống: thêm đỉnh (tối đa ${MAX_NODES}). Bấm số trên cạnh: tăng trọng số (9 → 1). Prim không cần đích.`),
+        c.note(`Bấm đúp chỗ trống: thêm đỉnh (tối đa ${MAX_NODES}). Bấm số trên cạnh: tăng trọng số (9 → 1); bấm đúp để gõ số. Prim không cần đích.`),
       ];
       fillSelects();
       return els;
@@ -162,6 +162,14 @@ export function createNetView() {
           if (v >= 0 && nodes.length > MIN_NODES) { removeNode(v); changed(); return 'commit'; }
           if (e >= 0) { edges.splice(e, 1); changed(); return 'commit'; }
           return null;
+        }
+        if (e >= 0 && dbl && ask) {
+          // Bấm đúp: lần bấm thứ nhất đã +1 → trả lại giá trị cũ rồi mở ô gõ 1–9.
+          const edge = edges[e];
+          edge.w = edge.w === 1 ? 9 : edge.w - 1;
+          changed();
+          ask(x, y - 28, { value: edge.w, min: 1, max: 9, hint: `Trọng số ${nodes[edge.a].name}–${nodes[edge.b].name}: 1–9 · Enter lưu, Esc bỏ`, apply: (w) => { edge.w = w; changed(); } });
+          return 'commit';
         }
         if (e >= 0) { edges[e].w = edges[e].w % 9 + 1; changed(); return 'commit'; }
         if (v >= 0) { drag = { what: tool, v, x, y, moved: false }; return null; }

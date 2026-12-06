@@ -28,6 +28,8 @@ import { MARK_FLOATS, createHybridRenderer, createScene } from '../render/hybrid
 import { createCpuPart } from '../render/cpu-part.js';
 import { createNetVPart } from '../render/netv-part.js';
 import { callState } from '../dsa/cpu/recursion.js';
+import { createDoubleTap } from '../core/interaction.js';
+import { closeValueInput, openValueInput, parseIntIn } from '../core/value-input.js';
 import { frameCapacity, frameLayout, treeSlots, writeStack, writeTree } from './recursion/frame.js';
 import { factView } from './recursion/fact-view.js';
 import { fibView } from './recursion/fib-view.js';
@@ -39,13 +41,14 @@ const BASE_RATE = 2; // bước mỗi giây ở 1×
 const MOVE_SECONDS = 0.45;
 const easeOut = (x) => 1 - (1 - x) ** 3;
 
-export function mount({ controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
+export function mount({ root, app, controls, panel, width, height, createNetVLayer, create2DLayer, setCaption }) {
   const renderer = createHybridRenderer({ gpuPart: createNetVPart(createNetVLayer()), cpuPart: createCpuPart(create2DLayer().ctx) });
   let scene = createScene({ rects: 64, circles: 64, links: 64 });
   let size = { width, height };
   let view = VIEWS[0];
   const sizes = Object.fromEntries(VIEWS.map((v) => [v.id, v.size.value]));
   const toggles = Object.fromEntries(VIEWS.map((v) => [v.id, v.toggle?.value ?? false]));
+  let first = -1; // N quân hậu: cột hậu hàng 0 người học đặt sẵn (−1: không)
   let steps = [];
   let allCalls = new Map(); // id → bước call (cả lần chạy)
   let tree = null;
@@ -63,7 +66,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
   const sizeNow = () => sizes[view.id];
   const toggleNow = () => Boolean(view.toggle && toggles[view.id] && view.toggle.enabled(sizeNow()));
   function info(cs = callState(steps, k)) {
-    return { steps, k, size: sizeNow(), toggle: toggleNow(), cs, callOf, last: k > 0 ? steps[k - 1] : null, anim: moveAt >= 0 };
+    return { steps, k, size: sizeNow(), toggle: toggleNow(), first: view.cellAt ? first : -1, cs, callOf, last: k > 0 ? steps[k - 1] : null, anim: moveAt >= 0 };
   }
 
   // ---- Dựng cảnh ----
@@ -105,7 +108,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
   }
 
   function prepare() {
-    steps = view.steps(sizeNow(), toggleNow());
+    steps = view.steps(sizeNow(), toggleNow(), view.cellAt ? first : -1);
     allCalls = new Map(steps.filter((s) => s.t === 'call').map((s) => [s.id, s]));
     maxDepthAll = Math.max(1, ...[...allCalls.values()].map((c) => c.depth));
     tree = treeSlots(steps, view.treeDepth(sizeNow(), toggleNow()));
@@ -155,7 +158,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
     const head = { step: k + 1, total: steps.length + 1, ...nav };
     let ex;
     if (!s) {
-      ex = { tag: 'Bắt đầu', ...view.start(inf.size, inf.toggle), list: ['Trái: hình của bài toán.', 'Phải: ngăn xếp lời gọi – thẻ trên cùng là lời gọi đang chạy, thẻ ghi phép tính đang chờ.', 'Dưới: cây đệ quy – mỗi nút là một lời gọi; san hô: đang chạy, cam: đang chờ, xanh: đã trả về.'] };
+      ex = { tag: 'Bắt đầu', ...view.start(inf.size, inf.toggle, inf.first), list: ['Trái: hình của bài toán.', 'Phải: ngăn xếp lời gọi – thẻ trên cùng là lời gọi đang chạy, thẻ ghi phép tính đang chờ.', 'Dưới: cây đệ quy – mỗi nút là một lời gọi; san hô: đang chạy, cam: đang chờ, xanh: đã trả về.'] };
     } else if (finished()) {
       ex = { tag: 'Xong', tone: 'found', ...view.summary(inf) };
     } else {
@@ -176,12 +179,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
   const sizeEls = new Map();
   const toggleEls = new Map();
   for (const v of VIEWS) {
-    sizeEls.set(v.id, controls.select(v.size.label, v.size.options.map((o) => ({ value: String(o.value), label: o.label })), String(v.size.value), (value) => {
-      sizes[v.id] = Number(value);
-      syncToggle(v);
-      playback.pause();
-      prepare();
-    }));
+    sizeEls.set(v.id, controls.select(v.size.label, v.size.options.map((o) => ({ value: String(o.value), label: o.label })), String(v.size.value), (value) => setSize(v, Number(value))));
     if (v.toggle) {
       toggleEls.set(v.id, controls.checkbox(v.toggle.label, v.toggle.value, (on) => {
         toggles[v.id] = on;
@@ -189,6 +187,15 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
         prepare();
       }));
     }
+  }
+  function setSize(v, value) {
+    closeValueInput();
+    sizes[v.id] = value;
+    sizeEls.get(v.id).querySelector('select').value = String(value);
+    if (v.cellAt) first = -1; // N đổi → bỏ hậu đặt sẵn
+    syncToggle(v);
+    playback.pause();
+    prepare();
   }
   function syncToggle(v) {
     const el = toggleEls.get(v.id);
@@ -204,6 +211,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
     for (const [id, el] of toggleEls) el.hidden = id !== view.id;
     syncToggle(view);
   }
+  controls.note('Bấm đúp hình bên trái để gõ n / số đĩa / N. N quân hậu: ở bước 0, bấm một ô hàng 0 để đặt sẵn hậu đầu.');
   controls.heading('Đi nhanh');
   controls.button('Chạy hết lời gọi này', () => {
     // Nhảy tới ngay sau lúc lời gọi trên cùng trả về: bỏ qua phần bên trong đã hiểu.
@@ -227,6 +235,41 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
     onStep: () => seek(k + 1, { animate: true }),
     onBack: () => seek(k - 1),
     speed: { min: 0.25, max: 64 },
+  });
+
+  // ---- Chuột ở hình bên trái: bấm đúp → gõ n / số đĩa / N; N quân hậu: bấm ô hàng 0 → đặt sẵn / bỏ hậu đầu ----
+  root.eventMode = 'static';
+  root.hitArea = app.screen;
+  const isDouble = createDoubleTap();
+  root.on('pointerdown', (event) => {
+    const { x, y } = event.global;
+    const R = frameLayout(size).left;
+    if (x < R.left || x > R.right || y < R.top || y > R.bottom) return;
+    const dbl = isDouble(x, y, performance.now());
+    const cell = view.cellAt?.(R, sizeNow(), x, y);
+    if (cell) {
+      if (cell.row !== 0 || k !== 0) return; // chỉ ở bước 0 (đang xem giữa chừng thì bấm bàn cờ không làm mất bước)
+      first = first === cell.col ? -1 : cell.col; // bấm đúp = đặt rồi bỏ → như cũ
+      playback.pause();
+      prepare();
+      return;
+    }
+    if (!dbl) return;
+    const opts = view.size.options.map((o) => o.value);
+    const min = Math.min(...opts);
+    const max = Math.max(...opts);
+    const v = view;
+    openValueInput({
+      canvas: app.canvas, x, y, value: sizeNow(),
+      hint: `${v.size.label}: số nguyên ${min}–${max} · Enter lưu, Esc bỏ`,
+      onCommit: (text) => {
+        const r = parseIntIn(text, min, max);
+        if (r.error) return r.error;
+        if (!opts.includes(r.value)) return `chọn một trong: ${opts.join(', ')}`;
+        if (v === view) setSize(v, r.value);
+        return null;
+      },
+    });
   });
 
   showViewControls();

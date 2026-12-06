@@ -26,6 +26,7 @@ import { CODE, GRAPH_ALGOS, STEP_GRAPHS, graphState } from '../dsa/cpu/graph.js'
 import { DS, dsCapacity, writeDs } from './graph/ds-view.js';
 import { createGridView } from './graph/grid-view.js';
 import { createNetView } from './graph/net-view.js';
+import { openValueInput, parseIntIn } from '../core/value-input.js';
 
 const BASE_RATE = 2; // bước mỗi giây ở 1× (lưới lớn nhân thêm theo số bước)
 const BADGES = {
@@ -50,7 +51,18 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
   const renderer = createHybridRenderer({ gpuPart: createNetVPart(createNetVLayer()), cpuPart: createCpuPart(create2DLayer().ctx) });
   let scene = createScene({ rects: 64, circles: 64, links: 64 });
   let size = { width, height };
-  const views = { grid: createGridView(), net: createNetView() };
+  // View hỏi một số nguyên (vd. trọng số cạnh): ô nhập nổi tại (x, y); lưu → apply(v) rồi chạy lại từ bước 0.
+  const ask = (x, y, { value, min, max, hint, apply }) => openValueInput({
+    canvas: app.canvas, x, y, value, hint,
+    onCommit: (text) => {
+      const r = parseIntIn(text, min, max);
+      if (r.error) return r.error;
+      apply(r.value);
+      onData();
+      return null;
+    },
+  });
+  const views = { grid: createGridView(), net: createNetView({ ask }) };
   let mode = 'grid';
   let algo = 'bfs';
   let steps = [];
@@ -125,8 +137,16 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
       const a = view().anchor(s.v, F.left);
       const half = text.length * 3.6 + 12;
       const x = Math.min(Math.max(a.x, F.left.left + half), F.left.right - half);
-      const above = a.y - a.r - 22 > F.left.top - 30;
-      ctx.texts.push({ x, y: above ? a.y - a.r - 20 : a.y + a.r + 20, text, font: 'mono', size: 12, color: COLOR.label, box: { fill: COLOR.surface, stroke: s.t === 'keep' || s.t === 'skip' ? COLOR.muted : s.t === 'found' ? COLOR.green : COLOR.accent, lineWidth: 2, padX: 8, padY: 4, ...(above ? { tail: true, tailX: a.x } : {}) } });
+      // Mặc định đặt trên đỉnh; nếu bong bóng sẽ che S hoặc Đ thì đặt xuống dưới (nếu dưới không che).
+      const covers = (by) => [view().source(), goal()].some((v) => {
+        if (v < 0 || v === s.v) return false;
+        const p = view().anchor(v, F.left);
+        return Math.abs(p.x - x) < half + p.r && Math.abs(p.y - by) < 12 + p.r;
+      });
+      const upY = a.y - a.r - 20;
+      const downY = a.y + a.r + 20;
+      const above = upY - 2 > F.left.top - 30 && !(covers(upY) && !covers(downY));
+      ctx.texts.push({ x, y: above ? upY : downY, text, font: 'mono', size: 12, color: COLOR.label, box: { fill: COLOR.surface, stroke: s.t === 'keep' || s.t === 'skip' ? COLOR.muted : s.t === 'found' ? COLOR.green : COLOR.accent, lineWidth: 2, padX: 8, padY: 4, ...(above ? { tail: true, tailX: a.x } : {}) } });
     }
     scene.texts = ctx.texts;
     renderer.setScene(scene, { rects: ctx.at.nr, circles: ctx.at.nc, links: ctx.nl });

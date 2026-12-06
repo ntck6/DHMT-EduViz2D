@@ -5,10 +5,11 @@
 // Ô mờ san hô: ô đang bị một quân hậu đã đặt khống chế – người học thấy trước vì sao ô đó không dùng được.
 // Giao diện chung của một view: xem đầu js/cs/recursion.js.
 import { COLOR } from '../../core/theme.js';
-import { writeCircleMark, writeLinkMark, writeRectMark } from '../../render/hybrid.js';
+import { writeCircleMark, writeRectMark } from '../../render/hybrid.js';
 import { mixColor } from '../../render/block.js';
 import { CODE, queensState, queensSteps } from '../../dsa/cpu/recursion.js';
 
+const DOTS_MAX = 120; // chấm của đường nối ô bị ăn → quân hậu ăn nó
 const ALL_MAX = 6; // "Tìm mọi lời giải" chỉ khi N ≤ 6 (N = 8 có 92 lời giải, cây quá lớn)
 const calls = (N, all) => [...queensSteps(N, { all })].filter((s) => s.t === 'call').length;
 
@@ -31,6 +32,12 @@ function scan(inf) {
   cache.set(inf.cs, r);
   return r;
 }
+// Hình học bàn cờ trong vùng trái R (dùng chung cho vẽ và bấm chuột).
+function board(R, N) {
+  const listW = Math.min(230, (R.right - R.left) * 0.3);
+  const cell = Math.floor(Math.min((R.bottom - R.top - 56) / N, (R.right - R.left - listW - 80) / N, 90));
+  return { cell, bx: R.left + 56, by: R.top + 36 };
+}
 const why = (row, col, [r, c]) => (c === col ? 'cùng cột' : 'cùng đường chéo') + ` với hậu ở (${r}, ${c})`;
 
 export const queensView = {
@@ -42,19 +49,23 @@ export const queensView = {
   code: (all) => (all ? CODE.queensAll : CODE.queens),
   codeTitle: (all) => (all ? 'Mã giả · N quân hậu (quay lui, mọi lời giải)' : 'Mã giả · N quân hậu (quay lui)'),
   badges: (all) => [['Kiểu', 'Quay lui'], ['Thời gian', 'O(N!) xấu nhất'], ['Bộ nhớ', 'O(N) ngăn xếp'], ...(all ? [['Chế độ', 'mọi lời giải']] : [])],
-  steps: (N, all) => [...queensSteps(N, { all })],
+  steps: (N, all, first = -1) => [...queensSteps(N, { all, first })],
+  /** Ô (row, col) dưới điểm (x, y) của vùng trái R, hoặc null. */
+  cellAt(R, N, x, y) {
+    const { cell, bx, by } = board(R, N);
+    const row = Math.floor((y - by) / cell);
+    const col = Math.floor((x - bx) / cell);
+    return row >= 0 && row < N && col >= 0 && col < N ? { row, col } : null;
+  },
   treeDepth: (N) => N + 1,
-  capacity: (N) => ({ rects: N * N + 12, circles: N + 4, links: 2 }),
+  capacity: (N) => ({ rects: N * N + 12, circles: N + 4 + DOTS_MAX }),
 
   left(ctx, R, inf) {
     const { scene, at, texts } = ctx;
     const { size: N, cs, steps, k, last, anim } = inf;
     const st = queensState(steps, k, N);
     const sc = scan(inf);
-    const listW = Math.min(230, (R.right - R.left) * 0.3);
-    const cell = Math.floor(Math.min((R.bottom - R.top - 56) / N, (R.right - R.left - listW - 80) / N, 90));
-    const bx = R.left + 56;
-    const by = R.top + 36;
+    const { cell, bx, by } = board(R, N);
     const cx = (c) => bx + (c + 0.5) * cell;
     const cy = (r) => by + (r + 0.5) * cell;
     const top = cs.stack.length ? ctx.callOf(cs.stack.at(-1)).args.row : -1; // hàng đang được xếp
@@ -75,16 +86,20 @@ export const queensView = {
     writeRectMark(scene.rects, at.nr++, bx + B, by, bx + B, by, 3, B, COLOR.axis);
     texts.push({ x: R.left, y: R.top - 2, text: `Bàn ${N}×${N}: không có 2 hậu cùng hàng, cùng cột, cùng đường chéo`, font: 'label', weight: 600, size: 14, baseline: 'top', align: 'left', color: COLOR.label });
     for (let r = 0; r < N; r++) {
-      texts.push({ x: bx - 10, y: cy(r), text: String(r), font: 'mono', weight: r === top ? 700 : 400, size: 13, align: 'right', color: r === top ? COLOR.accent : COLOR.axis });
+      texts.push({ x: bx - 10, y: cy(r), text: String(r), font: 'mono', weight: r === top ? 700 : 400, size: 13, baseline: 'middle', align: 'right', color: r === top ? COLOR.accent : COLOR.axis });
       for (let c = 0; c < N; c++) {
-        const base = (r + c) % 2 ? COLOR.cellSide : mixColor(COLOR.cellSide, COLOR.surface, 0.6);
-        const face = st.cols[r] < 0 && hit(r, c) ? mixColor(base, COLOR.accent, 0.25) : base;
+        // Ô cờ hai màu nhạt; ô bị khống chế tô ĐỀU một màu san hô nhạt + dấu ×, không trộn với màu ô cờ.
+        const attacked = st.cols[r] < 0 && hit(r, c);
+        const base = (r + c) % 2 ? mixColor(COLOR.cellSide, COLOR.surface, 0.3) : mixColor(COLOR.cellSide, COLOR.surface, 0.8);
+        const face = attacked ? mixColor(COLOR.surface, COLOR.accent, 0.2) : base;
         writeRectMark(scene.rects, at.nr++, bx + c * cell, by + r * cell, bx + c * cell, by + r * cell, cell, cell, face);
+        if (attacked && cell >= 26) texts.push({ x: cx(c), y: cy(r), text: '×', font: 'label', size: Math.round(cell * 0.32), baseline: 'middle', color: COLOR.accent, alpha: 0.55 });
       }
     }
     for (let c = 0; c < N; c++) texts.push({ x: cx(c), y: by - 8, text: String(c), font: 'mono', size: 13, baseline: 'bottom', color: COLOR.axis });
     texts.push({ x: bx - 6, y: by - 8, text: 'hàng\\cột', font: 'label', size: 10, baseline: 'bottom', align: 'right', color: COLOR.muted });
-    if (top >= 0 && top < N) texts.push({ x: bx + N * cell + 10, y: cy(top), text: `← place(${top}) đang xếp hàng này`, font: 'label', weight: 600, size: 12, align: 'left', color: COLOR.accent });
+    // Hàng đang xếp: mũi tên ▶ bên trái số hàng (bên phải bàn để dành cho danh sách lời giải).
+    if (top >= 0 && top < N) texts.push({ x: bx - 28, y: cy(top), text: '▶', font: 'label', size: 11, baseline: 'middle', align: 'right', color: COLOR.accent });
 
     // Khung cam quanh ô đang thử.
     if (st.trying) {
@@ -98,25 +113,38 @@ export const queensView = {
       writeRectMark(scene.rects, at.nr++, x + cell - t, y, x + cell - t, y, t, cell, color);
     }
 
-    // Quân hậu (hậu vừa đặt rơi từ trên xuống).
-    const qr = cell * 0.36;
-    const circleOf = new Map();
+    // Quân hậu: đế tròn nhạt (NetV.js) + ký hiệu ♛ to, màu mực đậm (Canvas 2D); xong thì chuyển xanh.
+    // Hậu vừa đặt rơi từ trên xuống.
+    const qr = cell * 0.42;
+    const queen = (c, r, drop, { ghost = false } = {}) => {
+      const ink = solved ? COLOR.green : COLOR.accentInk;
+      writeCircleMark(scene.circles, at.nc++, cx(c), cy(r) - drop, cx(c), cy(r), qr, mixColor(COLOR.surface, ink, ghost ? 0.08 : 0.16));
+      texts.push({ x: cx(c), y: cy(r) - drop + cell * 0.03, y1: cy(r) + cell * 0.03, text: '♛', font: 'label', size: Math.round(cell * 0.62), baseline: 'middle', color: ink, alpha: ghost ? 0.45 : 1 });
+    };
     for (let r = 0; r < N; r++) {
       const c = st.cols[r];
       if (c < 0) continue;
       const drop = anim && last?.t === 'place' && last.row === r ? cell : 0;
-      circleOf.set(r, at.nc);
-      writeCircleMark(scene.circles, at.nc++, cx(c), cy(r) - drop, cx(c), cy(r), qr, solved ? COLOR.green : COLOR.accentInk);
-      texts.push({ x: cx(c), y: cy(r) - drop, y1: cy(r), text: '♛', font: 'label', size: Math.min(22, qr * 1.05), color: COLOR.onAccent });
+      queen(c, r, drop);
     }
+
+    // Hậu đầu người học đặt sẵn (bước 0, chưa chạy): quân mờ ở hàng 0.
+    if (k === 0 && inf.first >= 0) queen(inf.first, 0, 0, { ghost: true });
+    if (k === 0) texts.push({ x: bx, y: by + N * cell + 14, text: inf.first >= 0 ? `Hậu hàng 0 đặt sẵn ở cột ${inf.first} · bấm lại để bỏ` : 'Bấm một ô hàng 0 để đặt sẵn hậu đầu', font: 'label', size: 12, baseline: 'top', align: 'left', color: COLOR.muted });
 
     // Ô bị ăn: đường nối tới quân hậu ăn nó + bong bóng giải thích.
     if (st.conflict) {
       const { row, col, by: [r, c] } = st.conflict;
-      const a = circleOf.get(r);
-      const b = at.nc;
-      writeCircleMark(scene.circles, at.nc++, cx(col), cy(row), cx(col), cy(row), Math.max(4, cell * 0.12), COLOR.accent);
-      if (a !== undefined) writeLinkMark(scene.links, ctx.nl++, a, b, 3, COLOR.accent);
+      // Đường nối = chuỗi chấm tròn: NetV.js vẽ cạnh (link) dưới các ô bàn cờ nên cạnh bị che,
+      // còn hình tròn nằm trên ô. Chấm đi từ mép đế quân hậu tới ô đang thử.
+      const x0 = cx(c), y0 = cy(r), x1 = cx(col), y1 = cy(row);
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const dots = Math.min(DOTS_MAX, Math.floor((len - qr) / 9));
+      for (let i = 1; i <= dots; i++) {
+        const t = (qr + i * 9) / len;
+        writeCircleMark(scene.circles, at.nc++, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 2.2, COLOR.accent);
+      }
+      writeCircleMark(scene.circles, at.nc++, x1, y1, x1, y1, Math.max(4, cell * 0.12), COLOR.accent);
       const msg = `✗ bị ăn: ${why(row, col, [r, c])}`;
       const half = msg.length * 3.4 + 10; // ước nửa bề rộng bong bóng, để không tràn mép khung
       texts.push({ x: Math.max(R.left + half, cx(col)), y: cy(row) + cell * 0.5 + 16, text: msg, font: 'label', weight: 600, size: 12, color: COLOR.onAccent, box: { fill: COLOR.accent, padX: 8, padY: 4 } });
@@ -146,9 +174,9 @@ export const queensView = {
   doneColor: (c, { cs }) => (cs.values.get(c.id) ? COLOR.green : mixColor(COLOR.accent, COLOR.muted, 0.5)),
   vars: (c, inf) => ({ row: c.args.row, col: scan(inf).col.get(c.id) ?? '–' }),
 
-  start: (N, all) => ({
+  start: (N, all, first = -1) => ({
     title: `Đặt ${N} quân hậu lên bàn ${N}×${N}`,
-    text: `Hai hậu không được cùng hàng, cùng cột, cùng đường chéo. Mỗi lời gọi place(row) đặt hậu cho một hàng, thử cột 0 → ${N - 1}. Gặp ngõ cụt thì trả về SAI để hàng trên gỡ hậu và thử cột khác – đó là QUAY LUI.${all ? ' Chế độ "mọi lời giải": tìm được lời giải vẫn đi tiếp.' : ''}`,
+    text: `${first >= 0 ? `Hậu hàng 0 đặt sẵn ở cột ${first}: place(0) chỉ thử cột này. ` : ''}Hai hậu không được cùng hàng, cùng cột, cùng đường chéo. Mỗi lời gọi place(row) đặt hậu cho một hàng, thử cột 0 → ${N - 1}. Gặp ngõ cụt thì trả về SAI để hàng trên gỡ hậu và thử cột khác – đó là QUAY LUI.${all ? ' Chế độ "mọi lời giải": tìm được lời giải vẫn đi tiếp.' : ''}`,
   }),
 
   explain(s, inf) {
