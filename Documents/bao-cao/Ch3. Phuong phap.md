@@ -60,7 +60,8 @@ NetV.js gồm 3 phần:
 - Theo ý cập nhật bị động của [3, mục 3.2.2, tr. 3]: chỉ đưa dữ liệu vào thư viện khi cảnh đổi, không làm ở mỗi khung.
   - **Nhóm thêm:** cảnh đổi ít (vài cột đổi màu, đổi chỗ) thì chỉ gọi hàm sửa của đúng các phần tử đó (`node.fill()`, `node.position()`, `node.height()`); đổi hơn 1/4 số phần tử, đổi số phần tử hoặc đổi thứ tự vẽ thì nạp lại toàn bộ bằng `netv.data()`.
 - **Nhóm thêm – thứ tự vẽ:** NetV.js vẽ mọi nút bằng một lệnh, nút thêm sau nằm trên. Mặc định mọi hình tròn được thêm sau mọi hình chữ nhật; mảng `circleAfter` của cảnh cho một hình tròn đứng ngay sau hình chữ nhật chỉ định. Dùng cho khối bo góc bên dưới, và để cột đang trượt / nảy được vẽ sau cùng (nằm trên các cột nó bay qua).
-- **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4). Cách ghép này nằm ở `js/render/block.js` và dùng chung cho cột (Sắp xếp), ô (Tìm kiếm) và đĩa (Đệ quy).
+- **Nhóm thêm – khối bo góc** (bài Sắp xếp, n ≤ 64): NetV.js không có hình chữ nhật bo góc, nên mỗi cột ghép từ 5 nút: mép dưới (màu đậm), thân, dải trên, 2 hình tròn ở góc. Các mảnh chồng nhau 1 điểm ảnh và bán kính góc cộng thêm 1 điểm ảnh để không hở mép (xem giới hạn ở mục 3.3.2). Khi n > 64, mỗi cột là 1 nút như cũ (dùng cho phần đo Ch4). Cách ghép này nằm ở `js/render/block.js` và dùng chung cho cột (Sắp xếp), ô (Tìm kiếm), đĩa và thẻ ngăn xếp lời gọi (Đệ quy), thẻ hàng đợi / ngăn xếp / heap (Đồ thị).
+- **Nhóm thêm – cạnh dừng ở mép nút** (bài Đồ thị): trong ứng dụng của nhóm, cạnh của NetV.js hiện đè lên nút tròn nên che chữ cái của đỉnh. Mỗi cạnh vì thế nối hai hình tròn rất nhỏ, trong suốt, đặt ở mép hai đỉnh, thay vì nối thẳng hai đỉnh (`js/cs/graph/net-view.js`).
 
 **Bảng 3.1 – Phần thư viện làm và phần nhóm tự viết:**
 
@@ -68,10 +69,11 @@ NetV.js gồm 3 phần:
 |---|---|---|
 | Canvas, context WebGL 2, ma trận chiếu, shader, buffer theo thể hiện, `drawArraysInstanced` (bước 1–8 của [6]) | NetV.js [3] | `lib/netv.min.js` |
 | Cập nhật buffer bị động | NetV.js [3] | `lib/netv.min.js` |
-| Đổi bước thuật toán thành cảnh (`MARK_FLOATS`) | Nhóm | `js/cs/sorting.js`, `js/render/hybrid.js` |
+| Đổi bước thuật toán thành cảnh (`MARK_FLOATS`) | Nhóm | `js/cs/sorting.js`, `search.js`, `recursion.js` (+ `recursion/`), `graph.js` (+ `graph/`), `js/render/hybrid.js` |
 | Đưa cảnh vào thư viện: chỉ sửa phần tử đổi, thứ tự vẽ (`circleAfter`) | Nhóm | `js/render/netv-part.js` |
 | Chuyển động: trượt, nảy `arc`, mọc `h0 → h` | Nhóm | `js/render/netv-part.js` |
-| Khối bo góc ghép 5 nút | Nhóm | `js/cs/sorting.js` |
+| Khối bo góc ghép 5 nút | Nhóm | `js/render/block.js` |
+| Cạnh dừng ở mép nút (bài Đồ thị) | Nhóm | `js/cs/graph/net-view.js` |
 | Lớp chữ Canvas 2D (nhánh CPU) | Nhóm | `js/render/cpu-part.js` |
 | Đo thời gian từng phần (Ch4) | Nhóm | `js/render/hybrid.js` (`times()`) |
 | Giao diện: vòng lặp khung hình, chuột, tooltip, chú thích bước | PixiJS (không thuộc phương pháp) | `js/core/stage.js`, `js/main.js` |
@@ -91,7 +93,7 @@ Phần này do thư viện làm; nhóm đọc mã nguồn để trình bày, kh�
 ### 3.3.3. Chia việc CPU – GPU (vẽ lai) (B)
 - Ba lớp chồng nhau: NetV.js (WebGL 2) ở dưới vẽ **mọi hình của dữ liệu**; Canvas 2D ở giữa vẽ **chữ**; PixiJS ở trên cùng lo **giao diện** (nhận chuột, tooltip, chú thích bước). "Vẽ lai" trong báo cáo chỉ gồm hai lớp dưới; PixiJS không thuộc phương pháp.
 - Theo ý chia việc của [3, mục 3.2.5, tr. 4] và [2, mục 3, tr. 3]: GPU vẽ phần tử nhiều và giống nhau, CPU vẽ chữ cho ít phần tử. [3] dùng SVG cho nhãn; nhóm dùng Canvas 2D ([6, ch. 7, tr. 181–184]) để cùng là canvas, xuất PNG / video được.
-- Bài có quá nhiều phần tử thì không vẽ chữ cho từng phần tử (ví dụ Sắp xếp chỉ ghi số khi n ≤ 64).
+- Bài có quá nhiều phần tử thì không vẽ chữ cho từng phần tử (ví dụ Sắp xếp chỉ ghi số khi n ≤ 64; Đồ thị chỉ ghi số trong ô khi ô rộng từ 22 điểm ảnh, lưới 80 × 128 không có chữ trong ô).
 
 ## 3.4. Giải thuật (B)
 

@@ -35,14 +35,14 @@ Bài toán có hai mặt: (1) **bài toán vẽ**: từ dữ liệu và thuật 
 **Input:**
 - Dữ liệu của bài học: mảng n số (sắp xếp, tìm kiếm) và số cần tìm x, n, số đĩa hoặc cỡ bàn cờ N (đệ quy), lưới hoặc đồ thị (đồ thị);
 - thuật toán người học chọn (1 trong 19);
-- số phần tử n (đến 65.536 cột trong bài Sắp xếp và bài Tìm kiếm; bài Đệ quy: n = 1–10 với giai thừa và Fibonacci, 1–8 đĩa, bàn cờ N = 4–8).
+- số phần tử n (đến 65.536 cột trong bài Sắp xếp và bài Tìm kiếm; bài Đệ quy: n = 1–10 với giai thừa và Fibonacci, 1–8 đĩa, bàn cờ N = 4–8; bài Đồ thị: lưới 10 × 16 đến 80 × 128 = 10.240 ô, đồ thị nhỏ 2–16 đỉnh).
 
 **Output:**
 - Hoạt cảnh từng bước của thuật toán trên canvas: mark (cột, ô, nút, cạnh) và chữ (giá trị, chỉ số, con trỏ);
 - số đo: thời gian khởi tạo + khung đầu, thời gian nạp một bước, thời gian mỗi khung sau (ms), fps.
 
 **Output xác thực (groundtruth):**
-- Kết quả thuật toán kiểm bằng test tự động (mảng đã sắp, vị trí tìm được, khoảng cách ngắn nhất).
+- Kết quả thuật toán kiểm bằng test tự động (mảng đã sắp, vị trí tìm được, kết quả đệ quy, khoảng cách ngắn nhất so với Floyd–Warshall, tổng trọng số cây khung so với Kruskal).
 - Hình vẽ: số điểm ảnh có màu trên canvas phải khớp tổng diện tích các hình trong cảnh (không thiếu hình), sai khác chỉ ở mép hình. *(chưa kiểm: phép đếm này chưa có trong code, làm ở buổi đo Ch4; nếu không làm thì bỏ dòng này và độ đo "độ đúng" bên dưới)*
 
 **Bảng 1.1 – Framework chung: 8 bước dựng ứng dụng WebGL trên canvas HTML5 [6, ch. 2, tr. 38–39], áp dụng cho 2D, cộng vòng lặp chuyển động [6, ch. 5, tr. 117–120].** Mỗi bước nêu việc phải làm và ẩn số cần tìm, **chưa chọn cách làm cụ thể** (MANUAL_FAULT mục 1, 2):
@@ -79,12 +79,12 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 | | API đồ họa | **WebGL 2** (OpenGL ES 3.0 trên trình duyệt, shader GLSL ES 3.00), dùng cho hình; **Canvas 2D**, dùng cho chữ |
 | | Thư viện | **NetV.js** [3] (bọc WebGL 2, vẽ instancing); **PixiJS 8.3.4** (chỉ làm giao diện) |
 | | Công cụ | Node.js (chạy test), Python (máy chủ tĩnh `serve.py`), Git |
-| | Dữ liệu thử | Sắp xếp: mảng n số, n từ 8 đến 65.536; 5 mẫu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp, nhiều số trùng. Tìm kiếm: cùng cỡ n; 4 mẫu: ngẫu nhiên đã sắp, cách đều, nhiều số trùng, chưa sắp; x có hoặc không có trong mảng. Đệ quy: giai thừa và Fibonacci n = 1–10 (Fibonacci có / không nhớ), Tháp Hà Nội 1–8 đĩa, N quân hậu N = 4–8 (tìm mọi lời giải khi N ≤ 6) |
+| | Dữ liệu thử | Sắp xếp: mảng n số, n từ 8 đến 65.536; 5 mẫu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp, nhiều số trùng. Tìm kiếm: cùng cỡ n; 4 mẫu: ngẫu nhiên đã sắp, cách đều, nhiều số trùng, chưa sắp; x có hoặc không có trong mảng. Đệ quy: giai thừa và Fibonacci n = 1–10 (Fibonacci có / không nhớ), Tháp Hà Nội 1–8 đĩa, N quân hậu N = 4–8 (tìm mọi lời giải khi N ≤ 6). Đồ thị: lưới 4 cỡ (lưới mẫu có tường và bùn – đi vào ô bùn tốn 5; mê cung; tự vẽ tường, bùn, kéo đầu S và đích Đ); đồ thị mẫu 8 đỉnh, 13 cạnh nặng 1–9, đồ thị ngẫu nhiên 8–10 đỉnh, thêm / xóa đỉnh và cạnh, đổi trọng số |
 | **Output** | Sản phẩm | Website **EduViz2D**: 1 trang `index.html` + các module JS; mở trên trình duyệt có WebGL 2, không cần máy chủ xử lý |
 | | Chức năng | 4 bài: Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị; hoạt cảnh từng bước (mục 1.3.1); Play / Tiếp / Lùi / Làm lại, tốc độ 0,25×–256× (Đệ quy tới 64×); sửa dữ liệu bằng chuột; tooltip; chủ đề sáng / tối |
 | | File xuất | Ảnh **PNG**, video **WebM**; số đo **CSV** (trang đo `benchmark/`, Ch4 mục 4.5.1) |
 | | Số đo | FPS, thời gian vẽ mỗi khung (ms) |
-| | Kiểm chứng | 121 test tự động (`npm test`) |
+| | Kiểm chứng | 145 test tự động (`npm test`) |
 
 **Bảng 1.3 – Hàm WebGL 2 dùng ở từng bước của [6, ch. 2, tr. 38–39].** Các hàm này nằm trong mã nguồn NetV.js (`lib/netv.min.js`). Nhóm gọi chúng gián tiếp qua hàm của thư viện, ghi ở cột cuối:
 
@@ -122,4 +122,4 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 1. **Khảo sát số liệu** của 5 công trình về vẽ trên trình duyệt ([1]–[5]), trình bày theo cùng 8 bước của [6] (Ch2).
 2. **Dùng thư viện [3] NetV.js** (WebGL 2 instancing) làm bộ vẽ duy nhất cho mọi hình; chữ vẽ bằng Canvas 2D trên một lớp riêng, dựa vào cách [3, mục 3.2.5, tr. 4] tách nhãn ra plugin vẽ bằng SVG cho ít phần tử (nhóm gọi cách chia này là **vẽ lai**: GPU vẽ hình, CPU vẽ chữ); nhóm tự viết phần đổi bước thuật toán thành dữ liệu của thư viện, chỉ sửa phần tử đổi, và chuyển động; dùng cho 4 bài DSA với 19 thuật toán: sắp xếp (9), tìm kiếm (tuần tự, nhị phân), đệ quy (giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), đồ thị (BFS, DFS, Dijkstra, Prim) (Ch3, Ch4).
 3. **Làm lại thí nghiệm** fps theo số nút của [3, Hình 6, tr. 5] và đo chi phí nạp từng bước trên ứng dụng của nhóm, trên hai loại máy, theo cách đo của [2, mục 6.1, tr. 8] (Ch4).
-4. **Ứng dụng giáo dục EduViz2D**: hoạt cảnh từng bước, mã giả sáng dòng đang chạy, tua lại, sửa dữ liệu bằng chuột; bài Đệ quy (4 thuật toán) hiện cùng lúc hình riêng của bài (dãy thẻ, bảng nhớ, cọc và đĩa, bàn cờ), ngăn xếp lời gọi và cây đệ quy.
+4. **Ứng dụng giáo dục EduViz2D**: hoạt cảnh từng bước, mã giả sáng dòng đang chạy, tua lại, sửa dữ liệu bằng chuột; bài Đệ quy (4 thuật toán) hiện cùng lúc hình riêng của bài (dãy thẻ, bảng nhớ, cọc và đĩa, bàn cờ), ngăn xếp lời gọi và cây đệ quy; bài Đồ thị (4 thuật toán) hiện lưới hoặc đồ thị có trọng số cùng khung hàng đợi / ngăn xếp / heap, thẻ cũ trong heap gạch ngang.
