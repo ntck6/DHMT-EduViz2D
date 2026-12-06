@@ -134,16 +134,42 @@ test('callState chạy được với bước của Tháp Hà Nội', () => {
   assert.equal(callState(steps, steps.length).called, 7);
 });
 
-test('mỗi dòng mã giả được đi qua (line hoặc via)', () => {
-  const cases = {
-    fact: [[...factSteps(4)]],
-    fib: [[...fibSteps(5)], [...fibSteps(5, { memo: true })]],
-    queens: [[...queensSteps(4)], [...queensSteps(4, { all: true })]],
-  };
-  for (const [id, runs] of Object.entries(cases)) {
+test('mỗi dòng mã giả được đi qua (line hoặc via) – mỗi bản mã giả riêng', () => {
+  const cases = [
+    ['fact', [...factSteps(4)]],
+    ['fib', [...fibSteps(5)]],
+    ['fibMemo', [...fibSteps(5, { memo: true })]],
+    ['queens', [...queensSteps(4)]],
+    ['queensAll', [...queensSteps(4, { all: true })]],
+  ];
+  for (const [id, steps] of cases) {
     const seen = new Set();
-    for (const steps of runs) for (const s of steps) { seen.add(s.line); for (const v of s.via ?? []) seen.add(v); }
+    for (const s of steps) { seen.add(s.line); for (const v of s.via ?? []) seen.add(v); }
     for (let line = 1; line <= CODE[id].length; line++) assert.ok(seen.has(line), `${id}: dòng ${line} "${CODE[id][line - 1]}" chưa được đi qua`);
     for (const line of seen) assert.ok(line >= 1 && line <= CODE[id].length, `${id}: dòng ${line}`);
+  }
+});
+
+test('mỗi bước rơi vào dòng mã giả đúng nội dung', () => {
+  const runs = [
+    ['fib', [...fibSteps(5)]],
+    ['fibMemo', [...fibSteps(5, { memo: true })]],
+    ['queens', [...queensSteps(5)]],
+    ['queensAll', [...queensSteps(5, { all: true })]],
+  ];
+  // Từ khóa phải có trên dòng của từng loại bước.
+  const word = {
+    store: 'nhớ[n] ←', try: 'an toàn', conflict: 'an toàn', place: 'đặt hậu', unplace: 'gỡ hậu', solution: 'lời giải',
+  };
+  for (const [id, steps] of runs) {
+    const code = CODE[id];
+    for (const s of steps) {
+      const text = code[s.line - 1];
+      if (word[s.t]) assert.ok(text.includes(word[s.t]), `${id}: bước ${s.t} ở dòng ${s.line} "${text}"`);
+      if (s.t === 'call' && s.parent >= 0) assert.ok(/fib\(n − [12]\)|place\(row \+ 1\)/.test(text), `${id}: lời gọi con ở dòng ${s.line} "${text}"`);
+      if (s.t === 'return' && s.memo) assert.ok(text.includes('nhớ[n] có'), `${id}: tra bảng ở dòng ${s.line}`);
+      if (s.t === 'return' && !s.base && !s.memo) assert.ok(text.includes('return'), `${id}: trả về ở dòng ${s.line} "${text}"`);
+    }
+    if (id === 'fib') assert.ok(code.every((l) => !l.includes('nhớ')), 'fib không nhớ: mã giả không được nhắc bảng nhớ');
   }
 });

@@ -13,7 +13,7 @@
 // Một VIEW (mặt riêng) là object:
 //   id, name, size: { label, value, options: [{ value, label }] }, sizeText(size),
 //   toggle?: { label, value, note?, enabled(size) }   công tắc (Fibonacci: "Có nhớ"; N quân hậu: "Tìm mọi lời giải")
-//   code(toggle) → dòng mã giả, codeTitle, badges(toggle) → [[nhãn, giá trị]],
+//   code(toggle) → dòng mã giả, codeTitle (chuỗi hoặc hàm của toggle), badges(toggle) → [[nhãn, giá trị]],
 //   steps(size, toggle) → mảng bước, treeDepth(size) → độ sâu cây được vẽ, capacity(size) → { rects, circles, links? },
 //   left(ctx, vùng, info)    vẽ khung trái;  info = { steps, k, size, toggle, cs, callOf, last, anim }
 //   card(call, info) → chữ thẻ ngăn xếp · node(call, info) → chữ trong nút · value?(call, info) → chữ dưới nút
@@ -114,7 +114,7 @@ export function mount({ controls, panel, width, height, createNetVLayer, create2
     moveAt = -1;
     timeline = panel.timeline({ count: steps.length + 1, index: 0, onSeek: (i) => { playback.pause(); seek(i); } });
     panel.badges(view.badges(toggleNow()));
-    panel.code(view.code(toggleNow()), view.codeTitle);
+    panel.code(view.code(toggleNow()), typeof view.codeTitle === 'function' ? view.codeTitle(toggleNow()) : view.codeTitle);
     refreshPanel(true);
     draw();
   }

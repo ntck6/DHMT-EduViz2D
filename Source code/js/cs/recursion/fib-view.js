@@ -24,8 +24,8 @@ export const fibView = {
   size: { label: 'n', value: 5, options: Array.from({ length: 10 }, (_, i) => ({ value: i + 1, label: `n = ${i + 1} (${callsPlain(i + 1)} lời gọi, có nhớ ${2 * (i + 1) - 1})` })) },
   sizeText: (n) => `n = ${n}`,
   toggle: { label: 'Có nhớ (lưu F(k) đã tính vào bảng)', value: false, enabled: () => true },
-  code: () => CODE.fib,
-  codeTitle: 'Mã giả · Fibonacci (dòng 3 chỉ chạy khi bật "Có nhớ")',
+  code: (memo) => (memo ? CODE.fibMemo : CODE.fib),
+  codeTitle: (memo) => (memo ? 'Mã giả · Fibonacci có nhớ' : 'Mã giả · Fibonacci (đệ quy kép)'),
   badges: (memo) => (memo
     ? [['Số lời gọi', '2n − 1'], ['Thời gian', 'O(n)'], ['Bộ nhớ', 'O(n) bảng + ngăn xếp']]
     : [['Số lời gọi', '2·F(n+1) − 1'], ['Thời gian', 'O(1,62ⁿ)'], ['Bộ nhớ', 'O(n) ngăn xếp']]),
