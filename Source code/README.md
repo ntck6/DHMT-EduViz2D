@@ -58,7 +58,7 @@ js/
     hybrid.js             Định dạng cảnh (cột, hình tròn, cạnh, chữ) + vòng đời setScene / draw(t) + đo thời gian
     netv-part.js          Phần GPU: đổi cảnh thành nút / cạnh của thư viện NetV.js, chỉ cập nhật phần tử đổi
     cpu-part.js           Phần CPU: vẽ chữ bằng Canvas 2D
-  cs/                   Giao diện 3 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm hàng loạt), graph.js (Đồ thị, có chế độ lưới)
+  cs/                   Giao diện 4 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm), recursion.js + recursion/ (Đệ quy – giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), graph.js (Đồ thị, có chế độ lưới)
   dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH_DSA.md mục 2
   _template/            Bài mẫu để sao chép
 benchmark/env.js        Ghi tên GPU, trình duyệt, kích thước khung vẽ vào mỗi lần đo

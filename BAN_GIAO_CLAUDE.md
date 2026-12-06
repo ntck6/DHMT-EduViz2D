@@ -23,13 +23,14 @@ Viết ngày 04/12/2026, sửa ngày 05/12/2026 (dùng thư viện NetV.js, bỏ
 - Tên app: **EduViz2D**. Nhóm 3 người: **A** (trưởng nhóm, là người dùng; nhận phần việc nặng nhất), **B**, **C**.
 - **Hạn nộp: T5 10/12/2026.** Quy định nộp: `Documents/yeu-cau/REGULATION.md`. Mẫu báo cáo: `FORMAT_PRESENTATION.md`, `MANUAL_FAULT.md`.
 
-**Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh, gồm 3 bài:
+**Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh, gồm 4 bài (đổi ngày 06/12):
 
 | Bài | Thuật toán | Trạng thái |
 |---|---|---|
 | Sắp xếp | 9 thuật toán | ✅ xong, dùng bộ vẽ lai |
-| Tìm kiếm hàng loạt | 6: băm, nội suy, nhị phân, mũ, nhảy bước, tuần tự | ⏳ mới có file khung (`js/cs/search.js` gọi `showPlaceholder`) |
-| Đồ thị | 4: BFS, A*, Bellman–Ford, Floyd–Warshall | ⏳ mới có file khung (`js/cs/graph.js`) |
+| Tìm kiếm | 2: tuần tự, nhị phân (`js/dsa/cpu/search.js`, `js/cs/search.js`) | ✅ xong 06/12 |
+| Đệ quy | 4 thuật toán từ dễ đến khó: giai thừa n!, Fibonacci (công tắc "Có nhớ"), Tháp Hà Nội, N quân hậu (quay lui); chung khung ngăn xếp lời gọi + cây đệ quy (`js/dsa/cpu/recursion.js`, `hanoi.js`; `js/cs/recursion.js`, `js/cs/recursion/`) | ✅ xong 06/12 |
+| Đồ thị | 4: BFS, DFS, Dijkstra, Prim | ⏳ mới có file khung (`js/cs/graph.js`) |
 
 - **Thuật toán chạy trên CPU.** Phần nghiên cứu là **cách vẽ** hoạt cảnh (rendering), không phải thuật toán.
 
@@ -122,7 +123,7 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 | `js/dsa/cpu/sort.js`, `steps.js`, `heap.js` | Thuật toán sắp xếp (bản nhanh + bản từng bước + mã giả), heap |
 | `js/_template/lesson-template.js` | Bài mẫu, mở bằng `?dev#template` |
 | `benchmark/env.js` | Chỉ có thông tin môi trường; **trang đo chưa làm** |
-| `tests/` | `npm test` (node --test): **86/86 đạt** (05/12/2026); `netv-part.test.mjs` dùng lớp NetV giả |
+| `tests/` | `npm test` (node --test): **131/131 đạt** (06/12/2026); `netv-part.test.mjs` dùng lớp NetV giả |
 
 **Khung vẽ (từ dưới lên):** `<div>` NetV.js (WebGL 2, mọi hình) · Canvas 2D (chữ) · PixiJS (trên, tooltip, tay nắm kéo-thả, nhận chuột).
 
@@ -158,16 +159,16 @@ Danh sách đầy đủ và bảng ánh xạ mục: `Documents/bao-cao/Tai lieu 
 
 | Ưu tiên | Việc | Người | Hạn |
 |---|---|---|---|
-| 1 | `js/dsa/cpu/search.js`: 6 thuật toán, có bản nhanh và bản từng bước (`yield {type:'probe', i, line}`), kèm test | A | T5 3/12 (**đang trễ**) |
-| 2 | `js/dsa/cpu/graph.js`: BFS, Bellman–Ford, rồi A*, Floyd–Warshall; `gridToGraph`; kèm test | A | T6 4/12 – T7 5/12 |
-| 3 | Giao diện bài Tìm kiếm và Đồ thị: viết `buildScene` riêng, dùng lại `createHybridRenderer` theo mẫu `sorting.js`; đổi `status` thành `'done'` trong `lessons.js` | A | T7 5/12 (**dừng thêm tính năng cuối ngày**) |
+| 1 | ✅ Bài Tìm kiếm (tuần tự, nhị phân) và bài Đệ quy (Tháp Hà Nội), 121 test – xong 06/12; Đệ quy mở rộng lên 4 thuật toán (thêm giai thừa, Fibonacci, N quân hậu), 131 test, Hình 3.7–3.8 | A | – |
+| 2 | `js/dsa/cpu/graph.js`: BFS, DFS, Dijkstra, Prim; `gridToGraph`; kèm test | A | CN 6/12 – T2 7/12 |
+| 3 | Giao diện bài Đồ thị: viết `buildScene` riêng, dùng lại `createHybridRenderer` theo mẫu `sorting.js`; đổi `status` thành `'done'` trong `lessons.js` | A | T7 5/12 (**dừng thêm tính năng cuối ngày**) |
 | 4 | Trang đo `benchmark/` theo [2] mục 6.1 và [3] mục 5 (đồ thị: số cạnh = 20 × số nút, 1.000 … 50.000 nút như [3] Hình 6): 3 cảnh (cột, ô mảng, nút/cạnh) × n = 10²…10⁶; đo khởi tạo, nạp một bước (sửa từng phần tử / `netv.data()`), mỗi khung; trung bình 30 khung × 10 lần; đo bằng `performance.now()` + `gl.finish()` (fps bị chặn ở 60); xuất CSV vào `Data/render/` | B | T7 5/12; đo 2 máy CN 6/12 |
 | 5 | Rà `netv-part.js` và mã nguồn shader NetV.js; thử hình tròn và cạnh với n lớn (50.000 nút / 1 triệu cạnh); thử máy thứ 2 | C | T6 4/12 – CN 6/12 |
 | 6 | Báo cáo: Ch1, Ch2 §2.1, 2.2, 2.6, 2.7, Ch5 (A) · Ch2 §2.3, 2.4, **Ch3 (NetV.js), Ch4** (B) · Ch2 §2.5, Ch3 phần shader (C) | cả nhóm | T2–T3 7–8/12 |
 | 7 | Slide (.ppt + .pdf), video demo, BTLopNha, Personal Information, cập nhật `KIEM_TRA_YEU_CAU.md` | cả nhóm | T4 9/12 |
 
-**Nếu trễ, cắt theo thứ tự:** Floyd–Warshall → A* → tìm kiếm nội suy, mũ, nhảy bước → hình tròn, cạnh của bài Đồ thị.
-**Không cắt:** bài Sắp xếp với bộ vẽ lai; tìm kiếm nhị phân; BFS trên lưới; trang đo.
+**Nếu trễ, cắt theo thứ tự:** Prim → Dijkstra → hình tròn, cạnh của bài Đồ thị.
+**Không cắt:** bài Sắp xếp với bộ vẽ lai; bài Tìm kiếm; bài Đệ quy; BFS trên lưới; trang đo.
 
 **Giả thuyết cho Ch4:**
 

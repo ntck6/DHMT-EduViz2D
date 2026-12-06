@@ -4,7 +4,7 @@ Cập nhật 03/12/2026 · Hạn nộp **T5 10/12/2026** · Chia việc chi ti�
 
 ## 1. Đồ án làm gì
 
-- **Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh. Có 3 bài: Sắp xếp (9 thuật toán), Tìm kiếm hàng loạt (6), Đồ thị (4: BFS, A*, Bellman–Ford, Floyd–Warshall).
+- **Phần mềm:** dạy 19 thuật toán DSA bằng hoạt cảnh (đổi ngày 06/12, xem `THIET_KE_TIM_KIEM_DE_QUY.md`, `THIET_KE_DE_QUY.md`). Có 4 bài: Sắp xếp (9 thuật toán) ✅, Tìm kiếm (tuần tự, nhị phân) ✅, Đệ quy (4: giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu) ✅, Đồ thị (4: BFS, DFS, Dijkstra, Prim) ⏳.
 - **Thuật toán chạy trên CPU.** Phần nghiên cứu là **cách vẽ** hoạt cảnh.
 - **Chỉ có một bộ vẽ Lai**, theo bài [3] NetV.js (Visual Informatics 2021) – đổi từ Stardust ngày 04/12; **từ 05/12 dùng thư viện NetV.js** (`lib/netv.min.js`, MIT) và bỏ tham số `gpuShare`:
   - thư viện NetV.js (WebGL 2, instancing) vẽ mọi mark (cột, ô, nút, cạnh), mỗi loại một lệnh;
@@ -72,8 +72,10 @@ KHUNG VẼ (từ dưới lên):  <div> NetV.js (WebGL 2) · Canvas 2D chữ · P
 | T4 9/12 | Slide; Personal Information | BTLopNha; slide phần lai | Video demo |
 | T5 10/12 | **Nộp** | | |
 
-**Nếu trễ, cắt theo thứ tự:** Floyd–Warshall → A* → tìm kiếm nội suy, mũ, nhảy bước → hình tròn, cạnh của bài Đồ thị.
-**Không cắt:** bài Sắp xếp với bộ vẽ Lai; tìm kiếm nhị phân; BFS trên lưới; trang đo.
+> Lịch trên là lịch cũ (01/12). Từ 06/12: Tìm kiếm còn 2 thuật toán, thêm bài Đệ quy, Đồ thị đổi thành BFS, DFS, Dijkstra, Prim; nhảy bước, mũ, nội suy, băm, A*, Bellman–Ford, Floyd–Warshall chuyển sang hướng phát triển (Ch5).
+
+**Nếu trễ, cắt theo thứ tự:** Prim → Dijkstra → hình tròn, cạnh của bài Đồ thị.
+**Không cắt:** bài Sắp xếp với bộ vẽ Lai; bài Tìm kiếm; bài Đệ quy; BFS trên lưới; trang đo.
 
 ## 5. Giả thuyết kiểm ở Ch4
 
