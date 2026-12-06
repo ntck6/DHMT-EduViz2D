@@ -41,7 +41,8 @@ import { countInversions } from '../core/stats.js';
 import { barIndexAt, barLayout, valueAtY } from '../core/hit-test.js';
 import { dragAction } from '../core/interaction.js';
 import { createPlayback } from '../core/playback.js';
-import { MARK_FLOATS, createHybridRenderer, createScene, writeCircleMark, writeRectMark } from '../render/hybrid.js';
+import { MARK_FLOATS, createHybridRenderer, createScene, writeRectMark } from '../render/hybrid.js';
+import { mixColor, writeBlock } from '../render/block.js';
 import { createCpuPart } from '../render/cpu-part.js';
 import { createNetVPart } from '../render/netv-part.js';
 import { SORTS } from '../dsa/cpu/sort.js';
@@ -57,7 +58,6 @@ const LABEL_SPACE_TOP = 84; // chỗ cho dòng chú thích bước, bong bóng s
 const LABEL_SPACE_BOTTOM = 74; // chỉ số + nhãn viên i / j / p + ngoặc đoạn
 const DEPTH_MAX = 6; // độ dày mép dưới của khối (px), như DEPTH của Bài mẫu
 const RADIUS_MAX = 8; // bán kính góc bo mặt trên khối
-const OV = 1; // px các mảnh của khối chồng lên nhau, xem bar() trong buildScene
 const CMP_LIFT = 10; // cặp đang so sánh được nhấc lên (px)
 const SWAP_ARC = [30, 16]; // độ nảy của hai cột khi đổi chỗ: cột đi sang phải nảy cao hơn để không chồng lên nhau
 const RECORD_MAX_N = 256;
@@ -68,12 +68,6 @@ const ANIMATE_UNDER = 14; // chậm hơn ngần này bước/giây thì cột tr
 const SLIDE_SECONDS = 0.25; // thời gian một lần trượt khi đổi chỗ
 const easeOut = (x) => 1 - (1 - x) ** 3;
 // Pha màu: k = 0 giữ nguyên a, k = 1 thành b (dùng cho mép dưới đậm hơn và cột ngoài đoạn nhạt đi).
-function mix(a, b, k) {
-  const ch = (c, sh) => (c >> sh) & 255;
-  const m = (sh) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * k);
-  return (m(16) << 16) | (m(8) << 8) | m(0);
-}
-
 const PRESETS = [
   { value: 'random', label: 'Ngẫu nhiên' },
   { value: 'sorted', label: 'Đã sắp' },
@@ -223,9 +217,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
       scene = createScene({ rects: Math.max(needRects, 64), circles: Math.max(needCircles, 16) });
     }
     const R = scene.rects;
-    const C = scene.circles;
-    let nr = 0;
-    let nc = 0;
+    const at = { nr: 0, nc: 0 }; // số hình chữ nhật, hình tròn đã ghi (render/block.js tăng)
     const texts = [];
     const gap = rich ? Math.min(6, box.barW * 0.18) : box.barW > 4 ? Math.min(4, box.barW * 0.18) : 0;
     const w = box.barW - gap;
@@ -237,43 +229,19 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     const heightOf = (v) => Math.min(v / 100, 1.02) * box.plotH;
 
     // Một cột: mép trái đi từ x0 tới x1, tổng chiều cao H0 → H1, nhấc lên `up` px, nảy `arc` px giữa chừng.
+    // Vẽ bằng khối bo góc dùng chung (render/block.js); cột thưa (không rich) thì depth = 0 → 1 hình chữ nhật.
     function bar(x0, x1, H0, H1, face, up, arc) {
       const B = base - up;
-      const Hmin = Math.min(H0, H1);
-      if (!rich || Hmin <= depth + 2) {
-        writeRectMark(R, nr++, x0, B - H0, x1, B - H1, w, H1, face, 1, H0, arc);
-        return;
-      }
-      // Khối: mép dưới (màu đậm) + thân + dải trên giữa hai góc bo + 2 hình tròn ở góc (NetV.js không có
-      // hình chữ nhật bo góc). Mọi mảnh cùng nảy, cùng trượt nên luôn khít nhau.
-      // Các mảnh CHỒNG lên nhau 1 px (OV): NetV.js cắt cạnh hình chữ nhật cứng (step, không khử răng cưa), hai
-      // mảnh chỉ chạm mép thì ở tọa độ lẻ có thể hở một hàng điểm ảnh → vệt tối ngang thân cột.
-      const side = mix(face, 0x000000, 0.28);
-      const rr = Math.min(RADIUS_MAX, w * 0.3, (Hmin - depth) / 2);
-      writeRectMark(R, nr++, x0, B - depth - OV, x1, B - depth - OV, w, depth + OV, side, 1, depth + OV, arc);
-      if (rr < 1.5) {
-        writeRectMark(R, nr++, x0, B - H0, x1, B - H1, w, H1 - depth, face, 1, H0 - depth, arc);
-        return;
-      }
-      writeRectMark(R, nr++, x0, B - H0 + rr - OV, x1, B - H1 + rr - OV, w, H1 - depth - rr + OV, face, 1, H0 - depth - rr + OV, arc);
-      writeRectMark(R, nr++, x0 + rr, B - H0, x1 + rr, B - H1, w - 2 * rr, rr, face, 1, rr, arc);
-      // Hình tròn góc: NetV.js làm mờ mép tròn vào trong khoảng 2 px (smoothstep), mép đậm 50 % nằm ở r − 1.
-      // Bán kính rr + 1 đưa mép đó trùng mép hình chữ nhật → góc bo liền với cạnh, không có khấc.
-      // Vẽ ngay sau các hình chữ nhật của chính khối này (circleAfter) để khối vẽ sau che được góc của nó.
-      for (const cx of [rr, w - rr]) {
-        scene.circleAfter[nc] = nr - 1;
-        writeCircleMark(C, nc++, x0 + cx, B - H0 + rr, x1 + cx, B - H1 + rr, rr + 1, face, 1, arc);
-      }
+      writeBlock(scene, at, { x0, x1, top0: B - H0, top1: B - H1, w, h0: H0, h1: H1, face, depth, radius: RADIUS_MAX, arc });
     }
 
-    // Ngoặc dưới chân cột từ cột lo tới cột hi (3 hình chữ nhật mảnh) + nhãn nếu đủ chỗ.
     function bracket(lo, hi, color, label) {
       const xa = box.left + lo * box.barW + gap / 2;
       const xb = box.left + (hi + 1) * box.barW - gap / 2;
       const y = base + 50;
-      writeRectMark(R, nr++, xa, y, xa, y, xb - xa, 2, color);
-      writeRectMark(R, nr++, xa, y - 6, xa, y - 6, 2, 8, color);
-      writeRectMark(R, nr++, xb - 2, y - 6, xb - 2, y - 6, 2, 8, color);
+      writeRectMark(R, at.nr++, xa, y, xa, y, xb - xa, 2, color);
+      writeRectMark(R, at.nr++, xa, y - 6, xa, y - 6, 2, 8, color);
+      writeRectMark(R, at.nr++, xb - 2, y - 6, xb - 2, y - 6, 2, 8, color);
       if (label && xb - xa >= label.length * 6.5 + 8) texts.push({ x: (xa + xb) / 2, y: y + 6, text: label, font: 'label', weight: 600, size: 11, baseline: 'top', color });
     }
 
@@ -289,7 +257,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
       const up = rich && picked?.has(i) ? CMP_LIFT : 0;
       const dim = !(inRange(i) || sortedMark[i]); // ngoài đoạn đang xử lý: nhạt đi (pha màu, không dùng alpha
       let face = barColor(i, target); //            vì các mảnh của khối chồng lên nhau)
-      if (dim) face = mix(face, COLOR.muted, 0.65);
+      if (dim) face = mixColor(face, COLOR.muted, 0.65);
       // Cột đang trượt / nảy vẽ SAU cùng để nằm trên các cột nó bay qua.
       if (rich && (x0 !== x1 || arc)) flying.push([arc, x0, x1, H0, H1, face, up]);
       else bar(x0, x1, H0, H1, face, up, arc);
@@ -353,7 +321,7 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
       }
     }
     scene.texts = texts;
-    renderer.setScene(scene, { rects: nr, circles: nc });
+    renderer.setScene(scene, { rects: at.nr, circles: at.nc });
   }
 
   function drawBars() {
