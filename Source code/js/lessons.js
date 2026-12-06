@@ -26,7 +26,7 @@ export const lessons = [
   },
   {
     id: 'graph', group: 'Giải thuật', title: 'Đồ thị', icon: 'graph', summary: 'BFS, DFS, Dijkstra, Prim',
-    owner: 'A', status: 'todo',
+    owner: 'A', status: 'done',
     task: '4 thuật toán đồ thị chạy từng bước (BFS, DFS, Dijkstra, Prim); vẽ bằng thư viện NetV.js (nút, cạnh) + Canvas 2D (chữ)',
     load: () => import('./cs/graph.js'),
   },
