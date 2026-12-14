@@ -21,14 +21,14 @@ Cập nhật **14/12/2026** · Thiết kế bài học: `THIET_KE_BAI_HOC.md` ·
 
 ## 2. Bắt đầu làm (B, C đọc trước)
 
-**Lấy code từ nhánh `Cuong`.** Nhánh `main` đang cũ: chưa có trang đo, chưa có bài Đệ quy và các file báo cáo mới. Khi A gộp `Cuong` vào `main` xong (việc A1) thì dùng `main` như bình thường.
+**Lấy code từ nhánh `main`** (A đã gộp `Cuong` vào ngày 14/12).
 
 ```powershell
 git fetch origin
 ```
 
 ```powershell
-git switch Cuong
+git switch main
 ```
 
 ```powershell
@@ -53,7 +53,8 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 
 | # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
 |---|---|---|---|---|
-| A1 | Commit, đẩy nhánh `Cuong`, mở Pull Request gộp vào `main` | GitHub | – | ⬜ |
+| A1 | Commit, đẩy nhánh `Cuong`, mở Pull Request gộp vào `main` | GitHub | – | ✅ 14/12 |
+| A1b | Bật GitHub Pages (**Settings → Pages → Source: GitHub Actions**) để ứng dụng có link web | GitHub | – | ⬜ |
 | A2 | Xác nhận ngày nộp; hỏi thầy **đề BTLopNha**; báo cho B, C | Dòng đầu file này | – | ⬜ |
 | A3 | Chốt tên nhóm; họ tên, MSSV, tên giảng viên, bảng phân công | `Personal Information/`, `Ch0` (bìa) | B, C gửi thông tin | ⬜ |
 | A4 | Ch1: dòng đếm điểm ảnh; Ch2: hàng "Nhóm" của Bảng 2.2 (và slide 28) | `Ch1`, `Ch2`, `Slide/` | B1 | ⬜ |
@@ -84,7 +85,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 
 | Đợt | Làm cùng lúc | Ghi chú |
 |---|---|---|
-| 1 – làm ngay | A1, A2, A3 · **B1** · C1, C2, C3 | Không việc nào ở đây phải chờ số đo |
+| 1 – làm ngay | A1b, A2, A3 · **B1** · C1, C2, C3 | Không việc nào ở đây phải chờ số đo |
 | 2 – có số đo | B2 · A4 · C4 | **B1 chậm thì cả đợt này chậm** |
 | 3 – có Ch4 | A5 · B3 · B4 (khi có đề) | |
 | 4 – đóng gói | A6, A7, A8 | Làm xong trước ngày thi; chỉ **gửi** đúng ngày thi |

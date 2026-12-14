@@ -28,8 +28,6 @@ git clone https://github.com/ntck6/DHMT-EduViz2D.git
 ## Quy trình làm việc với Git
 Mỗi bài làm trên một nhánh riêng, không commit thẳng vào `main`.
 
-**Lưu ý 14/12/2026:** `main` đang cũ. Cho tới khi nhánh `Cuong` được gộp vào `main`, ở bước 1 dùng `git switch Cuong` thay cho `git switch main`.
-
 1. Lấy bản mới nhất và tạo nhánh:
 
 ```bash
@@ -60,5 +58,9 @@ git push -u origin ten-bai-hoc
 ```
 
 4. Trên GitHub, mở **Pull Request** vào `main` và nhờ A review. Sau khi gộp, quay lại bước 1 cho việc tiếp theo.
+
+**Tự động chạy test và đưa lên web** (`.github/workflows/deploy.yml`):
+- Mở Pull Request vào `main`: GitHub chạy `npm test`. Dấu ✗ đỏ thì sửa trước khi gộp.
+- Gộp vào `main`: chạy test, nếu đạt thì đưa `Source code/` lên https://ntck6.github.io/DHMT-EduViz2D/ (chỉ khi đã bật **Settings → Pages → Source: GitHub Actions**).
 
 **Tránh xung đột:** mỗi người chỉ sửa file bài của mình. Cần sửa file dùng chung (`js/core/`, `js/main.js`, `js/lessons.js`, `css/`) thì báo nhóm trước. Riêng dòng `status` của bài mình trong `js/lessons.js` thì tự sửa được.

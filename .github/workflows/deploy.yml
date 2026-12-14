@@ -1,0 +1,51 @@
+# CI/CD của EduViz2D.
+#   Mở Pull Request vào main  → chỉ chạy test.
+#   Gộp / đẩy vào main        → chạy test; đạt thì đưa "Source code/" lên GitHub Pages.
+# Cần bật một lần: Settings → Pages → Source: GitHub Actions.
+# Ứng dụng là web tĩnh, không có thư viện phải cài nên không có bước npm install hay build.
+name: Test and deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch: # chạy tay trong tab Actions
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+        working-directory: Source code
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # Hai lần đưa lên gần nhau: chờ lần trước xong, không cắt ngang.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: Source code
+      - id: pages
+        uses: actions/deploy-pages@v5
