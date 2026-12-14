@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createNetVPart } from '../js/render/netv-part.js';
-import { createScene, writeCircleMark, writeLinkMark, writeRectMark } from '../js/render/hybrid.js';
+import { MARK_FLOATS, createScene, writeCircleMark, writeLinkMark, writeRectMark } from '../js/render/hybrid.js';
 
 function makeFakeNetV() {
   const log = { created: [], data: 0, draws: 0, disposed: 0, sets: [] };
@@ -37,7 +37,7 @@ function makeFakeNetV() {
 }
 
 const layerOf = (width = 800, height = 600) => ({ div: { tagName: 'DIV' }, width, height });
-const all = (scene) => ({ rects: scene.rects.length / 10, circles: scene.circles.length / 9, links: scene.links.length / 7 });
+const all = (scene) => ({ rects: scene.rects.length / MARK_FLOATS.rects, circles: scene.circles.length / MARK_FLOATS.circles, links: scene.links.length / MARK_FLOATS.links });
 
 function bars(n, color = 0x336699) {
   const scene = createScene({ rects: n });
@@ -155,4 +155,62 @@ test('hình hẹp dưới 1 điểm ảnh được nâng lên 1 điểm ảnh (N
   assert.equal(thin.$_position.x, 10 + Math.fround(0.04) / 2);
   assert.equal(flat.style.height, 0);
   assert.equal(dot.style.r, 0.5);
+});
+
+test('circleAfter: hình tròn vẽ ngay sau hình chữ nhật được chỉ định; đổi thứ tự thì nạp lại toàn bộ', () => {
+  const { FakeNetV, log } = makeFakeNetV();
+  const part = createNetVPart(layerOf(), { NetV: FakeNetV });
+  const scene = createScene({ rects: 20, circles: 3 });
+  for (let i = 0; i < 20; i++) writeRectMark(scene.rects, i, i * 10, 50, i * 10, 50, 8, 40, 0x336699);
+  for (let k = 0; k < 3; k++) writeCircleMark(scene.circles, k, k * 10, 50, k * 10, 50, 3, 0xff0000);
+  assert.deepEqual([...scene.circleAfter], [-1, -1, -1], 'mặc định: sau mọi hình chữ nhật');
+  scene.circleAfter[0] = 0;
+  scene.circleAfter[1] = 0;
+  part.upload(scene, all(scene));
+  const ids = part.netv.nodes().map((node) => node.item.id);
+  assert.deepEqual(ids.slice(0, 4), ['r0', 'c0', 'c1', 'r1']);
+  assert.equal(ids.at(-1), 'c2');
+  // Sửa vẫn trúng đúng nút dù thứ tự nút trong thư viện đã khác thứ tự mark.
+  writeRectMark(scene.rects, 1, 10, 50, 10, 50, 8, 40, 0xff0000);
+  part.upload(scene, all(scene));
+  assert.equal(log.data, 1);
+  assert.equal(part.netv.nodes()[3].style.fill.r, 1);
+  scene.circleAfter[1] = 5;
+  part.upload(scene, all(scene));
+  assert.equal(log.data, 2, 'đổi thứ tự vẽ → netv.data()');
+  assert.deepEqual(part.netv.nodes().map((node) => node.item.id).slice(0, 3), ['r0', 'c0', 'r1']);
+});
+
+test('draw(t): hình nảy lên arc·sin(πt) và đổi chiều cao h0 → h1; xong thì về đúng trạng thái cuối', () => {
+  const { FakeNetV, log } = makeFakeNetV();
+  const part = createNetVPart(layerOf(), { NetV: FakeNetV });
+  const scene = createScene({ rects: 14, circles: 1 });
+  for (let i = 2; i < 14; i++) writeRectMark(scene.rects, i, 100 + i * 10, 50, 100 + i * 10, 50, 8, 10, 0x336699); // đứng yên
+  writeRectMark(scene.rects, 0, 0, 60, 0, 20, 10, 40, 0x336699, 1, 0, 0); //  mọc từ cao 0 lên cao 40
+  writeRectMark(scene.rects, 1, 20, 50, 40, 50, 10, 10, 0x336699, 1, 10, 30); // trượt + nảy cao 30
+  writeCircleMark(scene.circles, 0, 5, 5, 5, 5, 2, 0xff0000, 1, 8); //            nảy tại chỗ
+  part.upload(scene, all(scene));
+  const nodes = part.netv.nodes();
+  const [grow, hop, dot] = [nodes[0], nodes[1], nodes[14]];
+  part.draw(0.5);
+  assert.equal(grow.style.height, 20, 'nửa chừng: cao 20');
+  assert.deepEqual(grow.$_position, { x: 5, y: 40 + 10 }, 'đỉnh ở y = 40, tâm = đỉnh + nửa chiều cao');
+  assert.deepEqual(hop.$_position, { x: 35, y: 55 - 30 }, 'giữa chừng nảy cao nhất');
+  assert.deepEqual(dot.$_position, { x: 5, y: 5 - 8 });
+  part.draw(1);
+  assert.equal(grow.style.height, 40);
+  assert.ok(Math.abs(hop.$_position.y - 55) < 1e-9, 'đáp xuống');
+  // Cảnh mới đổi màu cột đang mọc (patch): chiều cao phải về 40, không kẹt ở giá trị giữa chừng.
+  part.draw(0.5);
+  const next = createScene({ rects: 14, circles: 1 });
+  next.rects.set(scene.rects); next.circles.set(scene.circles);
+  writeRectMark(next.rects, 0, 0, 20, 0, 20, 10, 40, 0xff0000);
+  writeRectMark(next.rects, 1, 40, 50, 40, 50, 10, 10, 0x336699);
+  writeCircleMark(next.circles, 0, 5, 5, 5, 5, 2, 0xff0000);
+  log.sets.length = 0;
+  part.upload(next, all(next));
+  assert.equal(log.data, 1, 'đổi ít → patch, không nạp lại');
+  assert.equal(grow.style.height, 40);
+  assert.deepEqual(hop.$_position, { x: 45, y: 55 });
+  assert.deepEqual(dot.$_position, { x: 5, y: 5 });
 });

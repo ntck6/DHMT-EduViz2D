@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Hình 3.1 – Sơ đồ chung của NetV.js, vẽ lại theo [3, Hình 1] (trang 63) và mục 3.2. Viền đậm: phần nhóm dùng. Nhóm tự vẽ. -->
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <style>
+      .part { fill: #f3f4f6; stroke: #9ca3af; stroke-width: 1; }
+      .h { font-size: 15px; font-weight: 700; fill: #111827; }
+      .tag { font-size: 12px; fill: #6b7280; }
+      .used { stroke: #0f766e; stroke-width: 2.4; }
+      .unused { stroke: #9ca3af; stroke-width: 1; stroke-dasharray: 5 4; }
+      .b1 { fill: #ede9fe; } .b2 { fill: #fde68a; } .b3 { fill: #fecaca; } .b4 { fill: #d9f99d; }
+      .box { fill: #ffffff; }
+      .k { font-size: 12px; font-weight: 700; fill: #1f2937; }
+      .c { font-size: 11px; fill: #1f2937; font-family: Consolas, 'Courier New', monospace; }
+      .t { font-size: 11px; fill: #374151; }
+      .rb { fill: #dbeafe; }
+      .rl { fill: #fee2e2; }
+      .flow { stroke: #4b5563; stroke-width: 1.4; fill: none; }
+      .note { font-size: 12px; fill: #374151; }
+    </style>
+  </defs>
+
+  <!-- (a) Graph Model Manager -->
+  <text class="tag" x="10" y="16">(a)</text>
+  <rect class="part" x="10" y="22" width="470" height="388" rx="8"/>
+  <text class="h" x="22" y="44">Graph Model Manager</text>
+
+  <rect class="b1 used" x="22" y="58" width="200" height="72" rx="5"/>
+  <text class="k" x="30" y="76">Setters</text>
+  <text class="c" x="30" y="94">addNode() / removeNode()</text>
+  <text class="c" x="30" y="109">addLink() / removeLink()</text>
+  <text class="c" x="30" y="124">… (nhóm dùng data())</text>
+
+  <rect class="b2 used" x="22" y="140" width="200" height="58" rx="5"/>
+  <text class="k" x="30" y="158">Getters</text>
+  <text class="c" x="30" y="175">getNodeById()</text>
+  <text class="c" x="30" y="190">nodes() / links()</text>
+
+  <rect class="b3 unused" x="22" y="208" width="200" height="58" rx="5"/>
+  <text class="k" x="30" y="226">Calculators</text>
+  <text class="c" x="30" y="243">Node.neighborNodes()</text>
+  <text class="c" x="30" y="258">Link.isBridge()</text>
+
+  <rect class="b4 used" x="22" y="276" width="200" height="72" rx="5"/>
+  <text class="k" x="30" y="294">Modifier</text>
+  <text class="c" x="30" y="311">Node.attr(), fill(),</text>
+  <text class="c" x="30" y="326">position(), height()</text>
+  <text class="c" x="30" y="341">Link.strokeWidth()</text>
+
+  <rect class="box used" x="240" y="58" width="228" height="290" rx="6"/>
+  <text class="k" x="252" y="78">Data Container</text>
+  <text class="t" x="252" y="98">Graph Elements:</text>
+  <rect class="rb" x="252" y="104" width="100" height="62" rx="4"/>
+  <text class="c" x="258" y="120">nodes: [{</text><text class="c" x="262" y="134">id, style,</text><text class="c" x="262" y="148">position }]</text>
+  <rect class="rl" x="358" y="104" width="100" height="62" rx="4"/>
+  <text class="c" x="364" y="120">links: [{</text><text class="c" x="368" y="134">source,</text><text class="c" x="368" y="148">target }]</text>
+  <text class="t" x="252" y="188">Lớp nền: Element → Node, Link</text>
+  <line x1="252" y1="204" x2="456" y2="204" stroke="#d1d5db"/>
+  <text class="t" x="252" y="224">Global Attributes:</text>
+  <text class="t" x="262" y="242">màu nền, pixel ratio,</text>
+  <text class="t" x="262" y="258">thẻ DOM chứa canvas</text>
+  <line x1="252" y1="274" x2="456" y2="274" stroke="#d1d5db"/>
+  <text class="t" x="252" y="294">Cập nhật bị động: phần tử bị sửa</text>
+  <text class="t" x="252" y="310">vào hàng chờ, ghi buffer khi vẽ lại</text>
+  <text class="t" x="252" y="326">(mục 3.2.2)</text>
+
+  <path class="flow" d="M224,94 H238" marker-end="url(#ar)"/>
+  <path class="flow" d="M238,170 H224" marker-end="url(#ar)"/>
+  <path class="flow" d="M224,312 H238" marker-end="url(#ar)"/>
+
+  <text class="t" x="22" y="372">Mục 3.2.1: kho dữ liệu nút và cạnh, các hàm thêm, xóa, truy vấn, sửa,</text>
+  <text class="t" x="22" y="388">vài thuật toán đồ thị.</text>
+
+  <!-- (b) Rendering Engine -->
+  <text class="tag" x="500" y="16">(b)</text>
+  <rect class="part" x="500" y="22" width="450" height="240" rx="8"/>
+  <text class="h" x="512" y="44">Rendering Engine</text>
+  <text class="t" x="800" y="44">WebGL APIs</text>
+
+  <rect class="box used" x="512" y="56" width="250" height="40" rx="5"/>
+  <text class="k" x="522" y="74">Element Renderer</text>
+  <text class="t" x="522" y="89">giao tiếp WebGL (theo mã nguồn: WebGL 2)</text>
+
+  <rect class="rb used" x="532" y="106" width="230" height="64" rx="5"/>
+  <text class="k" x="542" y="124">Node Renderer</text>
+  <text class="t" x="542" y="140">kiểu, vị trí → biến shader</text>
+  <text class="t" x="542" y="155">shaders, id-shaders</text>
+
+  <rect class="rl used" x="532" y="180" width="230" height="64" rx="5"/>
+  <text class="k" x="542" y="198">Link Renderer</text>
+  <text class="t" x="542" y="214">kiểu, vị trí → biến shader</text>
+  <text class="t" x="542" y="229">shaders, id-shaders</text>
+
+  <rect class="box used" x="800" y="76" width="136" height="50" rx="5"/>
+  <text class="k" x="812" y="98">WebGL Buffer</text>
+  <text class="t" x="812" y="114">theo thể hiện</text>
+  <rect class="box used" x="800" y="160" width="136" height="50" rx="5"/>
+  <text class="k" x="812" y="182">GPU Memory</text>
+  <text class="t" x="812" y="198">drawArraysInstanced</text>
+
+  <path class="flow" d="M764,138 H798" marker-end="url(#ar)"/>
+  <path class="flow" d="M764,212 H780 V110 H798" marker-end="url(#ar)"/>
+  <path class="flow" d="M868,128 V158" marker-end="url(#ar)"/>
+  <path class="flow" d="M522,96 V138 H530" marker-end="url(#ar)"/>
+  <path class="flow" d="M522,138 V212 H530" marker-end="url(#ar)"/>
+
+  <!-- (a) ↔ (b) -->
+  <path class="flow" d="M482,150 H498" marker-end="url(#ar)" marker-start="url(#ar)"/>
+
+  <!-- (c) Interaction Manager -->
+  <text class="tag" x="500" y="284">(c)</text>
+  <rect class="part" x="500" y="290" width="450" height="120" rx="8"/>
+  <text class="h" x="512" y="312">Interaction Manager</text>
+  <rect class="box unused" x="512" y="324" width="120" height="34" rx="5"/><text class="t" x="522" y="345">mouse listener</text>
+  <rect class="box unused" x="660" y="324" width="80" height="34" rx="5"/><text class="t" x="680" y="345">events</text>
+  <rect class="box unused" x="768" y="324" width="80" height="34" rx="5"/><text class="t" x="784" y="345">element</text>
+  <path class="flow" d="M632,341 H658" marker-end="url(#ar)"/>
+  <path class="flow" d="M740,341 H766" marker-end="url(#ar)"/>
+  <rect class="b3 unused" x="790" y="268" width="150" height="20" rx="4"/>
+  <text class="c" x="796" y="282">getElementByPosition()</text>
+  <path class="flow" d="M808,322 V290" marker-end="url(#ar)"/>
+  <text class="t" x="512" y="380">Chọn phần tử bằng canvas ẩn tô mã id (mục 3.2.3).</text>
+  <text class="t" x="512" y="396">Nhóm không dùng: chuột do lớp PixiJS ở trên cùng nhận.</text>
+
+  <!-- Plugin -->
+  <rect x="10" y="424" width="940" height="66" rx="8" fill="#fffbeb" stroke="#b45309" stroke-dasharray="5 4"/>
+  <text class="k" x="22" y="446">Plugin ngoài lõi (mục 3.2.4–3.2.6, không có trong Hình 1 của [3]):</text>
+  <text class="note" x="22" y="466">Bố cục · Nhãn (mặc định SVG, vẽ cho ít phần tử – mục 3.2.5) · Chọn vùng (lasso).</text>
+  <text class="note" x="22" y="482">Nhóm không dùng các plugin; thay plugin nhãn bằng lớp Canvas 2D vẽ chữ (Ch3 mục 3.3.3).</text>
+  <rect x="700" y="436" width="18" height="12" fill="#ffffff" class="used"/><text class="t" x="724" y="446">phần nhóm dùng</text>
+  <rect x="820" y="436" width="18" height="12" fill="#ffffff" class="unused"/><text class="t" x="844" y="446">không dùng</text>
+</svg>

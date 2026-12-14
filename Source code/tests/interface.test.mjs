@@ -1,4 +1,4 @@
-// Giữ đúng giao diện hàm giữa 3 người (KE_HOACH_DSA.md mục 2: một bộ vẽ Lai dùng thư viện NetV.js).
+// Giữ đúng giao diện hàm giữa 3 người (KE_HOACH.md mục 1: một bộ vẽ Lai dùng thư viện NetV.js).
 // Mỗi file phải xuất đúng tên đã thống nhất. File nào còn là khung (READY = false) thì gọi phải báo "chưa làm".
 import test from 'node:test';
 import assert from 'node:assert/strict';

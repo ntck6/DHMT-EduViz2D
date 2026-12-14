@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>EduViz2D – Trang đo (Ch4)</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { font: 14px/1.45 "Segoe UI", system-ui, sans-serif; margin: 16px; color: #1f2937; background: #f8fafc; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .note { color: #4b5563; margin: 4px 0; max-width: 1000px; }
+    fieldset { border: 1px solid #cbd5e1; border-radius: 8px; margin: 10px 0; padding: 8px 12px; max-width: 1000px; background: #fff; }
+    legend { font-weight: 700; }
+    label { margin-right: 14px; white-space: nowrap; }
+    input[type=text] { width: 320px; }
+    input[type=number] { width: 70px; }
+    button { padding: 6px 14px; margin-right: 6px; border-radius: 6px; border: 1px solid #0f766e; background: #0f766e; color: #fff; cursor: pointer; }
+    button.alt { background: #fff; color: #0f766e; }
+    button:disabled { opacity: .5; cursor: default; }
+    #log { font-weight: 700; color: #0f766e; margin: 8px 0; }
+    #env { font-size: 12px; color: #6b7280; }
+    /* Khung vẽ cố định 1.000 × 1.000 điểm ảnh CSS: <div> NetV.js ở dưới, canvas chữ ở trên (như bài học). */
+    #stage { position: relative; width: 1000px; height: 1000px; border: 1px dashed #94a3b8; background: #fff; margin: 10px 0; }
+    #stage > * { position: absolute; left: 0; top: 0; pointer-events: none; }
+    table { border-collapse: collapse; font-size: 12px; background: #fff; }
+    th, td { border: 1px solid #e2e8f0; padding: 3px 6px; text-align: right; }
+    th { background: #f1f5f9; position: sticky; top: 0; }
+    td:nth-child(-n+3), td:nth-child(6), td:nth-child(7) { text-align: left; }
+    td.warn { background: #fee2e2; }
+  </style>
+</head>
+<body>
+  <h1>Trang đo – Chương 4</h1>
+  <p class="note">Đo bộ vẽ của ứng dụng (NetV.js vẽ hình + Canvas 2D vẽ chữ) trên cảnh sinh sẵn, seed cố định. Trung bình 30 khung, chạy 10 lần như [2, mục 6.1, tr. 8]; đồ thị mật độ 20 như [3, Hình 6, tr. 5].</p>
+  <p class="note"><b>Khi đo:</b> cắm sạc, đóng tab và ứng dụng khác, <b>để tab này hiện trên màn hình</b> (tab ẩn thì trình duyệt giảm requestAnimationFrame – cột <i>visible</i> tô đỏ). Đo xong bấm "Tải CSV" và chép file vào <code>Data/render/</code>.</p>
+  <p class="note"><b>Đọc kết quả:</b> E0 <i>missing</i> = % điểm ảnh thiếu so với tổng diện tích cột; <b>âm là vẽ dư</b> (khi nâng cột hẹp lên 1 điểm ảnh, nhiều cột chồng vào cùng một cột điểm ảnh nên cột cao nhất phủ cả cột điểm ảnh). E2 <i>fps_raf</i> là số so được với [3, Hình 6]; <i>frame</i>, <i>gpu</i> (ms) đo quanh draw() có gl.finish(), trên Windows (ANGLE / Direct3D) gl.finish() có thể trả về trước khi GPU vẽ xong nên chỉ dùng để so tương đối.</p>
+  <p id="env"></p>
+
+  <fieldset>
+    <legend>Thí nghiệm</legend>
+    <label><input type="checkbox" id="e0" checked> E0 độ đúng (đếm điểm ảnh)</label>
+    <label><input type="checkbox" id="e1" checked> E1 khởi tạo + khung đầu (G1)</label>
+    <label><input type="checkbox" id="e2" checked> E2 fps đồ thị mật độ 20 (G2):</label>
+    <label><input type="checkbox" id="e2-static" checked> tĩnh</label>
+    <label><input type="checkbox" id="e2-moving" checked> chuyển động</label><br>
+    <label><input type="checkbox" id="e3" checked> E3 nạp một bước: sửa từng phần tử / nạp lại toàn bộ (G3)</label>
+    <label><input type="checkbox" id="e4" checked> E4 phần chữ trong khung (G4)</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Dữ liệu</legend>
+    <label>Số phần tử n (E0, E1, E3, E4): <input type="text" id="sizes" value="100, 1000, 10000, 100000"></label>
+    <span class="note">thêm 1000000 nếu máy đủ mạnh</span><br>
+    <label>Số nút đồ thị (E2): <input type="text" id="nodes" value="1000, 2000, 5000, 10000, 20000, 50000"></label><br>
+    <label>Số lần chạy: <input type="number" id="runs" value="10" min="1"></label>
+    <label>Số khung mỗi lần: <input type="number" id="frames" value="30" min="2"></label>
+    <label>Số chữ (E4): <input type="number" id="texts" value="100" min="0"></label>
+    <label>Tên máy: <input type="text" id="machine" value="may1-gpu-roi" style="width:160px"></label>
+  </fieldset>
+
+  <button id="run">Chạy</button>
+  <button id="stop" class="alt" disabled>Dừng</button>
+  <button id="csv" class="alt">Tải CSV</button>
+  <button id="clear" class="alt">Xóa kết quả</button>
+  <div id="log">Chưa chạy</div>
+
+  <table>
+    <thead><tr><th>exp</th><th>scene</th><th>marks</th><th>links</th><th>texts</th><th>variant</th><th>metric</th><th>unit</th><th>mean</th><th>sd</th><th>min</th><th>max</th><th>count</th><th>visible</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+
+  <div id="stage"></div>
+
+  <script src="../lib/netv.min.js"></script>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

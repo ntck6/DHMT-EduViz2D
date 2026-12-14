@@ -18,6 +18,7 @@ const PATHS = {
   sort: '<path d="M3 3v18h18"/><path d="M8 17v-3M13 17V9M18 17V5"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   graph: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+  tower: '<path d="M2 21h20M6 21V8M18 21V8"/><rect x="2.5" y="17" width="7" height="3" rx="1"/><rect x="3.5" y="13.5" width="5" height="3" rx="1"/><rect x="15" y="17" width="6" height="3" rx="1"/>',
   book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
   code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>',

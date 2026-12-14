@@ -21,12 +21,16 @@ import { icon } from './icons.js';
 // (padding + đường gióng) thay vì giữ dấu cách → dòng dài xuống dòng vẫn thẳng hàng với lệnh của nó.
 // Từ khóa tô màu nhấn, phần "// chú thích" tô mờ – giống trình soạn mã, mắt quét nhanh hơn.
 // Loại chữ trong mã giả: từ khóa | tên hàm (đứng trước dấu "(") | số | phép gán ←.
-const TOKENS = /\b(for|to|downto|while|if|else|return|repeat|times|in|parallel|and|or|not|XOR|AND|mod|true|false|break)\b|([A-Za-z_][A-Za-z0-9_]*)(?=\()|\b(\d+)\b|(←)/g;
+// \b của JavaScript không hiểu chữ có dấu (ví dụ biến "đếm", "nhớ") nên ranh giới từ viết bằng \p{L}.
+const KEYWORDS = 'for|each|to|downto|while|if|else|return|repeat|times|in|parallel|and|or|not|XOR|AND|mod|true|false|break|continue';
+const TOKENS = new RegExp(`(?<![\\p{L}\\p{N}_])(?:(${KEYWORDS})(?![\\p{L}\\p{N}_])|([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\()|(\\d+)(?![\\p{L}\\p{N}_]))|(←)`, 'gu');
 const TOKEN_CLASS = ['kw', 'fn', 'num', 'op'];
 function codeLine(line) {
   const li = document.createElement('li');
   const src = document.createElement('span');
   src.className = 'src';
+  const cmd = document.createElement('span'); // phần lệnh, tách khỏi chú thích
+  cmd.className = 'cmd';
   const indent = Math.floor((line.match(/^ */)[0].length) / 4);
   src.style.setProperty('--indent', indent);
   let text = line.trimStart();
@@ -35,18 +39,21 @@ function codeLine(line) {
   if (cut >= 0) { comment = text.slice(cut); text = text.slice(0, cut).trimEnd(); }
   let at = 0;
   for (const m of text.matchAll(TOKENS)) {
-    src.append(text.slice(at, m.index));
+    cmd.append(text.slice(at, m.index));
     const token = document.createElement('span');
     token.className = TOKEN_CLASS[[1, 2, 3, 4].findIndex((g) => m[g] !== undefined)];
     token.textContent = m[0];
-    src.append(token);
+    cmd.append(token);
     at = m.index + m[0].length;
   }
-  src.append(text.slice(at));
+  cmd.append(text.slice(at));
+  if (text) src.append(cmd);
   if (comment) {
     const cm = document.createElement('span');
+    // Chú thích đứng cùng hàng với lệnh nếu đủ chỗ; không đủ thì cả câu xuống hàng ngay dưới lệnh (CSS flex-wrap),
+    // không bị ngắt giữa chừng.
     cm.className = 'cm';
-    cm.textContent = ` ${comment}`;
+    cm.textContent = comment;
     src.append(cm);
   }
   li.append(src);
@@ -127,6 +134,14 @@ export function createPanel({ badgesEl, countersEl, timelineEl, explainEl, codeE
       currentLine = 0;
       codeList = document.createElement('ol');
       for (const line of lines) codeList.append(codeLine(line));
+      // Thụt mỗi mức rộng tới 2em cho dễ nhìn, nhưng hẹp lại (tối thiểu 1.25em) nếu lệnh dài nhất sẽ phải xuống dòng.
+      // Cột mã chứa khoảng 36 ký tự, mỗi ký tự rộng ~0.585em.
+      const step = Math.min(2, ...lines.map((l) => {
+        const cmd = l.split('//')[0].trimEnd();
+        const level = Math.floor(cmd.match(/^ */)[0].length / 4);
+        return level ? ((36 - cmd.trimStart().length) * 0.585) / level : 2;
+      }));
+      codeList.style.setProperty('--step', `${Math.max(1.25, step).toFixed(2)}em`);
       varsEl = document.createElement('div');
       varsEl.className = 'vars';
       codeEl.replaceChildren(label, codeList, varsEl);

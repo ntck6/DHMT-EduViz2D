@@ -1,6 +1,6 @@
 # Chương 4. Cài đặt và thử nghiệm
 
-> Khung dọn lại tối 01/12/2026. Theo `FORMAT_PRESENTATION.md`: dùng code có sẵn và tự viết để minh họa giải pháp ở Ch3; nêu mục đích, kết quả, bàn luận. Theo `MANUAL_FAULT.md` mục 6, 7: nêu rõ độ đo và tập dữ liệu thử nghiệm. Người viết: **B** (số đo phần GPU: **C**). Số liệu điền sau buổi đo CN 6/12.
+> Khung dọn lại tối 01/12/2026. Theo `FORMAT_PRESENTATION.md`: dùng code có sẵn và tự viết để minh họa giải pháp ở Ch3; nêu mục đích, kết quả, bàn luận. Theo `MANUAL_FAULT.md` mục 6, 7: nêu rõ độ đo và tập dữ liệu thử nghiệm. Người viết: **B** (số đo phần GPU: **C**). Số liệu điền sau buổi đo (việc B1 trong `KE_HOACH.md`).
 
 ## 4.1. Mục đích thử nghiệm – giả thuyết
 
@@ -27,19 +27,20 @@
 
 | Thành phần | File | Người làm |
 |---|---|---|
-| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả) | `js/dsa/cpu/` | A |
+| 19 thuật toán (bản chạy nhanh + bản từng bước, mã giả): sắp xếp `sort.js`, `steps.js`; tìm kiếm `search.js`; đệ quy `recursion.js` (giai thừa, Fibonacci, N quân hậu) và `hanoi.js` (Tháp Hà Nội); đồ thị `graph.js` (BFS, DFS, Dijkstra, Prim; lưới và đồ thị cạnh có trọng số) | `js/dsa/cpu/` | A |
 | Phần CPU của bộ vẽ (Canvas 2D) | `js/render/cpu-part.js` | A |
+| Khối bo góc dùng chung (cột, ô, đĩa) | `js/render/block.js` | A |
 | Thư viện NetV.js (có sẵn, không sửa) | `lib/netv.min.js` | – |
 | Phần GPU: đưa cảnh vào NetV.js, chỉ sửa phần tử đổi, chuyển động | `js/render/netv-part.js` | C |
 | Bộ vẽ Lai: định dạng cảnh, vòng đời `setScene` / `draw`, đo | `js/render/hybrid.js` | B |
-| 3 bài học | `js/cs/` | A |
+| 4 bài học: `sorting.js`, `search.js`, `recursion.js` (khung chung `recursion/frame.js` và 4 mặt riêng `recursion/*-view.js`), `graph.js` (chế độ lưới `graph/grid-view.js`, đồ thị nhỏ `graph/net-view.js`, khung hàng đợi / ngăn xếp / heap `graph/ds-view.js`) | `js/cs/` | A |
 | Trang đo | `benchmark/` | B |
 
 ## 4.4. Tập dữ liệu thử nghiệm
 
-- **3 cảnh**, dựng theo bố cục của 3 bài:
-  - cột (sắp xếp);
-  - ô mảng + đường đi truy vấn (tìm kiếm);
+- **3 cảnh**, dựng theo bố cục của các bài:
+  - cột (sắp xếp, tìm kiếm);
+  - ô lưới + đường đi (chế độ lưới của bài đồ thị);
   - nút + cạnh với số cạnh = 20 × số nút, giống [3] mục 5 (đồ thị).
 - **n** = 10², 10³, 10⁴, 10⁵, 10⁶ phần tử; với đồ thị: 1.000 … 50.000 nút như trục của [3] Hình 6; số chữ cố định [điền].
 - **Chuyển động:** giống [2] mục 6.1, mark đổi vị trí ngẫu nhiên mỗi khung (seed cố định). Trang đo không chạy thuật toán, nên đo được n lớn hơn n trong bài học.
@@ -56,6 +57,24 @@
   - thời gian mỗi khung sau (ms), lấy trung bình 30 khung, chạy 10 lần ([2] mục 6.1);
   - fps.
 - **Lưu ý:** `requestAnimationFrame` không nhanh hơn tần số quét màn hình (16,7 ms ở 60 Hz), nên ghi thêm thời gian vẽ thật bằng `performance.now()`; phần GPU đo sau `gl.finish()`.
+
+### 4.5.1. Trang đo (`Source code/benchmark/`)
+
+Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchmark/. Trang gọi đúng bộ vẽ của ứng dụng (`hybrid.js`, `netv-part.js`, `cpu-part.js`), không chạy thuật toán, không dùng PixiJS; khung vẽ 1.000 × 1.000 điểm ảnh CSS như [2, mục 6.1, tr. 8]; dữ liệu sinh từ seed cố định (`benchmark/scenes.js`, kiểm bằng `tests/bench-scenes.test.mjs`) nên hai máy đo cùng một dữ liệu.
+
+| Thí nghiệm | Cảnh | Cách đo | Cột trong CSV (`metric`) | Mục kết quả |
+|---|---|---|---|---|
+| E0 độ đúng | n cột liền nhau | Đếm điểm ảnh có màu trên canvas NetV.js (`drawImage` + `getImageData`), so với tổng diện tích cột; đo với `minSize` = 1 (như ứng dụng) và 0 (tắt nâng hình hẹp) | `missing` (%, âm = vẽ dư), `painted`, `expected` | 4.6.1 |
+| E1 khởi tạo | cột; ô lưới + đường đi | Mỗi lần: tạo NetV.js mới (context WebGL 2 mới) → `setScene` → khung đầu | `init_upload`, `first_frame`, `init_total` (ms) | 4.6.2 (G1) |
+| E2 fps | đồ thị, cạnh = 20 × nút, 1.000…50.000 nút | 1 lượt khởi động (bỏ) + 10 lượt × 30 khung; tĩnh và chuyển động (mọi nút trượt tới vị trí ngẫu nhiên) | `fps_raf` (fps theo `requestAnimationFrame`), `frame`, `gpu` (ms), `init_upload` | 4.6.3 (G2) |
+| E3 một bước | n cột, 2 cột đổi chỗ + đổi màu | `setScene` + khung đầu; `patch` = sửa từng phần tử (`rebuildShare` = ∞), `rebuild` = `netv.data()` (`rebuildShare` = 0) | `step_upload`, `step_total` (ms) | 4.6.4 (G3) |
+| E4 phần chữ | n cột + k chữ (mặc định 100) | Như E2, cảnh tĩnh; tách thời gian NetV.js và Canvas 2D | `gpu`, `cpu_text`, `frame` (ms), `cpu_share` (%) | 4.6.5 (G4) |
+
+Mỗi dòng CSV gồm: thí nghiệm, cảnh, số mark, số cạnh, số chữ, biến thể, độ đo, đơn vị, trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất, số lần, tab có hiện không, tên máy, GPU, trình duyệt, DPR, cỡ khung, ngày giờ.
+
+**Lưu ý khi đo:** để tab trang đo hiện trên màn hình (tab ẩn thì trình duyệt giảm `requestAnimationFrame`, fps sai); cắm sạc; đặt "Tên máy" rồi bấm "Tải CSV", chép file vào `Data/render/`. Trên Windows (ANGLE / Direct3D), `gl.finish()` có thể trả về sớm nên `frame`, `gpu` chỉ dùng để so tương đối; số để so với [3, Hình 6, tr. 5] là `fps_raf`.
+
+*Chạy thử 05/12 (máy RTX 3050 Laptop, n nhỏ, 2 lượt – không dùng làm kết quả): trang chạy hết E0–E4; E0 cho thấy không nâng hình hẹp thì 20.000 cột thiếu 100 %, nâng lên 1 điểm ảnh thì vẽ dư; E3 ở 20.000 cột: sửa từng phần tử khoảng 2 ms, `netv.data()` khoảng 136 ms.*
 
 ## 4.6. Kết quả
 

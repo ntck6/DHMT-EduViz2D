@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Hình 3.2 – Rendering Engine của [3] đặt vào 8 bước của [6]; nhánh CPU (chữ) và lớp giao diện PixiJS. Theo mã nguồn NetV.js (nhánh dev) và code của nhóm. Nhóm tự vẽ. -->
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+    <style>
+      .h { font-size: 15px; font-weight: 700; fill: #111827; }
+      .step { fill: #f3f4f6; stroke: #6b7280; stroke-width: 1.2; }
+      .st { font-size: 12.5px; font-weight: 700; fill: #1f2937; }
+      .gpu { fill: #e0f2f1; stroke: #0f766e; stroke-width: 1.4; }
+      .gt { font-size: 12px; fill: #134e4a; }
+      .gc { font-size: 11.5px; fill: #134e4a; font-family: Consolas, 'Courier New', monospace; }
+      .grp { fill: none; stroke: #0f766e; stroke-width: 2; stroke-dasharray: 8 5; }
+      .gl { font-size: 13px; font-weight: 700; fill: #0f766e; }
+      .cpu { fill: #fef3c7; stroke: #b45309; stroke-width: 1.4; }
+      .ct { font-size: 12px; fill: #78350f; }
+      .ui { fill: #f9fafb; stroke: #9ca3af; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ut { font-size: 12px; fill: #4b5563; }
+      .in { fill: #ede9fe; stroke: #6d28d9; stroke-width: 1.4; }
+      .it { font-size: 12px; fill: #4c1d95; }
+      .flow { stroke: #4b5563; stroke-width: 1.4; fill: none; }
+      .lnk { stroke: #9ca3af; stroke-width: 1; stroke-dasharray: 2 3; }
+    </style>
+  </defs>
+
+  <text class="h" x="20" y="26">Bước của [6, ch. 2]</text>
+  <text class="h" x="260" y="26">Cách NetV.js [3] làm (theo bài và mã nguồn)</text>
+  <text class="h" x="690" y="26">Ngoài thư viện</text>
+
+  <!-- Đầu vào: cảnh từ nhóm -->
+  <rect class="in" x="690" y="40" width="250" height="62" rx="6"/>
+  <text class="it" x="700" y="60" font-weight="700">Cảnh của mỗi bước thuật toán</text>
+  <text class="it" x="700" y="76">nhóm viết: sorting.js → netv-part.js</text>
+  <text class="it" x="700" y="92">netv.data() hoặc fill / position …</text>
+
+  <!-- Nhóm NetV.js -->
+  <rect class="grp" x="250" y="44" width="420" height="440" rx="10"/>
+  <text class="gl" x="262" y="476">NetV.js – thư viện của tác giả [3], nhóm không sửa</text>
+
+  <!-- 8 hàng: y = 54 + i*50, h = 40 -->
+  <g>
+    <rect class="step" x="20" y="54" width="210" height="40" rx="6"/><text class="st" x="32" y="79">1. Tạo canvas</text>
+    <rect class="gpu" x="262" y="54" width="396" height="40" rx="6"/><text class="gt" x="274" y="79">tự tạo &lt;canvas&gt; trong thẻ chứa (container)</text>
+
+    <rect class="step" x="20" y="104" width="210" height="40" rx="6"/><text class="st" x="32" y="129">2. Lấy context</text>
+    <rect class="gpu" x="262" y="104" width="396" height="40" rx="6"/><text class="gc" x="274" y="129">getContext('webgl2')</text>
+
+    <rect class="step" x="20" y="154" width="210" height="40" rx="6"/><text class="st" x="32" y="179">3. Viewport</text>
+    <rect class="gpu" x="262" y="154" width="396" height="40" rx="6"/><text class="gt" x="274" y="179">kích thước khung × devicePixelRatio</text>
+
+    <rect class="step" x="20" y="204" width="210" height="40" rx="6"/><text class="st" x="32" y="229">4. Buffer</text>
+    <rect class="gpu" x="262" y="204" width="396" height="40" rx="6"/><text class="gt" x="274" y="221">buffer theo thể hiện (vertexAttribDivisor = 1);</text><text class="gt" x="274" y="237">ghi bị động khi vẽ lại (mục 3.2.2)</text>
+
+    <rect class="step" x="20" y="254" width="210" height="40" rx="6"/><text class="st" x="32" y="279">5. Ma trận</text>
+    <rect class="gpu" x="262" y="254" width="396" height="40" rx="6"/><text class="gt" x="274" y="279">ma trận 3×3: điểm ảnh → không gian clip</text>
+
+    <rect class="step" x="20" y="304" width="210" height="40" rx="6"/><text class="st" x="32" y="329">6. Shader</text>
+    <rect class="gpu" x="262" y="304" width="396" height="40" rx="6"/><text class="gt" x="274" y="321">GLSL ES 3.00; 1 hình chữ nhật mẫu 4 đỉnh,</text><text class="gt" x="274" y="337">fragment cắt thành chữ nhật / tròn / tam giác / chữ thập</text>
+
+    <rect class="step" x="20" y="354" width="210" height="40" rx="6"/><text class="st" x="32" y="379">7. Tham số shader</text>
+    <rect class="gpu" x="262" y="354" width="396" height="40" rx="6"/><text class="gt" x="274" y="379">uniform: ma trận chiếu, scale, translate</text>
+
+    <rect class="step" x="20" y="404" width="210" height="40" rx="6"/><text class="st" x="32" y="429">8. Vẽ</text>
+    <rect class="gpu" x="262" y="404" width="396" height="40" rx="6"/><text class="gc" x="274" y="421">drawArraysInstanced</text><text class="gt" x="274" y="437">1 lệnh cho mọi cạnh, 1 lệnh cho mọi nút</text>
+  </g>
+  <g class="lnk">
+    <line x1="230" y1="74" x2="262" y2="74"/><line x1="230" y1="124" x2="262" y2="124"/>
+    <line x1="230" y1="174" x2="262" y2="174"/><line x1="230" y1="224" x2="262" y2="224"/>
+    <line x1="230" y1="274" x2="262" y2="274"/><line x1="230" y1="324" x2="262" y2="324"/>
+    <line x1="230" y1="374" x2="262" y2="374"/><line x1="230" y1="424" x2="262" y2="424"/>
+  </g>
+
+  <!-- cảnh → bước 4 -->
+  <path class="flow" d="M815,102 V224 H660" marker-end="url(#ar)"/>
+
+  <!-- Vòng lặp mỗi khung -->
+  <rect class="in" x="690" y="250" width="250" height="78" rx="6"/>
+  <text class="it" x="700" y="270" font-weight="700">Mỗi khung (ticker → rAF)</text>
+  <text class="it" x="700" y="286">CPU tính vị trí, độ nảy, chiều cao</text>
+  <text class="it" x="700" y="302">của hình đang chuyển động → gọi</text>
+  <text class="it" x="700" y="318">position(), height(); rồi netv.draw()</text>
+  <path class="flow" d="M690,300 H676 V424 H660" marker-end="url(#ar)"/>
+
+  <!-- Nhánh CPU -->
+  <rect class="cpu" x="690" y="354" width="250" height="78" rx="6"/>
+  <text class="ct" x="700" y="374" font-weight="700">Nhánh CPU: Canvas 2D (chữ)</text>
+  <text class="ct" x="700" y="390">fillText [6, ch. 7]; thay plugin nhãn SVG</text>
+  <text class="ct" x="700" y="406">của [3, mục 3.2.5]; vẽ chồng lên lớp</text>
+  <text class="ct" x="700" y="422">NetV.js – cùng là canvas, xuất PNG được</text>
+
+  <!-- Màn hình: 3 lớp -->
+  <text class="h" x="20" y="512">Màn hình: 3 lớp chồng nhau (từ trên xuống)</text>
+  <rect class="ui" x="20" y="524" width="430" height="22" rx="4"/><text class="ut" x="30" y="540">PixiJS – giao diện: chuột, tooltip, chú thích (ngoài phương pháp)</text>
+  <rect class="cpu" x="20" y="550" width="430" height="22" rx="4"/><text class="ct" x="30" y="566">Canvas 2D – chữ (nhánh CPU)</text>
+  <rect class="gpu" x="20" y="576" width="430" height="22" rx="4"/><text class="gt" x="30" y="592">NetV.js (WebGL 2) – mọi hình của dữ liệu (GPU)</text>
+  <text class="ut" x="470" y="566">"Vẽ lai" trong báo cáo = 2 lớp dưới. PixiJS mở một context WebGL riêng,</text>
+  <text class="ut" x="470" y="584">chỉ cho giao diện – không vẽ dữ liệu.</text>
+</svg>

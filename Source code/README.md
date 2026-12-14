@@ -1,6 +1,6 @@
 # EduViz2D – mã nguồn
 
-Ứng dụng web minh họa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đồ thị) và so sánh cách chạy trên CPU, trên GPU (WebGL 2) và lai CPU+GPU. Giao diện dùng HTML5 + PixiJS; hình (cột, ô, nút, cạnh) vẽ bằng thư viện NetV.js [3] (WebGL 2), chữ vẽ bằng Canvas 2D. Viết bằng HTML, CSS và JavaScript thuần: hai thư viện đã tải sẵn trong `lib/`, không cần cài, không cần build.
+Ứng dụng web minh họa cấu trúc dữ liệu và giải thuật (sắp xếp, tìm kiếm, đệ quy, đồ thị). Thuật toán chạy trên CPU. Giao diện dùng HTML5 + PixiJS; hình (cột, ô, nút, cạnh) vẽ bằng thư viện NetV.js [3] (WebGL 2), chữ vẽ bằng Canvas 2D. Viết bằng HTML, CSS và JavaScript thuần: hai thư viện đã tải sẵn trong `lib/`, không cần cài, không cần build.
 
 ## Chạy thử
 Không mở `index.html` bằng cách nhấp đúp, vì lệnh `import` không chạy trên `file://`. Dùng một trong hai cách:
@@ -39,8 +39,6 @@ js/
   core/                 Phần dùng chung cho mọi bài
     controls.js           Bảng điều khiển: slider, button, checkbox, select, readout, note
     playback.js           Làm lại / Lùi / Chạy / Tiếp + tốc độ ở thanh dưới khung vẽ
-    view.js               Đổi tọa độ thế giới ↔ điểm ảnh (fitView)
-    draw.js               Vẽ hệ trục, mũi tên, nhãn chữ
     drag.js               Kéo-thả đối tượng (sáng lên khi rê chuột tới, Esc để hủy lần kéo)
     input.js              Phím tắt chung (Esc, Delete, giữ Shift) và lăn chuột trên khung vẽ
     interaction.js        Tính toán cho thao tác chung: chọn, bấm đúp, hệ số phóng khi lăn chuột, cạnh gần con trỏ
@@ -58,10 +56,10 @@ js/
     hybrid.js             Định dạng cảnh (cột, hình tròn, cạnh, chữ) + vòng đời setScene / draw(t) + đo thời gian
     netv-part.js          Phần GPU: đổi cảnh thành nút / cạnh của thư viện NetV.js, chỉ cập nhật phần tử đổi
     cpu-part.js           Phần CPU: vẽ chữ bằng Canvas 2D
-  cs/                   Giao diện 3 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm hàng loạt), graph.js (Đồ thị, có chế độ lưới)
-  dsa/                  (sẽ tạo) Thuật toán, không import PixiJS: cpu/ (A), gpu/ (C), hybrid/ (B) – xem KE_HOACH_DSA.md mục 2
+  cs/                   Giao diện 4 bài: sorting.js (Sắp xếp), search.js (Tìm kiếm), recursion.js + recursion/ (Đệ quy – giai thừa, Fibonacci, Tháp Hà Nội, N quân hậu), graph.js (Đồ thị, có chế độ lưới)
+  dsa/cpu/              Thuật toán (bản nhanh + bản từng bước + mã giả), không import PixiJS
   _template/            Bài mẫu để sao chép
-benchmark/env.js        Ghi tên GPU, trình duyệt, kích thước khung vẽ vào mỗi lần đo
+benchmark/              Trang đo cho Ch4 (mở /benchmark/): index.html, bench.js (E0–E4), scenes.js (cảnh, seed cố định), env.js (tên GPU, trình duyệt)
 tests/                  Kiểm tra bằng node --test
 ```
 
@@ -109,14 +107,11 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
 | `controls.checkbox(label, checked, onChange)` | Bật/tắt | Hiện vector |
 | `controls.readout(label)` → hàm `set(text)` | Hiện kết quả | `Thời gian = 12.4 ms` |
 | `createPlayback(controls, { onPlay, onReset, onStep, speed })` | Bài có chuyển động | `if (playback.playing) ...` |
-| `fitView({ width, height, needX, needY })` | Vẽ theo đơn vị thật, tỉ lệ x:y bằng nhau | `view.toScreen({ x, y })`, `view.toWorld(pos)` |
-| `drawAxes(graphics, labelLayer, view, { xLabel, yLabel })` | Hệ trục có lưới | Biểu đồ thời gian theo n |
-| `drawArrow(graphics, from, dx, dy, color)` | Mũi tên | Cạnh có hướng của đồ thị |
 | `makeDraggable(target, { onStart, onDrag, onCancel })` | Kéo-thả; `onCancel` khi người dùng nhấn Esc lúc đang kéo | Node đồ thị |
 | `createSelection(onChange)` | Đối tượng đang chọn (`id`, `set`, `clear`) | Đỉnh đang chọn |
 | `createDoubleTap()` | Bấm đúp / chạm đúp (gọi trong `pointerdown`) | Thêm node |
 | `listenShortcuts(controls, { onEscape, onDelete, onShift })` | Esc bỏ chọn, Delete xóa, giữ Shift | Xóa node đang chọn |
-| `listenWheel(host, controls, (factor, pos) => …)` + `zoomViewAt(base, zoom, focus, anchor)` | Lăn chuột để phóng to tại con trỏ | Đồ thị lớn |
+| `listenWheel(host, controls, (factor, pos) => …)` | Lăn chuột để phóng to tại con trỏ | Đồ thị lớn |
 
 **Quy ước thao tác chung** (mọi bài làm giống nhau để người học chỉ học một lần): bấm để chọn · **chuột trái** kéo để di chuyển · **chuột phải** kéo lên / xuống để đổi giá trị (`dragAction`; menu chuột phải đã tắt chung cho mọi bài ngay trong `index.html`; `makeDraggable` chỉ kéo bằng chuột trái; màn hình cảm ứng chọn chế độ ở bảng điều khiển) · bấm đúp chỗ trống để thêm · Delete (và một nút "Xóa" cho máy cảm ứng) để xóa · Esc để bỏ chọn hoặc hủy lúc đang kéo · lăn chuột để phóng to tại con trỏ · Space / → / R cho Play / Step / Reset. Mẫu: `js/cs/sorting.js` (chuột trái / chuột phải), `js/_template/lesson-template.js` (kéo-thả, Play/Pause).
 
@@ -142,7 +137,7 @@ renderer.draw(t);                               // mỗi khung, t ∈ [0, 1] là
 Phím tắt trong mọi bài có Play/Pause: **Space** = Play/Pause, **→** = Step, **R** = Reset. Thanh tiêu đề có nút **Xuất PNG**, **Quay video** (WebM; bấm lần nữa để dừng và tải về) và **Toàn màn hình**. Ảnh và video chỉ chụp khung vẽ: thông tin bước muốn có trong đó thì đưa vào `setCaption`, không chỉ để ở bảng điều khiển.
 
 ## Đo cho Ch.4
-Kế hoạch đo nằm ở `Documents/ke-hoach/KE_HOACH_DSA.md`, mục 2 (ngày CN 6/12): ba cách sắp xếp với n = 2¹⁰ … 2²², tách thời gian sắp xếp, chép CPU↔GPU và trộn; chọn số khối k; đo tìm kiếm hàng loạt. Mỗi CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.
+Chạy `python serve.py`, mở http://localhost:5173/benchmark/, đặt "Tên máy", bấm **Chạy**, rồi **Tải CSV** và chép file vào `Data/render/`. Ý nghĩa từng thí nghiệm E0–E4: `Documents/bao-cao/Ch4. Cai dat va thu nghiem.md` mục 4.5.1; người làm: `Documents/ke-hoach/KE_HOACH.md` (việc B1). Mỗi dòng CSV ghi kèm thông tin máy lấy từ `benchmark/env.js`.
 
 Khi đo phải để cửa sổ hiện trên màn hình và đóng các tab khác. Máy có 2 GPU thì kiểm tra cột tên GPU.
 
