@@ -1,10 +1,10 @@
 # Chương 5. Kết luận và hướng phát triển
 
-> Khung dọn lại tối 01/12/2026. Người viết: **A**. Viết sau khi có số đo (T2 7 – T3 8/12).
+> Khung dọn lại tối 01/12/2026. Người viết: **A**. Viết sau khi có số đo (việc A5 trong `KE_HOACH.md`).
 
 ## 5.1. Kết luận
 
-- Đã khảo sát số liệu 4 công trình về vẽ trên trình duyệt ([1]–[5]) theo cùng khung 8 bước của [6].
+- Đã khảo sát số liệu 5 công trình về vẽ trên trình duyệt ([1]–[5]) theo cùng khung 8 bước của [6].
 - Đã dùng thư viện [3] NetV.js theo cách chia việc của [2], [3] (WebGL 2 instancing vẽ hình, Canvas 2D vẽ chữ) làm bộ vẽ cho 4 bài DSA với 19 thuật toán (sắp xếp 9, tìm kiếm 2, đệ quy 4, đồ thị 4); nhóm tự viết phần nạp từng bước và chuyển động.
 - Kết quả đo: trả lời G1–G4; so fps theo số nút với [3] Hình 6 trên máy 1 và máy 2. [điền]
 

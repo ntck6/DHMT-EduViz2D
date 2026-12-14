@@ -1,6 +1,6 @@
 # DHMT – EduViz2D
 
-Đồ án môn Đồ họa máy tính: xây dựng ứng dụng 2D (tĩnh và động) dựa vào HTML5 + WebGL hỗ trợ giáo dục. Nội dung: cấu trúc dữ liệu và giải thuật, so sánh chạy trên CPU, GPU và lai CPU+GPU (kế hoạch: `Documents/ke-hoach/KE_HOACH.md`).
+Đồ án môn Đồ họa máy tính: xây dựng ứng dụng 2D (tĩnh và động) dựa vào HTML5 + WebGL hỗ trợ giáo dục. Nội dung: trực quan hóa 19 thuật toán cấu trúc dữ liệu và giải thuật; thuật toán chạy trên CPU, hình vẽ bằng thư viện NetV.js (WebGL 2), chữ vẽ bằng Canvas 2D (kế hoạch: `Documents/ke-hoach/KE_HOACH.md`).
 
 | Thư mục | Nội dung |
 |---|---|
@@ -23,10 +23,12 @@ git clone https://github.com/ntck6/DHMT-EduViz2D.git
 
 3. Mở thư mục `Source code` bằng VS Code → nhấp phải `index.html` → *Open with Live Server*.
 4. Đọc `Source code/README.md`, rồi mở trang với `?dev#template` để xem bài mẫu.
-5. Xem việc đang làm trong `Documents/ke-hoach/KE_HOACH.md` mục 2; phần đầu mỗi file bài trong `Source code/js/cs/` có danh sách việc cần làm.
+5. Xem việc đang làm trong `Documents/ke-hoach/KE_HOACH.md` mục 2 (bắt đầu) và mục 3 (việc theo từng người).
 
 ## Quy trình làm việc với Git
 Mỗi bài làm trên một nhánh riêng, không commit thẳng vào `main`.
+
+**Lưu ý 14/12/2026:** `main` đang cũ. Cho tới khi nhánh `Cuong` được gộp vào `main`, ở bước 1 dùng `git switch Cuong` thay cho `git switch main`.
 
 1. Lấy bản mới nhất và tạo nhánh:
 

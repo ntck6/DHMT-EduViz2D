@@ -16,7 +16,8 @@ Cập nhật 06/12/2026. File này gộp từ các file `THIET_KE_*` và `KE_HOA
 - **Mã giả:**
   - Viết đủ như giáo trình, mỗi dòng một lệnh, 4 dấu cách là một mức thụt.
   - Mỗi bước mang `line` (dòng đang chạy) và `via` (các dòng vừa đi qua), đếm từ 1.
-  - Chú thích đứng sau lệnh hiện thành hàng riêng bên dưới lệnh (class `cm-below`).
+  - Chú thích đứng sau lệnh hiện cùng hàng nếu đủ chỗ, không đủ thì cả câu xuống hàng ngay dưới lệnh (14/12).
+  - Thụt lề mỗi mức từ 1,25em đến 2em: rộng nhất có thể mà lệnh dài nhất vẫn nằm trên một hàng. Cả 4 bài dùng từ khóa tiếng Anh (`for`, `while`, `if`, `return`), chú thích tiếng Việt.
   - Test kiểm hai điều: mọi dòng đều được đi qua; mỗi bước rơi vào dòng có nội dung khớp.
 - **Màu trạng thái** (lấy từ `COLOR` trong `core/theme.js`):
   - xám: chưa xét;
@@ -88,7 +89,7 @@ Cập nhật 06/12/2026. File này gộp từ các file `THIET_KE_*` và `KE_HOA
 
 | Thuật toán | Giới hạn | Phần riêng ở khung trái | Mã giả |
 |---|---|---|---|
-| Giai thừa | n = 1–10 | Dãy thẻ n … 1, nhân dần ngược lên | 4 dòng |
+| Giai thừa | n = 0–10 (14/12 thêm 0! = 1: một lời gọi `fact(0)`, dừng ngay) | Dãy thẻ n … 1, nhân dần ngược lên | 4 dòng |
 | Fibonacci | n = 1–10; công tắc "Có nhớ" | Bảng nhớ F(0)…F(n). Không nhớ: n = 10 cần 177 lời gọi; có nhớ: 19 lời gọi | 4 dòng; có nhớ: 10 dòng (có hàm bọc) |
 | Tháp Hà Nội | 1–8 đĩa, A → C | Cọc và đĩa; đĩa nhấc lên, trượt, hạ xuống | 7 dòng |
 | N quân hậu | N = 4–8; "Tìm 1 lời giải", hoặc "Tìm mọi lời giải" khi N ≤ 6 | Bàn cờ N×N, ký hiệu ♛ trên đế tròn, ô bị ăn có dấu ×, chuỗi chấm nối tới quân hậu đang ăn | 21 dòng (`solveNQueens`, `place`, `safe`); mọi lời giải: 22 dòng |
@@ -151,7 +152,7 @@ Mỗi thuật toán thêm đúng một ý mới so với thuật toán trước:
 |---|---|---|
 | Sắp xếp | cột → giá trị (khi n ≤ 64) | số nguyên 1–100; n từ 2 đến 65.536 |
 | Tìm kiếm | ô → giá trị; tam giác → x | giá trị 1–999; x từ 0 đến 1000 |
-| Đệ quy | vùng hình bên trái → n / số đĩa / N; bước 0 bấm ô hàng 0 để đặt sẵn hậu đầu | giữ giới hạn cũ: n 1–10, 1–8 đĩa, N 4–8 |
+| Đệ quy | vùng hình bên trái → n / số đĩa / N; bước 0 bấm ô hàng 0 để đặt sẵn hậu đầu | giữ giới hạn cũ: n 0–10 (giai thừa), 1–10 (Fibonacci), 1–8 đĩa, N 4–8 |
 | Đồ thị | số trọng số → gõ (bấm một lần vẫn +1) | 1–9 |
 
 **Quy tắc cho tìm nhị phân (A quyết):**

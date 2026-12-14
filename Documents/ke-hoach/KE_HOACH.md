@@ -1,51 +1,120 @@
 # Kế hoạch – EduViz2D
 
-Cập nhật 06/12/2026 · **Nộp T5 10/12/2026** · Thiết kế bài học: `THIET_KE_BAI_HOC.md` · Đối chiếu yêu cầu: `KIEM_TRA_YEU_CAU.md`
+Cập nhật **14/12/2026** · Thiết kế bài học: `THIET_KE_BAI_HOC.md` · Đối chiếu yêu cầu của thầy: `KIEM_TRA_YEU_CAU.md`
 
-## 1. Đồ án
+> **Ngày nộp: [A điền sau khi xác nhận].** Lịch cũ ghi 10/12 đã qua. Quy định của thầy: nộp **đúng ngày thi lý thuyết**, không gửi trước, không gửi sau.
 
-- **Phần mềm (✅ xong, đã dừng thêm tính năng):**
-  - dạy 19 thuật toán DSA trong 4 bài: Sắp xếp 9, Tìm kiếm 2, Đệ quy 4, Đồ thị 4;
-  - người học tự nhập dữ liệu;
-  - `npm test` 152/152.
-- **Cách vẽ theo [3] NetV.js:**
-  - thư viện NetV.js (WebGL 2) vẽ hình;
-  - Canvas 2D vẽ chữ;
-  - PixiJS nhận chuột.
-- **Thuật toán chạy trên CPU.** Mốc so sánh CPU và WebGL 1 lấy từ số liệu bài báo (Ch2), không đo lại.
+## 1. Đang ở đâu
 
-## 2. Việc còn lại
+| Phần | Trạng thái | Còn thiếu |
+|---|---|---|
+| Phần mềm: 4 bài, 19 thuật toán | ✅ Xong, đã dừng thêm tính năng; `npm test` 155/155 | – |
+| Trang đo `Source code/benchmark/` (E0–E4) | ✅ Xong | **Chưa có số đo chính thức** |
+| Ch1, Ch2 | ✅ Gần xong | Ch1: dòng đếm điểm ảnh *(chưa kiểm)*; Ch2: hàng "Nhóm" của Bảng 2.2 |
+| Ch3 | ✅ Có đủ hình, bảng, mã giả | C rà và viết kỹ mục 3.3.2 (shader) |
+| Ch4 | 🟡 Có giả thuyết, dữ liệu, cách đo | Cấu hình máy, mục 4.6 kết quả, 4.7 bàn luận |
+| Ch5 | 🟡 Có khung | Kết quả đo (5.1), viết thành đoạn văn |
+| Slide | 🟡 Có Ch1–2 (31 slide), Ch3 (25 slide) | Ch4, Ch5, bản PDF |
+| Doc (Word + PDF), Data, Video, BTLopNha, Personal Information | ❌ Chưa có | Xem mục 3 |
 
-| Ngày | A | B | C |
-|---|---|---|---|
-| CN 6/12 | Chụp hình app | **Đo trên 2 máy** (GPU rời, GPU tích hợp) bằng `benchmark/`; CSV vào `Data/render/` | Đo riêng phần GPU |
-| T2–T3 7–8/12 | Ch2 §2.6–2.7, Ch5; ghép Doc | **Ch3, Ch4** (G1–G4) | Ch3 phần shader |
-| T4 9/12 | Slide; Personal Information; cập nhật `KIEM_TRA_YEU_CAU.md` | BTLopNha; slide phần lai | Video demo; slide phần GPU |
-| T5 10/12 | **Nộp** (Google Drive + email) | | |
+**Cách vẽ theo [3] NetV.js:** thư viện NetV.js (WebGL 2) vẽ hình, Canvas 2D vẽ chữ, PixiJS nhận chuột. Thuật toán chạy trên CPU. Mốc so sánh CPU và WebGL 1 lấy từ số liệu bài báo (Ch2), không đo lại.
+
+## 2. Bắt đầu làm (B, C đọc trước)
+
+**Lấy code từ nhánh `Cuong`.** Nhánh `main` đang cũ: chưa có trang đo, chưa có bài Đệ quy và các file báo cáo mới. Khi A gộp `Cuong` vào `main` xong (việc A1) thì dùng `main` như bình thường.
+
+```powershell
+git fetch origin
+```
+
+```powershell
+git switch Cuong
+```
+
+```powershell
+git pull
+```
+
+```powershell
+git switch -c ten-nhanh-cua-ban
+```
+
+Chạy ứng dụng: mở thư mục `Source code`, chạy `python serve.py`.
+- Ứng dụng: http://localhost:5173
+- Trang đo: http://localhost:5173/benchmark/
+
+**Tránh sửa trùng file:** mỗi người chỉ sửa file ghi ở cột "Nộp ở đâu" của mình. Làm xong thì đẩy nhánh, mở Pull Request và báo A đánh dấu ✅ vào mục 3.
+
+## 3. Việc còn lại theo từng người
+
+Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
+
+### A (trưởng nhóm)
+
+| # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
+|---|---|---|---|---|
+| A1 | Commit, đẩy nhánh `Cuong`, mở Pull Request gộp vào `main` | GitHub | – | ⬜ |
+| A2 | Xác nhận ngày nộp; hỏi thầy **đề BTLopNha**; báo cho B, C | Dòng đầu file này | – | ⬜ |
+| A3 | Chốt tên nhóm; họ tên, MSSV, tên giảng viên, bảng phân công | `Personal Information/`, `Ch0` (bìa) | B, C gửi thông tin | ⬜ |
+| A4 | Ch1: dòng đếm điểm ảnh; Ch2: hàng "Nhóm" của Bảng 2.2 (và slide 28) | `Ch1`, `Ch2`, `Slide/` | B1 | ⬜ |
+| A5 | Viết Ch5; kết quả chính ở Tóm tắt | `Ch5`, `Ch0` | B2 | ⬜ |
+| A6 | Ghép Word, tạo mục lục, xóa ghi chú nháp, xuất PDF | `Doc/` | Đủ 5 chương | ⬜ |
+| A7 | Slide Ch5; gộp các deck, xuất PDF, kèm font Montserrat | `Slide/` | A5, B3 | ⬜ |
+| A8 | Kiểm 8 thư mục, đưa lên Google Drive, gửi email `[K2024-CLC-DHMT-TEN NHOM]` | Google Drive | Tất cả | ⬜ |
+
+### B
+
+| # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
+|---|---|---|---|---|
+| **B1** | **Đo trên 2 máy** (GPU rời, GPU tích hợp): chạy E0–E4, bấm "Tải CSV". Làm theo `Ch4` mục 4.5.1. Ghi lại CPU, RAM, tên và phiên bản trình duyệt, tần số màn hình | `Data/render/` (mỗi máy một CSV, ghi đúng "Tên máy") | – | ⬜ |
+| B2 | Ch4: cấu hình máy (4.2), số chữ (4.4), kết quả kèm biểu đồ (4.6.1–4.6.5), bàn luận G1–G4 (4.7) | `Ch4` | B1 | ⬜ |
+| B3 | Slide Ch4 | `Slide/` | B2 | ⬜ |
+| B4 | BTLopNha (.doc + .pdf) | `BTLopNha/` | A2 (có đề) | ⬜ |
+
+### C
+
+| # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
+|---|---|---|---|---|
+| C1 | Ch3 mục 3.3.2: đọc shader trong mã nguồn NetV.js, viết kỹ phần vertex / fragment shader và instancing; ghi "theo mã nguồn" | `Ch3` mục 3.3.2 | – | ⬜ |
+| C2 | Cùng B đo máy thứ 2; xem kỹ đồ thị 50.000 nút / 1 triệu cạnh và E0 | `Data/render/` | – | ⬜ |
+| C3 | Video demo 4 bài (nút "Quay video" có sẵn; gợi ý cảnh quay ở `Video clip/README.md`) | `Video clip/` | – | ⬜ |
+| C4 | Rà slide phần shader của Ch3 cho khớp C1 | `Slide/Chuong-3-Phuong-phap.pptx` | C1 | ⬜ |
+
+## 4. Thứ tự làm
+
+| Đợt | Làm cùng lúc | Ghi chú |
+|---|---|---|
+| 1 – làm ngay | A1, A2, A3 · **B1** · C1, C2, C3 | Không việc nào ở đây phải chờ số đo |
+| 2 – có số đo | B2 · A4 · C4 | **B1 chậm thì cả đợt này chậm** |
+| 3 – có Ch4 | A5 · B3 · B4 (khi có đề) | |
+| 4 – đóng gói | A6, A7, A8 | Làm xong trước ngày thi; chỉ **gửi** đúng ngày thi |
 
 **Nếu thiếu giờ:** chỉ đo trên 1 máy và bớt các cỡ n lớn. **Không cắt:** 4 bài và trang đo.
 
-## 3. Báo cáo
+**Chờ A quyết (không bắt buộc):** đổi nốt chữ tiếng Việt trong lệnh mã giả của Counting, Radix, Bitonic, Fibonacci có nhớ, Tháp Hà Nội, N quân hậu sang tiếng Anh cho giống các bài khác.
 
-| Chương | Người viết | Còn thiếu |
-|---|---|---|
-| Ch0 | A | Tên nhóm, MSSV, kết quả chính |
-| Ch1 | A | Dòng groundtruth đếm điểm ảnh *(chưa kiểm)*: làm ở buổi đo hoặc bỏ |
-| Ch2 | A, B, C | Dòng "Nhóm" của Bảng 2.2 (điền sau khi đo) |
-| Ch3 | B (shader: C) | Đã đủ (Hình 3.1–3.10); C bổ sung phần shader |
-| Ch4 | B | Toàn bộ số đo và bàn luận theo G1–G4 |
-| Ch5 | A | Toàn bộ, kèm hướng phát triển: nhảy bước, mũ, nội suy, băm, A*, Bellman–Ford, Floyd–Warshall, Kruskal, WebGPU [4], [5] |
+## 5. Đã hoàn thành
 
-**Giả thuyết kiểm ở Ch4:**
+| Việc | Ngày |
+|---|---|
+| 4 bài, 19 thuật toán, bộ vẽ NetV.js + Canvas 2D | 06/12 |
+| Trang đo E0–E4 (mới chạy thử với n nhỏ, không dùng làm kết quả) | 05/12 |
+| Người học tự nhập dữ liệu ở cả 4 bài; mã giả đầy đủ 19 thuật toán | 06/12 |
+| Ch1, Ch2, Ch3 có nội dung, hình và bảng; đủ 6 PDF tài liệu | 06/12 |
+| Slide Ch1–2 và Ch3 | 07/12 |
+| Giai thừa thêm n = 0; mã giả bài Đồ thị đổi sang tiếng Anh; thụt hàng mã giả rõ hơn ở cả 4 bài | 14/12 |
 
-| | Giả thuyết | Đối chiếu |
-|---|---|---|
-| G1 | Khởi tạo (tạo NetV.js + nạp cả cảnh) tăng theo n và tốn hơn một khung nhiều lần | [3] mục 3.2.2 · [5] mục 4.1 · [2] Hình 7 |
-| G2 | Đồ thị mật độ 20: fps giảm theo số nút, cùng dạng [3] Hình 6 | [3] Hình 6 · [2] Hình 7 · [4] Hình 3 |
-| G3 | Mỗi bước chỉ sửa phần tử đổi nhanh hơn `netv.data()` nhiều lần khi n lớn | [3] mục 3.2.2 |
-| G4 | Phần chữ chỉ chiếm phần nhỏ thời gian mỗi khung; GPU tích hợp chậm hơn GPU rời | [3] mục 3.2.5 · [4] Hình 4 |
+## 6. Giả thuyết kiểm ở Ch4
 
-**Quy ước:**
+| | Giả thuyết | Thí nghiệm | Đối chiếu |
+|---|---|---|---|
+| G1 | Khởi tạo (tạo NetV.js + nạp cả cảnh) tăng theo n và tốn hơn một khung nhiều lần | E1 | [3] mục 3.2.2 · [5] mục 4.1 · [2] Hình 7 |
+| G2 | Đồ thị mật độ 20: fps giảm theo số nút, cùng dạng [3] Hình 6 | E2 | [3] Hình 6 · [2] Hình 7 · [4] Hình 3 |
+| G3 | Mỗi bước chỉ sửa phần tử đổi nhanh hơn `netv.data()` nhiều lần khi n lớn | E3 | [3] mục 3.2.2 |
+| G4 | Phần chữ chỉ chiếm phần nhỏ thời gian mỗi khung; GPU tích hợp chậm hơn GPU rời | E4 | [3] mục 3.2.5 · [4] Hình 4 |
+
+## 7. Quy ước khi viết
+
 - Số liệu trích từ bài báo phải ghi kèm bảng / hình / trang.
 - Chỉ mô tả tính năng đã cài.
 - Trước khi ghép Word, xóa mọi ghi chú nháp (`> Khung…`, `⚠`, `[điền …]`).

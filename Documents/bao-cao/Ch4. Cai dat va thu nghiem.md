@@ -1,6 +1,6 @@
 # Chương 4. Cài đặt và thử nghiệm
 
-> Khung dọn lại tối 01/12/2026. Theo `FORMAT_PRESENTATION.md`: dùng code có sẵn và tự viết để minh họa giải pháp ở Ch3; nêu mục đích, kết quả, bàn luận. Theo `MANUAL_FAULT.md` mục 6, 7: nêu rõ độ đo và tập dữ liệu thử nghiệm. Người viết: **B** (số đo phần GPU: **C**). Số liệu điền sau buổi đo CN 6/12.
+> Khung dọn lại tối 01/12/2026. Theo `FORMAT_PRESENTATION.md`: dùng code có sẵn và tự viết để minh họa giải pháp ở Ch3; nêu mục đích, kết quả, bàn luận. Theo `MANUAL_FAULT.md` mục 6, 7: nêu rõ độ đo và tập dữ liệu thử nghiệm. Người viết: **B** (số đo phần GPU: **C**). Số liệu điền sau buổi đo (việc B1 trong `KE_HOACH.md`).
 
 ## 4.1. Mục đích thử nghiệm – giả thuyết
 
@@ -72,7 +72,7 @@ Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchm
 
 Mỗi dòng CSV gồm: thí nghiệm, cảnh, số mark, số cạnh, số chữ, biến thể, độ đo, đơn vị, trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất, số lần, tab có hiện không, tên máy, GPU, trình duyệt, DPR, cỡ khung, ngày giờ.
 
-**Lưu ý khi đo:** để tab trang đo hiện trên màn hình (tab ẩn thì trình duyệt giảm `requestAnimationFrame`, fps sai); cắm sạc; đặt "Tên máy" rồi bấm "Tải CSV", chép file vào `Data/`. Trên Windows (ANGLE / Direct3D), `gl.finish()` có thể trả về sớm nên `frame`, `gpu` chỉ dùng để so tương đối; số để so với [3, Hình 6, tr. 5] là `fps_raf`.
+**Lưu ý khi đo:** để tab trang đo hiện trên màn hình (tab ẩn thì trình duyệt giảm `requestAnimationFrame`, fps sai); cắm sạc; đặt "Tên máy" rồi bấm "Tải CSV", chép file vào `Data/render/`. Trên Windows (ANGLE / Direct3D), `gl.finish()` có thể trả về sớm nên `frame`, `gpu` chỉ dùng để so tương đối; số để so với [3, Hình 6, tr. 5] là `fps_raf`.
 
 *Chạy thử 05/12 (máy RTX 3050 Laptop, n nhỏ, 2 lượt – không dùng làm kết quả): trang chạy hết E0–E4; E0 cho thấy không nâng hình hẹp thì 20.000 cột thiếu 100 %, nâng lên 1 điểm ảnh thì vẽ dư; E3 ở 20.000 cột: sửa từng phần tử khoảng 2 ms, `netv.data()` khoảng 136 ms.*
 

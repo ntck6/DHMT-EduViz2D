@@ -90,7 +90,16 @@ test('mỗi dòng mã giả được đi qua (line hoặc via) ít nhất một 
   }
 });
 
-test('probe tô dòng có phép so sánh, found tô dòng return', () => {
+test('mã giả dùng từ khóa tiếng Anh như 3 bài kia, thụt lề đúng bội số 4 dấu cách', () => {
+  for (const [id, lines] of Object.entries(CODE)) {
+    for (const line of lines) {
+      assert.doesNotMatch(line.split('//')[0], /nếu|trong khi|trả về|ngược lại|với/, `${id}: "${line}" còn từ khóa tiếng Việt`);
+      assert.equal(line.match(/^ */)[0].length % 4, 0, `${id}: "${line}"`);
+    }
+  }
+});
+
+test('probe tô dòng có phép so sánh, found / miss tô dòng return', () => {
   for (const id of ['sequential', 'binary']) {
     for (const s of run(id, [1, 3, 5, 7, 9], 7)) {
       if (s.t === 'probe') assert.match(CODE[id][s.line - 1], /[=<>]/);

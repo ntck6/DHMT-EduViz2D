@@ -196,20 +196,20 @@ export function mount({ root, app, controls, panel, width, height, createNetVLay
     const ds = DS[meta().ds].name.toLowerCase();
     if (s.t === 'push') {
       const from = s.from >= 0 ? L(s.from) : null;
-      if (algo === 'bfs') return { tag: 'Vào hàng đợi', title: `Cho ${v} vào cuối hàng đợi`, text: from ? `${v} kề ${from} và chưa được đánh dấu → đánh dấu, cha[${v}] = ${from}, cách S ${s.key} bước. Vào cuối nên phải chờ mọi ${unit()} gần hơn ra trước.` : 'Bắt đầu: đánh dấu S và cho vào hàng đợi.' };
+      if (algo === 'bfs') return { tag: 'Vào hàng đợi', title: `Cho ${v} vào cuối hàng đợi`, text: from ? `${v} kề ${from} và chưa được đánh dấu → đánh dấu, parent[${v}] = ${from}, cách S ${s.key} bước. Vào cuối nên phải chờ mọi ${unit()} gần hơn ra trước.` : 'Bắt đầu: đánh dấu S và cho vào hàng đợi.' };
       if (algo === 'dfs') return { tag: 'Vào ngăn xếp', title: `Cho ${v} lên đỉnh ngăn xếp`, text: from ? `${v} kề ${from}, chưa thăm. Thẻ vào sau cùng sẽ ra TRƯỚC → DFS đi tiếp theo hướng mới nhất, càng lúc càng sâu.` : 'Bắt đầu: cho S lên ngăn xếp.' };
       if (algo === 'dijkstra') {
         if (!from) return { tag: 'Vào heap', title: 'd[S] = 0, cho (S, 0) vào heap', text: 'Mọi đỉnh khác có d = ∞ (chưa biết đường).' };
         return { tag: s.old !== undefined ? 'Sửa khoảng cách' : 'Vào heap', title: s.old !== undefined ? `d[${v}]: ${s.old} → ${s.key}` : `d[${v}] = ${s.key}`, text: `Đi qua ${from}: d[${from}] + ${s.key - st.dist[s.from]} = ${s.key}${s.old !== undefined ? ` < ${s.old} – ngắn hơn đường cũ. Thẻ cũ (${v} : ${s.old}) vẫn nằm trong heap, khi lấy ra sẽ bị bỏ qua.` : ' (trước là ∞).'} Cho (${v}, ${s.key}) vào heap.` };
       }
-      if (!from) return { tag: 'Vào heap', title: 'khóa[S] = 0, cho S vào heap', text: 'Cây bắt đầu từ S. Khóa của một đỉnh = cạnh rẻ nhất nối nó với cây.' };
-      return { tag: s.old !== undefined ? 'Sửa khóa' : 'Vào heap', title: s.old !== undefined ? `khóa[${v}]: ${s.old} → ${s.key}` : `khóa[${v}] = ${s.key}`, text: `Cạnh ${from}–${v} nặng ${s.key}${s.old !== undefined ? `, rẻ hơn cạnh cũ (${s.old})` : ''}: đây là cách rẻ nhất (tới giờ) để nối ${v} vào cây.` };
+      if (!from) return { tag: 'Vào heap', title: 'key[S] = 0, cho S vào heap', text: 'Cây bắt đầu từ S. Khóa của một đỉnh = cạnh rẻ nhất nối nó với cây.' };
+      return { tag: s.old !== undefined ? 'Sửa khóa' : 'Vào heap', title: s.old !== undefined ? `key[${v}]: ${s.old} → ${s.key}` : `key[${v}] = ${s.key}`, text: `Cạnh ${from}–${v} nặng ${s.key}${s.old !== undefined ? `, rẻ hơn cạnh cũ (${s.old})` : ''}: đây là cách rẻ nhất (tới giờ) để nối ${v} vào cây.` };
     }
     if (s.t === 'keep') {
       const from = L(s.from);
       return algo === 'dijkstra'
         ? { tag: 'Giữ', title: `Đi qua ${from} không ngắn hơn`, text: `d[${from}] + ${s.key - st.dist[s.from]} = ${s.key} ≥ d[${v}] = ${s.old} → giữ d[${v}].` }
-        : { tag: 'Giữ', title: `Cạnh ${from}–${v} không rẻ hơn`, text: `${s.key} ≥ khóa[${v}] = ${s.old} → giữ cạnh cũ.` };
+        : { tag: 'Giữ', title: `Cạnh ${from}–${v} không rẻ hơn`, text: `${s.key} ≥ key[${v}] = ${s.old} → giữ cạnh cũ.` };
     }
     if (s.t === 'pop') {
       if (algo === 'bfs') return { tag: 'Lấy ra', title: `Lấy ${v} ở đầu hàng đợi`, text: `${v} cách S ${s.key} bước. Mọi ${unit()} cách ${s.key} bước được lấy ra trước mọi ${unit()} cách ${s.key + 1} bước → BFS lan đều từng lớp.` };

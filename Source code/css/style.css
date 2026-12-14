@@ -32,7 +32,7 @@
   --code-fn: #8fd9cc;
   --code-num: #f5c06a;
   --code-trail: rgba(240, 153, 123, 0.06);
-  --code-guide: rgba(255, 255, 255, 0.09);
+  --code-guide: rgba(255, 255, 255, 0.2);
   --shadow: 0 1px 2px rgba(60, 45, 20, 0.06), 0 4px 14px rgba(60, 45, 20, 0.05);
   --radius: 10px;
   --radius-sm: 6px;
@@ -74,7 +74,7 @@
   --code-fn: #8fd9cc;
   --code-num: #f5c06a;
   --code-trail: rgba(240, 153, 123, 0.06);
-  --code-guide: rgba(255, 255, 255, 0.08);
+  --code-guide: rgba(255, 255, 255, 0.2);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
@@ -258,12 +258,15 @@ button, select, input { font: inherit; color: inherit; }
 .code { background: var(--code-bg); border-color: var(--code-bg); color: var(--code-text); }
 .code .card-label { color: var(--code-muted); }
 .code ol { list-style: none; margin: 0; padding: 0; font: 13px/1.65 var(--mono); counter-reset: line; }
-/* Mỗi dòng: cột số dòng | cột mã. Thụt lề là padding (--indent mức × 1.25em) nên dòng dài xuống dòng
+/* Mỗi dòng: cột số dòng | cột mã. Thụt lề là padding (--indent mức × --step, panel.js chọn từ 1.25em đến 2em) nên dòng dài xuống dòng
    vẫn thẳng hàng với lệnh của nó (thụt treo); đường gióng mờ cho mỗi mức như trình soạn mã. */
 .code li { counter-increment: line; display: grid; grid-template-columns: 2em minmax(0, 1fr); padding: 1px 8px 1px 0; border-left: 3px solid transparent; border-radius: 0; transition: background var(--dur), border-color var(--dur); }
 .code li::before { content: counter(line); padding-right: 0.7em; text-align: right; color: var(--code-muted); font-size: 11.5px; line-height: 1.9; }
 .code .src {
-  --step: 1.25em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.8em;
   padding-left: calc(var(--indent, 0) * var(--step));
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -276,8 +279,8 @@ button, select, input { font: inherit; color: inherit; }
 .code .fn { color: var(--code-fn); }
 .code .num { color: var(--code-num); }
 .code .op { color: var(--code-kw); font-weight: 700; }
-.code .cm { color: var(--code-muted); font-style: italic; }
-.code .cm-below { display: block; font-size: 11.5px; line-height: 1.35; padding-bottom: 2px; }
+.code .cmd, .code .cm { min-width: 0; }
+.code .cm { color: var(--code-muted); font-style: italic; font-size: 11.5px; line-height: 1.35; padding-bottom: 2px; }
 /* Dòng đang chạy: nền nhấn + viền trái + mũi tên ▶ thay số dòng; dòng vừa chạy: vệt mờ. */
 .code li.hl::before { content: "▶"; color: var(--code-hl-edge); font-size: 10px; }
 .code li.hl .src { color: #fff; }

@@ -1,6 +1,6 @@
 # Data – Dữ liệu thử nghiệm và ảnh kết quả
 
-Theo `Documents/yeu-cau/REGULATION.md` mục 1.5. Kế hoạch đo: `Documents/ke-hoach/KE_HOACH.md` (CN 6/12); kết quả điền vào `Documents/bao-cao/Ch4. Cai dat va thu nghiem.md`.
+Theo `Documents/yeu-cau/REGULATION.md` mục 1.5. Kế hoạch đo: `Documents/ke-hoach/KE_HOACH.md` (việc B1); kết quả điền vào `Documents/bao-cao/Ch4. Cai dat va thu nghiem.md`.
 
 | Thư mục con (tạo khi có dữ liệu) | Nội dung |
 |---|---|

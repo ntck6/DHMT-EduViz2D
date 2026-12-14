@@ -222,10 +222,16 @@ test('mỗi dòng mã giả được đi qua (line hoặc via)', () => {
   }
 });
 
+test('mã giả viết bằng tiếng Anh như các bài khác (chữ tiếng Việt chỉ nằm trong chú thích)', () => {
+  for (const [id, lines] of Object.entries(CODE)) {
+    for (const line of lines) assert.doesNotMatch(line.split('//')[0], /[à-ỹđ]|\b(cha|cho|khi)\b/i, `${id}: "${line}"`);
+  }
+});
+
 test('mỗi bước rơi vào dòng mã giả đúng nội dung', () => {
   const rand = rng(9);
   const rule = {
-    push: /cho .* vào|chỉ có/, pop: /lấy|đánh dấu v|đưa v|thêm cạnh/, skip: /continue/, found: /return đường/,
+    push: /enqueue\(|push\(|insert\(|(queue|stack|heap) with/, pop: /dequeue\(|pop\(|extractMin\(|mark v|add v|add edge/, skip: /continue/, found: /return path/,
     end: /return/, keep: /[<]/,
   };
   for (const id of ['bfs', 'dfs', 'dijkstra', 'prim']) {

@@ -29,6 +29,15 @@ test('giai thừa: fact(5) = 120, 5 lời gọi, trường hợp dừng ở fact
   for (let n = 1; n <= 10; n++) assert.equal(rootValue([...factSteps(n)]), [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800][n]);
 });
 
+test('giai thừa: 0! = 1, một lời gọi fact(0) dừng ngay', () => {
+  const steps = [...factSteps(0)];
+  assert.deepEqual(steps.map((s) => s.t), ['call', 'return']);
+  assert.equal(steps[0].label, 'fact(0)');
+  assert.equal(steps[1].base, true);
+  assert.equal(rootValue(steps), 1);
+  assert.deepEqual([...factSteps(-1)], []);
+});
+
 test('Fibonacci không nhớ: số lời gọi = 2·F(n+1) − 1, giá trị = F(n)', () => {
   for (let n = 1; n <= 10; n++) {
     const steps = [...fibSteps(n)];

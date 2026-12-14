@@ -35,7 +35,7 @@ Bài toán có hai mặt: (1) **bài toán vẽ**: từ dữ liệu và thuật 
 **Input:**
 - Dữ liệu của bài học: mảng n số (sắp xếp, tìm kiếm) và số cần tìm x, n, số đĩa hoặc cỡ bàn cờ N (đệ quy), lưới hoặc đồ thị (đồ thị);
 - thuật toán người học chọn (1 trong 19);
-- số phần tử n (đến 65.536 cột trong bài Sắp xếp và bài Tìm kiếm; bài Đệ quy: n = 1–10 với giai thừa và Fibonacci, 1–8 đĩa, bàn cờ N = 4–8; bài Đồ thị: lưới 10 × 16 đến 80 × 128 = 10.240 ô, đồ thị nhỏ 2–16 đỉnh).
+- số phần tử n (đến 65.536 cột trong bài Sắp xếp và bài Tìm kiếm; bài Đệ quy: n = 0–10 với giai thừa, 1–10 với Fibonacci, 1–8 đĩa, bàn cờ N = 4–8; bài Đồ thị: lưới 10 × 16 đến 80 × 128 = 10.240 ô, đồ thị nhỏ 2–16 đỉnh).
 
 **Output:**
 - Hoạt cảnh từng bước của thuật toán trên canvas: mark (cột, ô, nút, cạnh) và chữ (giá trị, chỉ số, con trỏ);
@@ -79,12 +79,12 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 | | API đồ họa | **WebGL 2** (OpenGL ES 3.0 trên trình duyệt, shader GLSL ES 3.00), dùng cho hình; **Canvas 2D**, dùng cho chữ |
 | | Thư viện | **NetV.js** [3] (bọc WebGL 2, vẽ instancing); **PixiJS 8.3.4** (chỉ làm giao diện) |
 | | Công cụ | Node.js (chạy test), Python (máy chủ tĩnh `serve.py`), Git |
-| | Dữ liệu thử | Sắp xếp: mảng n số, n từ 8 đến 65.536; 5 mẫu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp, nhiều số trùng. Tìm kiếm: cùng cỡ n; 4 mẫu: ngẫu nhiên đã sắp, cách đều, nhiều số trùng, chưa sắp; x có hoặc không có trong mảng. Đệ quy: giai thừa và Fibonacci n = 1–10 (Fibonacci có / không nhớ), Tháp Hà Nội 1–8 đĩa, N quân hậu N = 4–8 (tìm mọi lời giải khi N ≤ 6). Đồ thị: lưới 4 cỡ (lưới mẫu có tường và bùn – đi vào ô bùn tốn 5; mê cung; tự vẽ tường, bùn, kéo đầu S và đích Đ); đồ thị mẫu 8 đỉnh, 13 cạnh nặng 1–9, đồ thị ngẫu nhiên 8–10 đỉnh, thêm / xóa đỉnh và cạnh, đổi trọng số |
+| | Dữ liệu thử | Sắp xếp: mảng n số, n từ 8 đến 65.536; 5 mẫu: ngẫu nhiên, đã sắp, đảo ngược, gần sắp xếp, nhiều số trùng. Tìm kiếm: cùng cỡ n; 4 mẫu: ngẫu nhiên đã sắp, cách đều, nhiều số trùng, chưa sắp; x có hoặc không có trong mảng. Đệ quy: giai thừa n = 0–10, Fibonacci n = 1–10 (Fibonacci có / không nhớ), Tháp Hà Nội 1–8 đĩa, N quân hậu N = 4–8 (tìm mọi lời giải khi N ≤ 6). Đồ thị: lưới 4 cỡ (lưới mẫu có tường và bùn – đi vào ô bùn tốn 5; mê cung; tự vẽ tường, bùn, kéo đầu S và đích Đ); đồ thị mẫu 8 đỉnh, 13 cạnh nặng 1–9, đồ thị ngẫu nhiên 8–10 đỉnh, thêm / xóa đỉnh và cạnh, đổi trọng số |
 | **Output** | Sản phẩm | Website **EduViz2D**: 1 trang `index.html` + các module JS; mở trên trình duyệt có WebGL 2, không cần máy chủ xử lý |
 | | Chức năng | 4 bài: Sắp xếp, Tìm kiếm, Đệ quy, Đồ thị; hoạt cảnh từng bước (mục 1.3.1); Play / Tiếp / Lùi / Làm lại, tốc độ 0,25×–256× (Đệ quy tới 64×); sửa dữ liệu bằng chuột hoặc bàn phím (tự nhập n, nhập cả dãy, bấm đúp một phần tử để gõ giá trị; tìm nhị phân chặn giá trị làm sai thứ tự tăng dần); tooltip; chủ đề sáng / tối |
 | | File xuất | Ảnh **PNG**, video **WebM**; số đo **CSV** (trang đo `benchmark/`, Ch4 mục 4.5.1) |
 | | Số đo | FPS, thời gian vẽ mỗi khung (ms) |
-| | Kiểm chứng | 152 test tự động (`npm test`) |
+| | Kiểm chứng | 155 test tự động (`npm test`) |
 
 **Bảng 1.3 – Hàm WebGL 2 dùng ở từng bước của [6, ch. 2, tr. 38–39].** Các hàm này nằm trong mã nguồn NetV.js (`lib/netv.min.js`). Nhóm gọi chúng gián tiếp qua hàm của thư viện, ghi ở cột cuối:
 
@@ -115,7 +115,7 @@ Nhìn từ phía nhóm làm đồ án thì bài toán là: **với Input là n�
 | Lưu tùy chọn | Web Storage | `localStorage` | `js/main.js` |
 | Toàn màn hình | Fullscreen API | `requestFullscreen`, `exitFullscreen` | `js/main.js` |
 
-*Chưa kiểm: website đã chạy thử trên những trình duyệt nào. Cần ghi tên và phiên bản ở buổi đo Ch4 (6/12).*
+*Chưa kiểm: website đã chạy thử trên những trình duyệt nào. Cần ghi tên và phiên bản ở buổi đo Ch4 (việc B1).*
 
 ## 1.4. Đóng góp
 

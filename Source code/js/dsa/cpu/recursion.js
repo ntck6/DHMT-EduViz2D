@@ -106,7 +106,7 @@ export function* factSteps(n) {
     yield { t: 'return', id: c.id, depth, value, line: 4 };
     return value;
   }
-  if (n >= 1) yield* go(n, -1, 1, 1);
+  if (n >= 0) yield* go(n, -1, 1, 1); // n = 0: một lời gọi, dừng ngay (0! = 1)
 }
 
 export function* fibSteps(n, { memo = false } = {}) {
