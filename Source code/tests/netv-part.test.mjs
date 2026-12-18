@@ -214,3 +214,59 @@ test('draw(t): hình nảy lên arc·sin(πt) và đổi chiều cao h0 → h1; 
   assert.deepEqual(hop.$_position, { x: 45, y: 55 });
   assert.deepEqual(dot.$_position, { x: 5, y: 5 });
 });
+
+// Thư viện giả giữ bảng tra phần tử như NetV.js thật: clearData() chỉ đặt count = 0, không xóa bảng.
+function withRenderer(FakeNetV) {
+  const manager = () => ({ elementToRenderId: new Map(), renderIdToElement: {} });
+  const calls = [];
+  const gl = {
+    lost: false, RGBA: 1, UNSIGNED_BYTE: 2,
+    finish() { calls.push('finish'); }, readPixels() { calls.push('readPixels'); }, isContextLost() { return this.lost; },
+  };
+  class Leaky extends FakeNetV {
+    constructor(configs) { super(configs); this.$_renderer = { gl, nodeManager: manager(), linkManager: manager() }; }
+    data(input) {
+      super.data(input);
+      this.list.forEach((node, i) => { this.$_renderer.nodeManager.elementToRenderId.set(node, i); });
+      [...this.links.values()].forEach((link, i) => { this.$_renderer.linkManager.elementToRenderId.set(link, i); });
+    }
+  }
+  return { Leaky, calls, gl };
+}
+
+test('nạp lại toàn bộ nhiều lần: thư viện không giữ phần tử cũ (E3 từng hết bộ nhớ)', () => {
+  const { FakeNetV, log } = makeFakeNetV();
+  const { Leaky } = withRenderer(FakeNetV);
+  const part = createNetVPart(layerOf(), { NetV: Leaky, rebuildShare: 0 });
+  const scene = createScene({ circles: 3, links: 2 });
+  writeLinkMark(scene.links, 0, 0, 1, 1, 0);
+  writeLinkMark(scene.links, 1, 1, 2, 1, 0);
+  for (let k = 0; k < 5; k++) {
+    for (let i = 0; i < 3; i++) writeCircleMark(scene.circles, i, k, i, k, i, 4, 0xff0000);
+    part.upload(scene, all(scene));
+  }
+  assert.equal(log.data, 5);
+  assert.equal(part.netv.$_renderer.nodeManager.elementToRenderId.size, 3);
+  assert.equal(part.netv.$_renderer.linkManager.elementToRenderId.size, 2);
+});
+
+test('waitGpu: đọc lại 1 điểm ảnh để chờ GPU vẽ xong; ứng dụng (mặc định) không đọc lại', () => {
+  for (const [options, expected] of [[{}, 'finish'], [{ waitGpu: true }, 'readPixels']]) {
+    const { Leaky, calls } = withRenderer(makeFakeNetV().FakeNetV);
+    const part = createNetVPart(layerOf(), { NetV: Leaky, ...options });
+    const scene = bars(2);
+    part.upload(scene, all(scene));
+    part.finish();
+    assert.deepEqual(calls, [expected]);
+  }
+});
+
+test('contextLost: báo khi GPU đã ngừng vẽ', () => {
+  const { Leaky, gl } = withRenderer(makeFakeNetV().FakeNetV);
+  const part = createNetVPart(layerOf(), { NetV: Leaky });
+  const scene = bars(2);
+  part.upload(scene, all(scene));
+  assert.equal(part.contextLost, false);
+  gl.lost = true;
+  assert.equal(part.contextLost, true);
+});

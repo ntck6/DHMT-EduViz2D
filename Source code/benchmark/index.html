@@ -32,7 +32,7 @@
   <h1>Trang đo – Chương 4</h1>
   <p class="note">Đo bộ vẽ của ứng dụng (NetV.js vẽ hình + Canvas 2D vẽ chữ) trên cảnh sinh sẵn, seed cố định. Trung bình 30 khung, chạy 10 lần như [2, mục 6.1, tr. 8]; đồ thị mật độ 20 như [3, Hình 6, tr. 5].</p>
   <p class="note"><b>Khi đo:</b> cắm sạc, đóng tab và ứng dụng khác, <b>để tab này hiện trên màn hình</b> (tab ẩn thì trình duyệt giảm requestAnimationFrame – cột <i>visible</i> tô đỏ). Đo xong bấm "Tải CSV" và chép file vào <code>Data/render/</code>.</p>
-  <p class="note"><b>Đọc kết quả:</b> E0 <i>missing</i> = % điểm ảnh thiếu so với tổng diện tích cột; <b>âm là vẽ dư</b> (khi nâng cột hẹp lên 1 điểm ảnh, nhiều cột chồng vào cùng một cột điểm ảnh nên cột cao nhất phủ cả cột điểm ảnh). E2 <i>fps_raf</i> là số so được với [3, Hình 6]; <i>frame</i>, <i>gpu</i> (ms) đo quanh draw() có gl.finish(), trên Windows (ANGLE / Direct3D) gl.finish() có thể trả về trước khi GPU vẽ xong nên chỉ dùng để so tương đối.</p>
+  <p class="note"><b>Đọc kết quả:</b> E0 <i>missing</i> = % điểm ảnh thiếu so với tổng diện tích cột; <b>âm là vẽ dư</b> (khi nâng cột hẹp lên 1 điểm ảnh, nhiều cột chồng vào cùng một cột điểm ảnh nên cột cao nhất phủ cả cột điểm ảnh). E2 <i>fps_raf</i> là số so được với [3, Hình 6]; <i>frame</i>, <i>gpu</i> (ms) đo quanh draw() và chờ GPU vẽ xong bằng cách đọc lại 1 điểm ảnh. Dòng <i>context_lost</i> nghĩa là GPU ngừng vẽ ở cỡ đó nên không có số đo.</p>
   <p id="env"></p>
 
   <fieldset>

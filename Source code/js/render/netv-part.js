@@ -31,7 +31,12 @@
 //   - Đo trên trình duyệt (05/12/2026): hình chữ nhật hẹp dưới khoảng 0,5 điểm ảnh bị NetV.js bỏ mất (4.096 cột
 //     trên khung ~600 px chỉ hiện 1/3, từ 16.384 cột trở lên không hiện gì). Vì vậy kích thước khác 0 được nâng
 //     lên ít nhất MIN_SIZE điểm ảnh, giữ nguyên tâm: nhiều cột chồng lên nhau trong cùng một cột điểm ảnh.
-//   - finish() gọi gl.finish() qua thuộc tính nội bộ netv.$_renderer.gl – chỉ để đo thời gian cho Ch4.
+//   - finish() chỉ để đo thời gian cho Ch4. Mặc định gọi gl.finish(), nhưng trình duyệt KHÔNG chờ GPU vẽ xong
+//     (đo 19/12/2026, đồ thị 5.000 nút: gl.finish() 0,1 ms, readPixels 138 ms). Trang đo bật waitGpu: đọc lại
+//     1 điểm ảnh, buộc chờ GPU. Ứng dụng không bật vì việc chờ làm chậm mỗi khung.
+//   - netv.data() không xóa hai bảng tra phần tử của bộ vẽ (elementToRenderId, renderIdToElement), nên mỗi lần
+//     nạp lại thư viện giữ luôn mọi phần tử cũ: 100.000 cột nạp lại khoảng 20 lần là hết bộ nhớ của tab (E3).
+//     forgetOldElements() xóa hai bảng này trước khi nạp lại.
 export const READY = true;
 
 const REBUILD_SHARE = 0.25; // đổi quá 1/4 số phần tử thì nạp lại toàn bộ (nhanh hơn gọi từng hàm đặt kiểu)
@@ -78,16 +83,18 @@ function withPreservedBuffer(fn) {
 
 /**
  * @param {{ div: HTMLDivElement, width: number, height: number }} layer  lớp từ core/netv-layer.js
- * @param {{ NetV?: Function, minCapacity?: number, rebuildShare?: number, minSize?: number }} [options]
+ * @param {{ NetV?: Function, minCapacity?: number, rebuildShare?: number, minSize?: number, waitGpu?: boolean }} [options]
  *   NetV: lớp của thư viện (test truyền lớp giả).
+ *   waitGpu: chỉ trang đo bật – finish() chờ GPU vẽ xong thật.
  *   rebuildShare, minSize: chỉ trang đo (benchmark/) đổi – rebuildShare = 0 ép nạp lại toàn bộ mỗi lần cảnh đổi,
  *   Infinity ép luôn sửa từng phần tử (Ch4, G3); minSize = 0 tắt việc nâng hình hẹp lên 1 điểm ảnh (Ch4, 4.6.1).
  */
 export function createNetVPart(layer, {
-  NetV = globalThis.NetV, minCapacity = 1024, rebuildShare = REBUILD_SHARE, minSize = MIN_SIZE,
+  NetV = globalThis.NetV, minCapacity = 1024, rebuildShare = REBUILD_SHARE, minSize = MIN_SIZE, waitGpu = false,
 } = {}) {
   if (typeof NetV !== 'function') throw new Error('createNetVPart: chưa nạp lib/netv.min.js (thẻ <script> trong index.html)');
   const visible = (v) => (v > 0 ? Math.max(minSize, v) : 0);
+  const pixel = new Uint8Array(4); // chỗ chứa điểm ảnh đọc lại của waitGpu
   let netv = null;
   let made = { width: 0, height: 0, nodes: 0, links: 0 }; // kích thước và sức chứa lúc tạo NetV.js
   let rectNodes = [];
@@ -138,6 +145,15 @@ export function createNetVPart(layer, {
     return order;
   }
 
+  // Xóa bảng tra phần tử cũ của thư viện, nếu không chúng không bao giờ được thu hồi (xem ghi chú đầu file).
+  function forgetOldElements() {
+    for (const manager of [netv.$_renderer?.nodeManager, netv.$_renderer?.linkManager]) {
+      if (!manager) continue;
+      manager.elementToRenderId = new Map();
+      manager.renderIdToElement = {};
+    }
+  }
+
   // Nạp lại toàn bộ cảnh bằng netv.data().
   function rebuild(scene, counts) {
     const nodes = [];
@@ -158,6 +174,7 @@ export function createNetVPart(layer, {
     for (let i = 0, o = 0; i < counts.links; i++, o += L) {
       linkData.push({ source: `c${links[o]}`, target: `c${links[o + 1]}`, style: { strokeWidth: links[o + 2], strokeColor: colorAt(links, o + 3) } });
     }
+    forgetOldElements();
     netv.data({ nodes, links: linkData });
     const all = netv.nodes(); // cùng thứ tự đã thêm
     rectNodes = new Array(counts.rects);
@@ -256,8 +273,13 @@ export function createNetVPart(layer, {
       netv.draw();
     },
     finish() {
-      netv?.$_renderer?.gl?.finish();
+      const gl = netv?.$_renderer?.gl;
+      if (!gl) return;
+      if (waitGpu) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      else gl.finish();
     },
+    /** GPU đã ngừng vẽ (mất context WebGL)? Khi đó draw() không vẽ gì nên mọi số đo đều vô nghĩa. */
+    get contextLost() { return netv?.$_renderer?.gl?.isContextLost?.() ?? false; },
     /** Thư viện NetV.js đang dùng (để bài học gọi thêm API của thư viện nếu cần). */
     get netv() { return netv; },
     destroy() {

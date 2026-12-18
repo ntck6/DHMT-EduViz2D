@@ -9,7 +9,8 @@
 //   E3 một bước  – 2 cột đổi chỗ: sửa từng phần tử (rebuildShare = Infinity) so với netv.data() (rebuildShare = 0) (G3).
 //   E4 phần chữ  – tách thời gian NetV.js (GPU) và Canvas 2D (CPU) khi có k chữ (G4).
 // Cách lấy trung bình theo [2, mục 6.1, tr. 8]: mỗi lần chạy 30 khung, chạy 10 lần. Thời gian vẽ đo bằng
-// performance.now() quanh draw(), có gl.finish() (hybrid.js → netv-part.js finish()) để GPU vẽ xong thật;
+// performance.now() quanh draw(), có đọc lại 1 điểm ảnh (waitGpu trong netv-part.js) để chờ GPU vẽ xong thật –
+// gl.finish() không chờ (bản đo trước 19/12/2026 dùng gl.finish() nên frame, gpu, cpu_share của bản đó sai);
 // fps đo bằng khoảng cách giữa hai lần gọi requestAnimationFrame nên không vượt tần số quét màn hình.
 import { createHybridRenderer } from '../js/render/hybrid.js';
 import { createNetVPart } from '../js/render/netv-part.js';
@@ -22,6 +23,7 @@ import { barsScene, cellsScene, csvRow, graphScene, labels, rng, summary, swapSt
 const W = 1000; // khung 1.000 × 1.000 điểm ảnh CSS như [2, mục 6.1, tr. 8]
 const H = 1000;
 const SEED = 20261206;
+const GPU_LOST = 'GPU ngừng vẽ (mất context WebGL)';
 
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -38,15 +40,17 @@ function makeRenderer(netvOptions = {}) {
   netvLayer.resize(W, H);
   const textLayer = create2DLayer(stage);
   textLayer.resize(W, H);
-  const gpuPart = createNetVPart(netvLayer, netvOptions);
+  const gpuPart = createNetVPart(netvLayer, { waitGpu: true, ...netvOptions });
   const renderer = createHybridRenderer({ gpuPart, cpuPart: createCpuPart(textLayer.ctx) });
   return {
     renderer,
+    checkGpu() { if (gpuPart.contextLost) throw new Error(GPU_LOST); },
     netvCanvas: () => netvLayer.div.querySelector('canvas'),
     close() {
       // netv.dispose() (trong destroy) tự gọi WEBGL_lose_context → trả context WebGL 2 ngay; cần vì trình duyệt
       // chỉ cho giữ khoảng 16 context cùng lúc (E1 tạo một context mỗi lần chạy).
-      renderer.destroy();
+      // Context đã mất thì thư viện không gọi được WEBGL_lose_context nữa và báo lỗi: bỏ qua.
+      try { renderer.destroy(); } catch (error) { if (!gpuPart.contextLost) throw error; }
       netvLayer.destroy();
       textLayer.destroy();
     },
@@ -148,7 +152,7 @@ async function e1(sizes, runs) {
 }
 
 // ---- Đo khung: 1 lượt khởi động (bỏ) + `runs` lượt × `frames` khung ------------------------------------
-async function measureFrames(renderer, runs, frames, label) {
+async function measureFrames({ renderer, checkGpu }, runs, frames, label) {
   const perRun = { frame: [], gpu: [], cpu: [], fps: [] };
   for (let run = -1; run < runs; run++) {
     checkStop();
@@ -160,6 +164,7 @@ async function measureFrames(renderer, runs, frames, label) {
       const t = renderer.times();
       frame.push(t.frame); gpu.push(t.gpu); cpu.push(t.cpu);
     }
+    checkGpu(); // mất context thì draw() không vẽ gì, fps đo được sẽ cao giả
     if (run < 0) continue;
     const gaps = stamps.slice(1).map((s, i) => s - stamps[i]);
     perRun.frame.push(summary(frame).mean);
@@ -168,6 +173,12 @@ async function measureFrames(renderer, runs, frames, label) {
     perRun.fps.push(1000 / summary(gaps).mean);
   }
   return perRun;
+}
+
+// Mất context ở một cỡ: ghi lại một dòng rồi đo tiếp cỡ sau, không ghi số đo sai.
+function recordLost(base, error) {
+  if (error.message !== GPU_LOST) throw error;
+  record(base, 'context_lost', '', [1]);
 }
 
 // ---- E2: fps theo số nút, mật độ 20 ---------------------------------------------------------------------
@@ -181,12 +192,14 @@ async function e2(nodes, runs, frames, variants) {
       const k = makeRenderer();
       k.renderer.setScene(scene);
       const init = k.renderer.times().setup;
-      const r = await measureFrames(k.renderer, runs, frames, `E2 fps · ${n} nút · ${moving ? 'chuyển động' : 'tĩnh'}`);
       const base = { exp: 'E2', scene: 'graph', marks: n, links: linksOf(scene), texts: 0, variant: moving ? 'moving' : 'static' };
-      record(base, 'init_upload', 'ms', [init]);
-      record(base, 'frame', 'ms', r.frame);
-      record(base, 'gpu', 'ms', r.gpu);
-      record(base, 'fps_raf', 'fps', r.fps);
+      try {
+        const r = await measureFrames(k, runs, frames, `E2 fps · ${n} nút · ${moving ? 'chuyển động' : 'tĩnh'}`);
+        record(base, 'init_upload', 'ms', [init]);
+        record(base, 'frame', 'ms', r.frame);
+        record(base, 'gpu', 'ms', r.gpu);
+        record(base, 'fps_raf', 'fps', r.fps);
+      } catch (error) { recordLost(base, error); }
       k.close();
       await settle(2);
     }
@@ -237,12 +250,14 @@ async function e4(sizes, runs, frames, textCount) {
     scene.texts = labels(textCount, W, H, { seed: SEED });
     const k = makeRenderer();
     k.renderer.setScene(scene);
-    const r = await measureFrames(k.renderer, runs, frames, `E4 phần chữ · n = ${n}`);
     const base = { exp: 'E4', scene: 'bars', marks: n, links: 0, texts: textCount, variant: '' };
-    record(base, 'gpu', 'ms', r.gpu);
-    record(base, 'cpu_text', 'ms', r.cpu);
-    record(base, 'frame', 'ms', r.frame);
-    record(base, 'cpu_share', '%', r.cpu.map((c, i) => (100 * c) / Math.max(1e-9, r.frame[i])));
+    try {
+      const r = await measureFrames(k, runs, frames, `E4 phần chữ · n = ${n}`);
+      record(base, 'gpu', 'ms', r.gpu);
+      record(base, 'cpu_text', 'ms', r.cpu);
+      record(base, 'frame', 'ms', r.frame);
+      record(base, 'cpu_share', '%', r.cpu.map((c, i) => (100 * c) / Math.max(1e-9, r.frame[i])));
+    } catch (error) { recordLost(base, error); }
     k.close();
     await settle(2);
   }
