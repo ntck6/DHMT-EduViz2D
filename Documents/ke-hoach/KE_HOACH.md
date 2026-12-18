@@ -1,6 +1,6 @@
 # Kế hoạch – EduViz2D
 
-Cập nhật **14/12/2026** · Thiết kế bài học: `THIET_KE_BAI_HOC.md` · Đối chiếu yêu cầu của thầy: `KIEM_TRA_YEU_CAU.md`
+Cập nhật **18/12/2026** · Thiết kế bài học: `THIET_KE_BAI_HOC.md` · Đối chiếu yêu cầu của thầy: `KIEM_TRA_YEU_CAU.md`
 
 > **Ngày nộp: [A điền sau khi xác nhận].** Lịch cũ ghi 10/12 đã qua. Quy định của thầy: nộp **đúng ngày thi lý thuyết**, không gửi trước, không gửi sau.
 
@@ -43,6 +43,8 @@ Chạy ứng dụng: mở thư mục `Source code`, chạy `python serve.py`.
 - Ứng dụng: http://localhost:5173
 - Trang đo: http://localhost:5173/benchmark/
 
+Xem nhanh không cần cài: https://ntck6.github.io/DHMT-EduViz2D/ (trang đo: thêm `benchmark/` vào cuối).
+
 **Tránh sửa trùng file:** mỗi người chỉ sửa file ghi ở cột "Nộp ở đâu" của mình. Làm xong thì đẩy nhánh, mở Pull Request và báo A đánh dấu ✅ vào mục 3.
 
 ## 3. Việc còn lại theo từng người
@@ -54,7 +56,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 | # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
 |---|---|---|---|---|
 | A1 | Commit, đẩy nhánh `Cuong`, mở Pull Request gộp vào `main` | GitHub | – | ✅ 14/12 |
-| A1b | Bật GitHub Pages (**Settings → Pages → Source: GitHub Actions**) để ứng dụng có link web | GitHub | – | ⬜ |
+| A1b | Tự chạy test và đưa ứng dụng lên web: https://ntck6.github.io/DHMT-EduViz2D/ | GitHub | – | ✅ 14/12 |
 | A2 | Xác nhận ngày nộp; hỏi thầy **đề BTLopNha**; báo cho B, C | Dòng đầu file này | – | ⬜ |
 | A3 | Chốt tên nhóm; họ tên, MSSV, tên giảng viên, bảng phân công | `Personal Information/`, `Ch0` (bìa) | B, C gửi thông tin | ⬜ |
 | A4 | Ch1: dòng đếm điểm ảnh; Ch2: hàng "Nhóm" của Bảng 2.2 (và slide 28) | `Ch1`, `Ch2`, `Slide/` | B1 | ⬜ |
@@ -67,7 +69,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 
 | # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
 |---|---|---|---|---|
-| **B1** | **Đo trên 2 máy** (GPU rời, GPU tích hợp): chạy E0–E4, bấm "Tải CSV". Làm theo `Ch4` mục 4.5.1. Ghi lại CPU, RAM, tên và phiên bản trình duyệt, tần số màn hình | `Data/render/` (mỗi máy một CSV, ghi đúng "Tên máy") | – | ⬜ |
+| **B1** | **Đo trên 1 máy, 2 GPU** (chốt 18/12): chạy E0–E4 hai lần, lần 1 bằng GPU rời, lần 2 bằng GPU tích hợp; mỗi lần bấm "Tải CSV". Cách đổi GPU và cách kiểm tra: `Ch4` mục 4.5.1. Ghi lại CPU, RAM, tên 2 GPU, tên và phiên bản trình duyệt, tần số màn hình | `Data/render/` (2 CSV, "Tên máy" ghi `may1-gpu-roi` và `may1-gpu-tich-hop`) | – | ⬜ |
 | B2 | Ch4: cấu hình máy (4.2), số chữ (4.4), kết quả kèm biểu đồ (4.6.1–4.6.5), bàn luận G1–G4 (4.7) | `Ch4` | B1 | ⬜ |
 | B3 | Slide Ch4 | `Slide/` | B2 | ⬜ |
 | B4 | BTLopNha (.doc + .pdf) | `BTLopNha/` | A2 (có đề) | ⬜ |
@@ -77,7 +79,7 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 | # | Việc | Nộp ở đâu | Cần có trước | Trạng thái |
 |---|---|---|---|---|
 | C1 | Ch3 mục 3.3.2: đọc shader trong mã nguồn NetV.js, viết kỹ phần vertex / fragment shader và instancing; ghi "theo mã nguồn" | `Ch3` mục 3.3.2 | – | ⬜ |
-| C2 | Cùng B đo máy thứ 2; xem kỹ đồ thị 50.000 nút / 1 triệu cạnh và E0 | `Data/render/` | – | ⬜ |
+| ~~C2~~ | ~~Cùng B đo máy thứ 2~~ – **bỏ 18/12**: chỉ đo 1 máy, 2 GPU (B1) | – | – | – |
 | C3 | Video demo 4 bài (nút "Quay video" có sẵn; gợi ý cảnh quay ở `Video clip/README.md`) | `Video clip/` | – | ⬜ |
 | C4 | Rà slide phần shader của Ch3 cho khớp C1 | `Slide/Chuong-3-Phuong-phap.pptx` | C1 | ⬜ |
 
@@ -85,12 +87,12 @@ Trạng thái: ⬜ chưa làm · 🟡 đang làm · ✅ xong.
 
 | Đợt | Làm cùng lúc | Ghi chú |
 |---|---|---|
-| 1 – làm ngay | A1b, A2, A3 · **B1** · C1, C2, C3 | Không việc nào ở đây phải chờ số đo |
+| 1 – làm ngay | A2, A3 · **B1** · C1, C3 | Không việc nào ở đây phải chờ số đo |
 | 2 – có số đo | B2 · A4 · C4 | **B1 chậm thì cả đợt này chậm** |
 | 3 – có Ch4 | A5 · B3 · B4 (khi có đề) | |
 | 4 – đóng gói | A6, A7, A8 | Làm xong trước ngày thi; chỉ **gửi** đúng ngày thi |
 
-**Nếu thiếu giờ:** chỉ đo trên 1 máy và bớt các cỡ n lớn. **Không cắt:** 4 bài và trang đo.
+**Nếu thiếu giờ:** chỉ đo bằng GPU rời và bớt các cỡ n lớn; ghi ở Ch5 là chưa đo GPU tích hợp. **Không cắt:** 4 bài và trang đo.
 
 **Chờ A quyết (không bắt buộc):** đổi nốt chữ tiếng Việt trong lệnh mã giả của Counting, Radix, Bitonic, Fibonacci có nhớ, Tháp Hà Nội, N quân hậu sang tiếng Anh cho giống các bài khác.
 

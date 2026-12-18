@@ -18,10 +18,13 @@
 - **Phần mềm:** HTML5, JavaScript (ES module), thư viện NetV.js [3] (WebGL 2, bản 1.2.0-alpha.0, MIT) vẽ hình, Canvas 2D vẽ chữ; PixiJS cho giao diện (tooltip, kéo-thả); chạy bằng `python serve.py`; kiểm thử `node --test`.
 - **Phần cứng:**
 
-| | Máy 1 (GPU rời) | Máy 2 (GPU tích hợp) |
+Đo trên **1 máy có 2 GPU**, mỗi GPU một lần. CPU, RAM, trình duyệt và màn hình giống nhau ở hai lần đo, nên chênh lệch giữa hai lần chỉ do GPU.
+
+| | Lần 1 (GPU rời) | Lần 2 (GPU tích hợp) |
 |---|---|---|
-| CPU, RAM, GPU | [điền] | [điền] |
-| Trình duyệt, màn hình (Hz) | [điền] | [điền] |
+| GPU | [điền] | [điền] |
+| CPU, RAM | [điền] – chung | ← |
+| Trình duyệt, màn hình (Hz) | [điền] – chung | ← |
 
 ## 4.3. Cài đặt
 
@@ -60,7 +63,7 @@
 
 ### 4.5.1. Trang đo (`Source code/benchmark/`)
 
-Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchmark/. Trang gọi đúng bộ vẽ của ứng dụng (`hybrid.js`, `netv-part.js`, `cpu-part.js`), không chạy thuật toán, không dùng PixiJS; khung vẽ 1.000 × 1.000 điểm ảnh CSS như [2, mục 6.1, tr. 8]; dữ liệu sinh từ seed cố định (`benchmark/scenes.js`, kiểm bằng `tests/bench-scenes.test.mjs`) nên hai máy đo cùng một dữ liệu.
+Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchmark/. Trang gọi đúng bộ vẽ của ứng dụng (`hybrid.js`, `netv-part.js`, `cpu-part.js`), không chạy thuật toán, không dùng PixiJS; khung vẽ 1.000 × 1.000 điểm ảnh CSS như [2, mục 6.1, tr. 8]; dữ liệu sinh từ seed cố định (`benchmark/scenes.js`, kiểm bằng `tests/bench-scenes.test.mjs`) nên hai lần đo (GPU rời, GPU tích hợp) dùng cùng một dữ liệu.
 
 | Thí nghiệm | Cảnh | Cách đo | Cột trong CSV (`metric`) | Mục kết quả |
 |---|---|---|---|---|
@@ -72,6 +75,8 @@ Chạy `python serve.py` trong `Source code/`, mở http://localhost:5173/benchm
 
 Mỗi dòng CSV gồm: thí nghiệm, cảnh, số mark, số cạnh, số chữ, biến thể, độ đo, đơn vị, trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất, số lần, tab có hiện không, tên máy, GPU, trình duyệt, DPR, cỡ khung, ngày giờ.
 
+**Chọn GPU cho Chrome (Windows 11):** Settings → System → Display → Graphics → chọn Chrome → Options: **High performance** (GPU rời) cho lần 1, **Power saving** (GPU tích hợp) cho lần 2; tắt hẳn Chrome rồi mở lại. Kiểm tra ở `chrome://gpu`, dòng `GL_RENDERER`, và cột GPU trong CSV: phải là GPU đã chọn. Đặt "Tên máy" là `may1-gpu-roi` và `may1-gpu-tich-hop`. *(Cách đổi GPU chưa kiểm trên máy nhóm; nếu `GL_RENDERER` không đổi thì ghi lại và chỉ dùng GPU rời.)*
+
 **Lưu ý khi đo:** để tab trang đo hiện trên màn hình (tab ẩn thì trình duyệt giảm `requestAnimationFrame`, fps sai); cắm sạc; đặt "Tên máy" rồi bấm "Tải CSV", chép file vào `Data/render/`. Trên Windows (ANGLE / Direct3D), `gl.finish()` có thể trả về sớm nên `frame`, `gpu` chỉ dùng để so tương đối; số để so với [3, Hình 6, tr. 5] là `fps_raf`.
 
 *Chạy thử 05/12 (máy RTX 3050 Laptop, n nhỏ, 2 lượt – không dùng làm kết quả): trang chạy hết E0–E4; E0 cho thấy không nâng hình hẹp thì 20.000 cột thiếu 100 %, nâng lên 1 điểm ảnh thì vẽ dư; E3 ở 20.000 cột: sửa từng phần tử khoảng 2 ms, `netv.data()` khoảng 136 ms.*
@@ -82,7 +87,7 @@ Mỗi dòng CSV gồm: thí nghiệm, cảnh, số mark, số cạnh, số chữ
 - 4.6.2. Khởi tạo + khung đầu theo n (G1) – biểu đồ log–log như Hình 7 của [2]. [điền]
 - 4.6.3. fps theo số nút, mật độ 20 (G2) – vẽ chung trục với số của [3] Hình 6 (NetV, Stardust, D3-Canvas). [điền]
 - 4.6.4. Nạp một bước: sửa từng phần tử so với nạp lại toàn bộ (G3). [điền]
-- 4.6.5. Phần chữ trong thời gian khung; so sánh máy 1 và máy 2 (G4). [điền]
+- 4.6.5. Phần chữ trong thời gian khung; so sánh GPU rời và GPU tích hợp trên cùng máy (G4). [điền]
 
 ## 4.7. Bàn luận
 
