@@ -1,6 +1,6 @@
 # DHMT – EduViz2D
 
-Đồ án môn Đồ họa máy tính: xây dựng ứng dụng 2D (tĩnh và động) dựa vào HTML5 + WebGL hỗ trợ giáo dục. Nội dung: trực quan hóa 19 thuật toán cấu trúc dữ liệu và giải thuật; thuật toán chạy trên CPU, hình vẽ bằng thư viện NetV.js (WebGL 2), chữ vẽ bằng Canvas 2D (kế hoạch: `Documents/ke-hoach/KE_HOACH.md`).
+Đồ án môn Đồ họa máy tính: xây dựng ứng dụng 2D (tĩnh và động) dựa vào HTML5 + WebGL hỗ trợ giáo dục. **Dùng thử: https://ntck6.github.io/DHMT-EduViz2D/** Nội dung: trực quan hóa 19 thuật toán cấu trúc dữ liệu và giải thuật; thuật toán chạy trên CPU, hình vẽ bằng thư viện NetV.js (WebGL 2), chữ vẽ bằng Canvas 2D (kế hoạch: `Documents/ke-hoach/KE_HOACH.md`).
 
 | Thư mục | Nội dung |
 |---|---|
@@ -61,6 +61,6 @@ git push -u origin ten-bai-hoc
 
 **Tự động chạy test và đưa lên web** (`.github/workflows/deploy.yml`):
 - Mở Pull Request vào `main`: GitHub chạy `npm test`. Dấu ✗ đỏ thì sửa trước khi gộp.
-- Gộp vào `main`: chạy test, nếu đạt thì đưa `Source code/` lên https://ntck6.github.io/DHMT-EduViz2D/ (chỉ khi đã bật **Settings → Pages → Source: GitHub Actions**).
+- Gộp vào `main`: chạy test, nếu đạt thì đưa `Source code/` lên https://ntck6.github.io/DHMT-EduViz2D/.
 
 **Tránh xung đột:** mỗi người chỉ sửa file bài của mình. Cần sửa file dùng chung (`js/core/`, `js/main.js`, `js/lessons.js`, `css/`) thì báo nhóm trước. Riêng dòng `status` của bài mình trong `js/lessons.js` thì tự sửa được.
